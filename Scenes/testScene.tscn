@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://dreu08qa2tfoi"]
+
+[ext_resource type="Script" uid="uid://b1pjirkx78d0t" path="res://Scripts/testScene_Script.gd" id="1_8xinf"]
+
+[node name="TestScene" type="Control" unique_id=1141061929]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_8xinf")
+
+[node name="Background" type="ColorRect" parent="." unique_id=656276931]
+layout_mode = 1
+offset_right = 1155.0
+offset_bottom = 646.0
+color = Color(0.74243486, 0.99999994, 0.76352775, 1)
+
+[node name="Countdown" type="Label" parent="." unique_id=389168226]
+layout_mode = 0
+offset_left = 494.0
+offset_top = 37.0
+offset_right = 691.0
+offset_bottom = 222.0
+theme_override_colors/font_color = Color(0.94830996, 0.00055292604, 0.9151103, 1)
+theme_override_colors/font_outline_color = Color(0.5578534, 0.33158365, 0.8788815, 1)
+theme_override_font_sizes/font_size = 66
+text = "123
+"
+horizontal_alignment = 1
+
+[node name="playerBox" type="Panel" parent="." unique_id=1502182743]
+layout_mode = 0
+offset_left = 146.0
+offset_top = 178.0
+offset_right = 394.0
+offset_bottom = 281.0
+offset_transform_enabled = true
+
+[node name="playerChoiceLabel" type="Label" parent="playerBox" unique_id=1834932201]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 30.0
+offset_right = 248.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 22
+text = "RUSS SUSSER PESSER"
+horizontal_alignment = 1
+
+[node name="opponentBox" type="Panel" parent="." unique_id=951494504]
+layout_mode = 1
+offset_left = 788.0
+offset_top = 172.0
+offset_right = 1035.0
+offset_bottom = 282.0
+
+[node name="opponentChoiceLabel" type="Label" parent="opponentBox" unique_id=865349765]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 38.0
+offset_right = 225.0
+offset_bottom = 69.0
+theme_override_font_sizes/font_size = 22
+text = "RUSS SUSER PESSER"
+
+[node name="choiceButtons" type="VBoxContainer" parent="." unique_id=436335884]
+layout_mode = 0
+offset_left = 213.0
+offset_top = 303.0
+offset_right = 253.0
+offset_bottom = 343.0
+
+[node name="Rock" type="Button" parent="choiceButtons" unique_id=2021155461]
+custom_minimum_size = Vector2(120, 33)
+layout_mode = 2
+text = "Rock"
+
+[node name="Paper" type="Button" parent="choiceButtons" unique_id=1123610519]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+tooltip_text = "Paper"
+text = "Paper
+"
+
+[node name="Gunting" type="Button" parent="choiceButtons" unique_id=704943912]
+custom_minimum_size = Vector2(0, 33)
+layout_mode = 2
+tooltip_text = "Gunting
+"
+text = "Gunting
+"
+
+[node name="resultLabel" type="Label" parent="." unique_id=1498091232]
+layout_mode = 0
+offset_left = 424.0
+offset_top = 195.0
+offset_right = 756.0
+offset_bottom = 267.0
+theme_override_colors/font_color = Color(0.6559114, 0.55669415, 0, 1)
+theme_override_font_sizes/font_size = 52
+text = "123"
+horizontal_alignment = 1
+
+[node name="roundTimer" type="Timer" parent="." unique_id=1509007213]
+
+[node name="resetTimer" type="Timer" parent="." unique_id=489589507]
