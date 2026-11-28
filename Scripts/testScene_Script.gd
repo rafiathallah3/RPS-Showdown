@@ -5,7 +5,7 @@ enum Choice { ROCK, PAPER, SCISSORS }
 @export var roundTime: int = 5           
 @export var resultDisplayTime: int = 2
 @export var extraTimeAmount: int = 2
-@export var chanceDisplayTime: float = 0.6
+@export var chanceDisplayTime: float = 1.0
 
 @onready var countdownLabel: Label = $Countdown
 @onready var playerChoiceLabel: Label = $playerBox/playerChoiceLabel
@@ -80,7 +80,7 @@ func showTemporaryHint(label: Label, text: String, duration: float) -> void:
 func _onChanceShowerPressed() -> void:
 	var percentage := randi_range(60, 90)
 	var choiceName: String = Choice.keys()[aiChoice].capitalize()
-	var hintText: String = choiceName + " in " + str(percentage) + "%"
+	var hintText: String = choiceName + " " + str(percentage) + "%"
 
 	showTemporaryHint(chanceShowerDescLabel, hintText, chanceDisplayTime)
 	chanceShowerButton.disabled = true

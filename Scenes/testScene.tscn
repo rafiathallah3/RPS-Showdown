@@ -127,12 +127,13 @@ layout_mode = 2
 [node name="chanceShower" type="Button" parent="actualInventory/chanceShowerSlot" unique_id=172550237]
 custom_minimum_size = Vector2(90, 60)
 layout_mode = 2
-text = "Chance Show"
+text = "Opponent
+Choice Show"
 
 [node name="chanceShowerDesc" type="Label" parent="actualInventory/chanceShowerSlot" unique_id=344216696]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8132402, 0.0101407645, 0.7442782, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 15
 text = "123"
 horizontal_alignment = 1
 
