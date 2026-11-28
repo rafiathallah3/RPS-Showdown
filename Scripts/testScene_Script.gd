@@ -38,8 +38,8 @@ func _process(_delta: float) -> void:
 
 func start_round() -> void:
 	player_choice = -1
-	player_choice_label.text = "?"
-	opponent_choice_label.text = "?"
+	player_choice_label.text = "YOUR PICK"
+	opponent_choice_label.text = "YOUR PICK"
 	result_label.text = ""
 
 	rock_button.disabled = false
