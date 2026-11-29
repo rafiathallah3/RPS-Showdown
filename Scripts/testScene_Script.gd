@@ -2,129 +2,217 @@ extends Control
 
 enum Choice { ROCK, PAPER, SCISSORS }
 
-@export var roundTime: int = 5           
-@export var resultDisplayTime: int = 2
-@export var extraTimeAmount: int = 2
-@export var chanceDisplayTime: float = 1.0
+@export var darahMaksimal: int = 5
+@export var waktuRonde: int = 5
+@export var waktuTampilHasil: int = 2
+@export var tambahanWaktu: int = 3
+@export var waktuTampilPetunjuk: float = 2.0
 
-@onready var countdownLabel: Label = $Countdown
-@onready var playerChoiceLabel: Label = $playerBox/playerChoiceLabel
-@onready var opponentChoiceLabel: Label = $opponentBox/opponentChoiceLabel
-@onready var resultLabel: Label = $resultLabel
+@onready var labelHitungMundur: Label = $Countdown
+@onready var labelDarahPemain: Label = $playerHPLabel
+@onready var labelDarahLawan: Label = $opponentHPLabel
+@onready var labelPilihanPemain: Label = $playerBox/playerChoiceLabel
+@onready var labelPilihanLawan: Label = $opponentBox/opponentChoiceLabel
+@onready var labelHasil: Label = $resultLabel
+@onready var labelStatusItem: Label = $itemStatusLabel
+@onready var tombolMainLagi: Button = $playAgainButton
 
-@onready var roundTimer: Timer = $roundTimer
-@onready var resetTimer: Timer = $resetTimer
+@onready var timerRonde: Timer = $roundTimer
+@onready var timerReset: Timer = $resetTimer
 
-@onready var rockButton: Button = $choiceButtons/Rock
-@onready var paperButton: Button = $choiceButtons/Paper
-@onready var scissorsButton: Button = $choiceButtons/Gunting
+@onready var tombolBatu: Button = $choiceButtons/Rock
+@onready var tombolKertas: Button = $choiceButtons/Paper
+@onready var tombolGunting: Button = $choiceButtons/Gunting
 
-@onready var chanceShowerButton: Button = $actualInventory/chanceShowerSlot/chanceShower
-@onready var chanceShowerDescLabel: Label = $actualInventory/chanceShowerSlot/chanceShowerDesc
-@onready var extraTimeButton: Button = $actualInventory/extraTimeSlot/extraTime
-@onready var extraTimeDescLabel: Label = $actualInventory/extraTimeSlot/extraTimeDesc
+@onready var tombolPemukulBisbol: Button = $actualInventory/baseballBatSlot/baseballBat
+@onready var labelKetPemukulBisbol: Label = $actualInventory/baseballBatSlot/baseballBatDesc
+@onready var tombolJamPasirPecah: Button = $actualInventory/brokenHourglassSlot/brokenHourglass
+@onready var labelKetJamPasirPecah: Label = $actualInventory/brokenHourglassSlot/brokenHourglassDesc
+@onready var tombolEsTehManis: Button = $actualInventory/esTehManisSlot/esTehManis
+@onready var labelKetEsTehManis: Label = $actualInventory/esTehManisSlot/esTehManisDesc
+@onready var tombolSuratCintaBasi: Button = $actualInventory/expiredLoveLetterSlot/expiredLoveLetter
+@onready var labelKetSuratCintaBasi: Label = $actualInventory/expiredLoveLetterSlot/expiredLoveLetterDesc
 
-var playerChoice: int = -1
-var aiChoice: int = -1
+var darahPemain: int = 5
+var darahLawan: int = 5
+var pilihanPemain: int = -1
+var pilihanLawan: int = -1
+var damageGandaAktif: bool = false
+var pertandinganSelesai: bool = false
+
+var pemukulDipakai: bool = false
+var jamPasirDipakai: bool = false
+var esTehDipakai: bool = false
+var suratDipakai: bool = false
 
 func _ready() -> void:
-	rockButton.pressed.connect(_onChoicePressed.bind(Choice.ROCK))
-	paperButton.pressed.connect(_onChoicePressed.bind(Choice.PAPER))
-	scissorsButton.pressed.connect(_onChoicePressed.bind(Choice.SCISSORS))
+	tombolBatu.pressed.connect(_onChoicePressed.bind(Choice.ROCK))
+	tombolKertas.pressed.connect(_onChoicePressed.bind(Choice.PAPER))
+	tombolGunting.pressed.connect(_onChoicePressed.bind(Choice.SCISSORS))
 
-	chanceShowerButton.pressed.connect(_onChanceShowerPressed)
-	extraTimeButton.pressed.connect(_onExtraTimePressed)
+	tombolPemukulBisbol.pressed.connect(_onBaseballBatPressed)
+	tombolJamPasirPecah.pressed.connect(_onBrokenHourglassPressed)
+	tombolEsTehManis.pressed.connect(_onEsTehManisPressed)
+	tombolSuratCintaBasi.pressed.connect(_onExpiredLoveLetterPressed)
 
-	roundTimer.one_shot = true
-	roundTimer.timeout.connect(_onRoundTimerTimeout)
+	tombolMainLagi.pressed.connect(startMatch)
 
-	resetTimer.one_shot = true
-	resetTimer.timeout.connect(_onResetTimerTimeout)
+	timerRonde.one_shot = true
+	timerRonde.timeout.connect(_onRoundTimerTimeout)
 
-	startRound()
+	timerReset.one_shot = true
+	timerReset.timeout.connect(_onResetTimerTimeout)
+
+	startMatch()
 
 func _process(_delta: float) -> void:
-	if not roundTimer.is_stopped():
-		countdownLabel.text = str(int(ceil(roundTimer.time_left)))
+	if not timerRonde.is_stopped():
+		labelHitungMundur.text = str(int(ceil(timerRonde.time_left)))
 
-func startRound() -> void:
-	playerChoice = -1
-	aiChoice = randi() % 3
+func startMatch() -> void:
+	darahPemain = darahMaksimal
+	darahLawan = darahMaksimal
+	pertandinganSelesai = false
 
-	playerChoiceLabel.text = "?"
-	opponentChoiceLabel.text = "?"
-	resultLabel.text = ""
-	chanceShowerDescLabel.text = ""
-	extraTimeDescLabel.text = ""
+	pemukulDipakai = false
+	jamPasirDipakai = false
+	esTehDipakai = false
+	suratDipakai = false
 
-	rockButton.disabled = false
-	paperButton.disabled = false
-	scissorsButton.disabled = false
-
-	chanceShowerButton.disabled = false
-	extraTimeButton.disabled = false
-
-	roundTimer.wait_time = roundTime
-	roundTimer.start()
-	countdownLabel.text = str(roundTime)
-
-func _onChoicePressed(choice: int) -> void:
-	playerChoice = choice
-	playerChoiceLabel.text = Choice.keys()[choice]
-
-func showTemporaryHint(label: Label, text: String, duration: float) -> void:
-	label.text = text
-	await get_tree().create_timer(duration).timeout
-	label.text = ""
-
-func _onChanceShowerPressed() -> void:
-	var percentage := randi_range(60, 90)
-	var choiceName: String = Choice.keys()[aiChoice].capitalize()
-	var hintText: String = choiceName + " " + str(percentage) + "%"
-
-	showTemporaryHint(chanceShowerDescLabel, hintText, chanceDisplayTime)
-	chanceShowerButton.disabled = true
-
-func _onExtraTimePressed() -> void:
-	roundTimer.start(roundTimer.time_left + extraTimeAmount)
-	
-	var hintText: String = "+" + str(extraTimeAmount) + " Seconds"
-	showTemporaryHint(extraTimeDescLabel, hintText, chanceDisplayTime)
-	extraTimeButton.disabled = true
-
-func _onRoundTimerTimeout() -> void:
-	countdownLabel.text = "0"
-
-	rockButton.disabled = true
-	paperButton.disabled = true
-	scissorsButton.disabled = true
-
-	chanceShowerButton.disabled = true
-	extraTimeButton.disabled = true
-
-	opponentChoiceLabel.text = Choice.keys()[aiChoice]
-
-	if playerChoice == -1:
-		resultLabel.text = "NO CHOOSE"
-	else:
-		resultLabel.text = getResultText(playerChoice, aiChoice)
-
-	resetTimer.wait_time = resultDisplayTime
-	resetTimer.start()
-
-func _onResetTimerTimeout() -> void:
+	tombolMainLagi.visible = false
+	updateHPLabels()
+	resetItemLabels()
 	startRound()
 
-func getResultText(p: int, a: int) -> String:
-	if p == a:
-		return "DRAW TOLOL!"
-	var playerWins := (
-		(p == Choice.ROCK and a == Choice.SCISSORS) or
-		(p == Choice.SCISSORS and a == Choice.PAPER) or
-		(p == Choice.PAPER and a == Choice.ROCK)
-	)
+func updateHPLabels() -> void:
+	labelDarahPemain.text = "YOU HP: %d / %d" % [darahPemain, darahMaksimal]
+	labelDarahLawan.text = "ENEMY HP: %d / %d" % [darahLawan, darahMaksimal]
 
-	if playerWins:
-		return "WIN!"
+func resetItemLabels() -> void:
+	labelKetPemukulBisbol.text = "Used" if pemukulDipakai else "Baseball Bat (2x DMG)"
+	labelKetJamPasirPecah.text = "Used" if jamPasirDipakai else "Broken Hourglass (+%ds)" % tambahanWaktu
+	labelKetEsTehManis.text = "Used" if esTehDipakai else "Es Teh Manis (+1 HP)"
+	labelKetSuratCintaBasi.text = "Used" if suratDipakai else "Love Letter (Peek)"
+
+func setItemButtonsEnabled(aktif: bool) -> void:
+	tombolPemukulBisbol.disabled = (not aktif) or pemukulDipakai
+	tombolJamPasirPecah.disabled = (not aktif) or jamPasirDipakai
+	tombolEsTehManis.disabled = (not aktif) or esTehDipakai
+	tombolSuratCintaBasi.disabled = (not aktif) or suratDipakai
+
+func startRound() -> void:
+	pilihanPemain = -1
+	pilihanLawan = randi() % 3
+	damageGandaAktif = false
+
+	labelPilihanPemain.text = "?"
+	labelPilihanLawan.text = "?"
+	labelHasil.text = ""
+	labelStatusItem.text = ""
+	resetItemLabels()
+
+	tombolBatu.disabled = false
+	tombolKertas.disabled = false
+	tombolGunting.disabled = false
+	setItemButtonsEnabled(true)
+
+	timerRonde.wait_time = waktuRonde
+	timerRonde.start()
+	labelHitungMundur.text = str(waktuRonde)
+
+func _onChoicePressed(pilihan: int) -> void:
+	pilihanPemain = pilihan
+	labelPilihanPemain.text = Choice.keys()[pilihan]
+
+func _onBaseballBatPressed() -> void:
+	if pemukulDipakai or timerRonde.is_stopped():
+		return
+	pemukulDipakai = true
+	damageGandaAktif = true
+	tombolPemukulBisbol.disabled = true
+	labelKetPemukulBisbol.text = "2x DMG ACTIVE!"
+	labelStatusItem.text = "Baseball Bat ready! Win for 2x DMG!"
+
+func _onBrokenHourglassPressed() -> void:
+	if jamPasirDipakai or timerRonde.is_stopped():
+		return
+	jamPasirDipakai = true
+	tombolJamPasirPecah.disabled = true
+	timerRonde.start(timerRonde.time_left + tambahanWaktu)
+	labelKetJamPasirPecah.text = "+%d Seconds!" % tambahanWaktu
+	labelStatusItem.text = "Time stretched! +%d seconds!" % tambahanWaktu
+
+func _onEsTehManisPressed() -> void:
+	if esTehDipakai or timerRonde.is_stopped():
+		return
+	if darahPemain >= darahMaksimal:
+		labelStatusItem.text = "HP is already full!"
+		return
+	esTehDipakai = true
+	tombolEsTehManis.disabled = true
+	darahPemain = min(darahPemain + 1, darahMaksimal)
+	updateHPLabels()
+	labelKetEsTehManis.text = "Healed +1 HP!"
+	labelStatusItem.text = "Refreshing Es Teh Manis! +1 HP!"
+
+func _onExpiredLoveLetterPressed() -> void:
+	if suratDipakai or timerRonde.is_stopped():
+		return
+	suratDipakai = true
+	tombolSuratCintaBasi.disabled = true
+	var persentase := randi_range(65, 95)
+	var namaPilihan: String = Choice.keys()[pilihanLawan].capitalize()
+	var teksPetunjuk: String = "%s (%d%%)" % [namaPilihan, persentase]
+	labelKetSuratCintaBasi.text = teksPetunjuk
+	labelStatusItem.text = "Opponent distracted! Likely: " + teksPetunjuk
+
+func _onRoundTimerTimeout() -> void:
+	labelHitungMundur.text = "0"
+
+	tombolBatu.disabled = true
+	tombolKertas.disabled = true
+	tombolGunting.disabled = true
+	setItemButtonsEnabled(false)
+
+	labelPilihanLawan.text = Choice.keys()[pilihanLawan]
+
+	if pilihanPemain == -1:
+		darahPemain = max(0, darahPemain - 1)
+		labelHasil.text = "NO CHOOSE! -1 HP"
+	elif pilihanPemain == pilihanLawan:
+		labelHasil.text = "DRAW TOLOL!"
+	elif isPlayerWin(pilihanPemain, pilihanLawan):
+		var kerusakan := 2 if damageGandaAktif else 1
+		darahLawan = max(0, darahLawan - kerusakan)
+		if damageGandaAktif:
+			labelHasil.text = "SMASH! -2 HP"
+		else:
+			labelHasil.text = "WIN! -1 HP"
 	else:
-		return "LOSER!"
+		darahPemain = max(0, darahPemain - 1)
+		labelHasil.text = "LOSER! -1 HP"
+
+	updateHPLabels()
+
+	if darahLawan <= 0:
+		pertandinganSelesai = true
+		labelStatusItem.text = "VICTORY! You defeated the opponent!"
+		tombolMainLagi.visible = true
+	elif darahPemain <= 0:
+		pertandinganSelesai = true
+		labelStatusItem.text = "DEFEAT! Better luck next time!"
+		tombolMainLagi.visible = true
+	else:
+		timerReset.wait_time = waktuTampilHasil
+		timerReset.start()
+
+func _onResetTimerTimeout() -> void:
+	if not pertandinganSelesai:
+		startRound()
+
+func isPlayerWin(pemain: int, lawan: int) -> bool:
+	return (
+		(pemain == Choice.ROCK and lawan == Choice.SCISSORS) or
+		(pemain == Choice.SCISSORS and lawan == Choice.PAPER) or
+		(pemain == Choice.PAPER and lawan == Choice.ROCK)
+	)
