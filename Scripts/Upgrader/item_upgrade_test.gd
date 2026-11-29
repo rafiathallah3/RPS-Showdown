@@ -1,0 +1,205 @@
+extends Control 
+
+@export var all_items: Array[ItemData] = []
+@export var max_chance: float = 0.95
+@onready var tier_option: OptionButton = $TargetTierRow/TargetTierOption
+@onready var wheel: Control = $UpgradeWheel
+@onready var power_label: Label = $InfoPanel/PowerLabel
+@onready var pool_label: Label = $InfoPanel/PoolLabel
+@onready var spin_button: Button = $InfoPanel/SpinButton
+@onready var result_label: Label = $InfoPanel/ResultLabel
+@onready var inventory_box: HBoxContainer = $InventoryScroll/InventoryBox
+@onready var add_common_button: Button = $TestControls/AddCommonButton
+@onready var add_rare_button: Button = $TestControls/AddRareButton
+@onready var reset_button: Button = $TestControls/ResetButton
+var inventory: Array[ItemData] = []
+var upgradeable_tiers: Array[TierData] = []
+var target_tier: TierData
+var selected_indices: Array[int] = []
+var pending_won: bool = false
+var pending_reward: ItemData = null
+var pending_roll: float = 0.0
+var pending_chance: float = 0.0
+func _ready() -> void:
+	# Uses your existing .tres items automatically if All Items is left empty in the Inspector
+	if all_items.is_empty():
+		all_items = [
+			preload("res://Items/baseball_bat.tres"),
+			preload("res://Items/broken_hourglass.tres"),
+			preload("res://Items/expired_love_letter.tres"),
+			preload("res://Items/Es_teh_manis.tres"),
+			preload("res://Items/rusty_knife.tres"),
+		]
+	_setup_tiers()
+	_reset_inventory()
+	tier_option.item_selected.connect(_on_tier_selected)
+	spin_button.pressed.connect(_on_spin_pressed)
+	wheel.spin_finished.connect(_on_spin_finished)
+	add_common_button.pressed.connect(_on_add_common_pressed)
+	add_rare_button.pressed.connect(_on_add_rare_pressed)
+	reset_button.pressed.connect(_on_reset_pressed)
+	_refresh_ui()
+func _setup_tiers() -> void:
+	var seen: Dictionary = {}
+	var tiers: Array[TierData] = []
+	for item in all_items:
+		if item != null and item.tier != null and item.tier.id != "" and not seen.has(item.tier.id):
+			seen[item.tier.id] = true
+			tiers.append(item.tier)
+	tiers.sort_custom(func(a: TierData, b: TierData) -> bool: return a.rank < b.rank)
+	upgradeable_tiers = [] if tiers.size() <= 1 else tiers.slice(1)
+	tier_option.clear()
+	for tier in upgradeable_tiers:
+		tier_option.add_item("%s (Cost: %.0f)" % [tier.display_name, tier.upgrade_cost])
+	if not upgradeable_tiers.is_empty():
+		target_tier = upgradeable_tiers[0]
+func _reset_inventory() -> void:
+	inventory.clear()
+	selected_indices.clear()
+	var commons := _get_items_by_rank(_get_lowest_rank())
+	if not commons.is_empty():
+		for i in range(4):
+			inventory.append(commons[i % commons.size()])
+	result_label.text = "Select lower-tier items below, then spin!"
+func _get_lowest_rank() -> int:
+	var lowest := 999999
+	for item in all_items:
+		if item != null and item.tier != null and item.tier.rank < lowest:
+			lowest = item.tier.rank
+	return lowest
+func _get_items_by_rank(rank: int) -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for item in all_items:
+		if item != null and item.tier != null and item.tier.rank == rank:
+			result.append(item)
+	return result
+func _get_items_by_tier(tier: TierData) -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	if tier == null:
+		return result
+	for item in all_items:
+		if item != null and item.tier != null and item.tier.id == tier.id:
+			result.append(item)
+	return result
+func _refresh_ui() -> void:
+	for child in inventory_box.get_children():
+		child.queue_free()
+	for i in range(inventory.size()):
+		var item := inventory[i]
+		var is_eligible := (target_tier != null) and (item.get_tier_rank() < target_tier.rank)
+		var is_selected := i in selected_indices
+		var slot := VBoxContainer.new()
+		slot.custom_minimum_size = Vector2(130, 140)
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(88, 88)
+		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		btn.toggle_mode = true
+		btn.button_pressed = is_selected
+		btn.disabled = (not is_eligible) or wheel.is_spin
+		btn.icon = item.icon
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.expand_icon = true
+		if is_selected:
+			btn.modulate = Color(0.55, 1.0, 0.65, 1.0)
+		btn.toggled.connect(_on_item_toggled.bind(i))
+		var name_lbl := Label.new()
+		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		name_lbl.text = item.display_name
+		var meta_lbl := Label.new()
+		meta_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		meta_lbl.text = "[SACRIFICE] +%.0f" % item.get_upgrade_price() if is_selected else "%s (%.0f)" % [item.get_tier_name(), item.get_upgrade_price()]
+		slot.add_child(btn)
+		slot.add_child(name_lbl)
+		slot.add_child(meta_lbl)
+		inventory_box.add_child(slot)
+	_update_chance_and_info()
+func _update_chance_and_info() -> void:
+	if target_tier == null:
+		wheel.win_chance = 0.0
+		spin_button.disabled = true
+		return
+	var total_power := 0.0
+	for idx in selected_indices:
+		if idx < inventory.size():
+			total_power += inventory[idx].get_upgrade_price()
+	var chance := 0.0
+	if target_tier.upgrade_cost > 0.0 and total_power > 0.0:
+		chance = clampf(total_power / target_tier.upgrade_cost, 0.0, max_chance)
+	wheel.win_chance = chance
+	power_label.text = "Sacrifice Power: %.0f / %.0f" % [total_power, target_tier.upgrade_cost]
+	var pool := _get_items_by_tier(target_tier)
+	var lines := PackedStringArray(["Possible %s Rewards:" % target_tier.display_name])
+	for reward in pool:
+		lines.append("- " + reward.display_name)
+	pool_label.text = "\n".join(lines)
+	spin_button.disabled = selected_indices.is_empty() or wheel.is_spin or pool.is_empty()
+func _on_tier_selected(index: int) -> void:
+	target_tier = upgradeable_tiers[index]
+	selected_indices.clear()
+	_refresh_ui()
+func _on_item_toggled(pressed: bool, idx: int) -> void:
+	if wheel.is_spin:
+		return
+	if pressed and idx not in selected_indices:
+		selected_indices.append(idx)
+	elif not pressed:
+		selected_indices.erase(idx)
+	_refresh_ui()
+func _on_spin_pressed() -> void:
+	if selected_indices.is_empty() or wheel.is_spin or target_tier == null:
+		return
+	var pool := _get_items_by_tier(target_tier)
+	if pool.is_empty():
+		return
+	pending_chance = wheel.win_chance
+	pending_roll = randf()
+	pending_won = pending_roll < pending_chance
+	pending_reward = pool.pick_random() if pending_won else null
+	# Remove sacrificed items back-to-front so indices don't shift
+	selected_indices.sort()
+	selected_indices.reverse()
+	for idx in selected_indices:
+		inventory.remove_at(idx)
+	selected_indices.clear()
+	# Lock controls while spinning
+	spin_button.disabled = true
+	tier_option.disabled = true
+	add_common_button.disabled = true
+	add_rare_button.disabled = true
+	reset_button.disabled = true
+	for slot in inventory_box.get_children():
+		for child in slot.get_children():
+			if child is Button:
+				child.disabled = true
+	result_label.text = "Spinning..."
+	wheel.spin_result(pending_roll, pending_won)
+func _on_spin_finished() -> void:
+	if pending_won and pending_reward != null:
+		inventory.append(pending_reward)
+		result_label.text = "SUCCESS! Got [%s] %s!\n(Rolled %.1f%% vs %.1f%%)" % [
+			pending_reward.get_tier_name(), pending_reward.display_name,
+			pending_roll * 100.0, pending_chance * 100.0
+		]
+	else:
+		result_label.text = "FAILED! Sacrificed items lost...\n(Rolled %.1f%% vs %.1f%%)" % [
+			pending_roll * 100.0, pending_chance * 100.0
+		]
+	tier_option.disabled = false
+	add_common_button.disabled = false
+	add_rare_button.disabled = false
+	reset_button.disabled = false
+	_refresh_ui()
+func _on_add_common_pressed() -> void:
+	var commons := _get_items_by_rank(_get_lowest_rank())
+	if not commons.is_empty():
+		inventory.append(commons.pick_random())
+		_refresh_ui()
+func _on_add_rare_pressed() -> void:
+	if not upgradeable_tiers.is_empty():
+		var pool := _get_items_by_tier(upgradeable_tiers[0])
+		if not pool.is_empty():
+			inventory.append(pool.pick_random())
+			_refresh_ui()
+func _on_reset_pressed() -> void:
+	_reset_inventory()
+	_refresh_ui()

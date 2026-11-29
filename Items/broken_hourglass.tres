@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Item_Data" format=3 uid="uid://ig7ewpuph6e2"]
+
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://Scripts/upgrader/Item_Data.gd" id="1_165ji"]
+[ext_resource type="Texture2D" uid="uid://dmiip53cq575x" path="res://assets/sprites/broken_hourglass.png" id="1_s16e5"]
+[ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://Tiers/Common.tres" id="3_tm3u6"]
+
+[resource]
+script = ExtResource("1_165ji")
+id = "002"
+display_name = "Broken Hourglass"
+description = "Give +3 Seconds to the fight timer "
+icon = ExtResource("1_s16e5")
+tier = ExtResource("3_tm3u6")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

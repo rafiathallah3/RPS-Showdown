@@ -1,0 +1,186 @@
+[gd_scene format=3 uid="uid://cx8q2iamwt03y"]
+
+[ext_resource type="Script" uid="uid://bhjslf4fdw5po" path="res://Scripts/Upgrader/item_upgrade_test.gd" id="1_b6uao"]
+[ext_resource type="Script" uid="uid://cdlqhhugyjeoq" path="res://Scripts/Upgrader/Upgrade_wheel.gd" id="2_lpgh7"]
+
+[node name="TestUpgrader" type="Control" unique_id=1537318253]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_b6uao")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1907536840]
+layout_mode = 0
+offset_right = 1155.0
+offset_bottom = 648.0
+color = Color(0.13, 0.15, 0.2, 1)
+
+[node name="TitleLabel" type="Label" parent="." unique_id=931013131]
+layout_mode = 0
+offset_top = 12.0
+offset_right = 1155.0
+offset_bottom = 52.0
+theme_override_colors/font_color = Color(0.95, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "ITEM UPGRADER"
+horizontal_alignment = 1
+
+[node name="TargetTierRow" type="HBoxContainer" parent="." unique_id=1376518869]
+layout_mode = 0
+offset_left = 365.0
+offset_top = 56.0
+offset_right = 790.0
+offset_bottom = 94.0
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TargetTierLabel" type="Label" parent="TargetTierRow" unique_id=552136447]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Target Tier:"
+
+[node name="TargetTierOption" type="OptionButton" parent="TargetTierRow" unique_id=1717925707]
+custom_minimum_size = Vector2(230, 34)
+layout_mode = 2
+
+[node name="TestControlsBg" type="Panel" parent="." unique_id=2104829615]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 130.0
+offset_right = 322.0
+offset_bottom = 375.0
+
+[node name="TestControls" type="VBoxContainer" parent="." unique_id=1243609086]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 146.0
+offset_right = 306.0
+offset_bottom = 359.0
+theme_override_constants/separation = 12
+
+[node name="ControlsTitle" type="Label" parent="TestControls" unique_id=573920429]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.82, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Test Control"
+horizontal_alignment = 1
+
+[node name="AddCommonButton" type="Button" parent="TestControls" unique_id=227988553]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "+ Add Random Common"
+
+[node name="AddRareButton" type="Button" parent="TestControls" unique_id=836152953]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "+ Add Random Rare"
+
+[node name="ResetButton" type="Button" parent="TestControls" unique_id=1656132658]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Reset Starter Items"
+
+[node name="WheelBg" type="Panel" parent="." unique_id=586649571]
+layout_mode = 0
+offset_left = 415.0
+offset_top = 104.0
+offset_right = 739.0
+offset_bottom = 416.0
+
+[node name="UpgradeWheel" type="Control" parent="." unique_id=506132001]
+anchors_preset = 0
+offset_left = 427.0
+offset_top = 110.0
+offset_right = 727.0
+offset_bottom = 410.0
+script = ExtResource("2_lpgh7")
+
+[node name="PointerPivot" type="Control" parent="UpgradeWheel" unique_id=647536011]
+anchors_preset = 0
+offset_left = 150.0
+offset_top = 150.0
+offset_right = 150.0
+offset_bottom = 150.0
+
+[node name="Arrow" type="Polygon2D" parent="UpgradeWheel/PointerPivot" unique_id=1571390722]
+color = Color(1, 0.9, 0.25, 1)
+polygon = PackedVector2Array(-12, -142, 12, -142, 0, -112)
+
+[node name="ChanceLabel" type="Label" parent="UpgradeWheel" unique_id=182661182]
+layout_mode = 0
+offset_top = 129.0
+offset_right = 300.0
+offset_bottom = 171.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "0.0%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InfoPanelBg" type="Panel" parent="." unique_id=369629212]
+layout_mode = 0
+offset_left = 762.0
+offset_top = 130.0
+offset_right = 1123.0
+offset_bottom = 416.0
+
+[node name="InfoPanel" type="VBoxContainer" parent="." unique_id=1170942390]
+layout_mode = 0
+offset_left = 778.0
+offset_top = 146.0
+offset_right = 1107.0
+offset_bottom = 402.0
+theme_override_constants/separation = 14
+
+[node name="PowerLabel" type="Label" parent="InfoPanel" unique_id=1208417646]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Sacrificial Power: 0 / 160"
+
+[node name="PoolLabel" type="Label" parent="InfoPanel" unique_id=1596259542]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.86, 0.95, 1)
+theme_override_font_sizes/font_size = 15
+text = "Possible Rewards:"
+autowrap_mode = 3
+
+[node name="SpinButton" type="Button" parent="InfoPanel" unique_id=1549992956]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "UPGRADE!"
+
+[node name="ResultLabel" type="Label" parent="InfoPanel" unique_id=555256793]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.45, 1)
+theme_override_font_sizes/font_size = 16
+text = "Select lower-tier items below, then spin!"
+autowrap_mode = 3
+
+[node name="InventoryBg" type="Panel" parent="." unique_id=2106924318]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 426.0
+offset_right = 1123.0
+offset_bottom = 634.0
+
+[node name="InventoryHeader" type="Label" parent="." unique_id=1794934728]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 434.0
+offset_right = 1107.0
+offset_bottom = 462.0
+theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "INVENTORY (Click lower-tier items to sacrifice):"
+
+[node name="InventoryScroll" type="ScrollContainer" parent="." unique_id=43642955]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 468.0
+offset_right = 1107.0
+offset_bottom = 626.0
+vertical_scroll_mode = 0
+
+[node name="InventoryBox" type="HBoxContainer" parent="InventoryScroll" unique_id=1875192982]
+layout_mode = 2
+theme_override_constants/separation = 16
