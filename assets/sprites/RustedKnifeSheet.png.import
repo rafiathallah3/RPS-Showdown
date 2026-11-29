@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyw46lc5b5ls7"
-path="res://.godot/imported/RustedKnifeSheet.png-4408866c8026ea8c7ebd744a1f7ec6c6.ctex"
+path="res://.godot/imported/RustedKnifeSheet.png-86379fa19c47bc3601aa8b7261e80a62.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/RustedKnifeSheet.png"
-dest_files=["res://.godot/imported/RustedKnifeSheet.png-4408866c8026ea8c7ebd744a1f7ec6c6.ctex"]
+source_file="res://Assets/sprites/RustedKnifeSheet.png"
+dest_files=["res://.godot/imported/RustedKnifeSheet.png-86379fa19c47bc3601aa8b7261e80a62.ctex"]
 
 [params]
 

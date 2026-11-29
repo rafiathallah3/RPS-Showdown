@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgguhxk62k0r4"
-path="res://.godot/imported/adrenaline_shot_idle_sheet.png-c781759754dc3dbbd50f62b3cb5a07db.ctex"
+path="res://.godot/imported/adrenaline_shot_idle_sheet.png-df3a39719bd31bc2f0610352e286a188.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/adrenaline_shot_idle_sheet.png"
-dest_files=["res://.godot/imported/adrenaline_shot_idle_sheet.png-c781759754dc3dbbd50f62b3cb5a07db.ctex"]
+source_file="res://Assets/sprites/adrenaline_shot_idle_sheet.png"
+dest_files=["res://.godot/imported/adrenaline_shot_idle_sheet.png-df3a39719bd31bc2f0610352e286a188.ctex"]
 
 [params]
 

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bqwhnn4uyxnn5"]
+
+[ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://Scripts/city_map_nodes.gd" id="1_r4x77"]
+
+[node name="CityMapNodes" type="Control" unique_id=1743106920]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_r4x77")
+
+[node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
+
+[node name="nodeContainer" type="Control" parent="." unique_id=681939502]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
