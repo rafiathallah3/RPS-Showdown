@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://baas3lh2uwjcw" path="res://assets/sprites/Node_Shop andBarter.png" id="9_ur507"]
 [ext_resource type="Texture2D" uid="uid://j1wifywikqpn" path="res://assets/sprites/Noded_Rot.png" id="10_1jpt2"]
 [ext_resource type="Texture2D" uid="uid://dyw46lc5b5ls7" path="res://assets/sprites/RustedKnifeSheet.png" id="11_ucjvl"]
+[ext_resource type="Texture2D" uid="uid://dl4merh64ph42" path="res://assets/sprites/Holo Card-Sheet.png" id="12_lmhyv"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lmhyv"]
 atlas = ExtResource("11_ucjvl")
@@ -42,6 +43,84 @@ animations = [{
 }, {
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_6f2q3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_810fb"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3tsn2"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0mv31"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jguqm"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_18y8u"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6hrse"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maexa"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(384, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jvlr4"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(448, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7d1if"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(512, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1lnv"]
+atlas = ExtResource("12_lmhyv")
+region = Rect2(576, 0, 64, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_g4v7s"]
+animations = [{
+"frames": [{
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_810fb")
+}, {
+"duration": 0.4,
+"texture": SubResource("AtlasTexture_3tsn2")
+}, {
+"duration": 0.4,
+"texture": SubResource("AtlasTexture_0mv31")
+}, {
+"duration": 0.6,
+"texture": SubResource("AtlasTexture_jguqm")
+}, {
+"duration": 0.7,
+"texture": SubResource("AtlasTexture_18y8u")
+}, {
+"duration": 0.2,
+"texture": SubResource("AtlasTexture_6hrse")
+}, {
+"duration": 0.3,
+"texture": SubResource("AtlasTexture_maexa")
+}, {
+"duration": 0.2,
+"texture": SubResource("AtlasTexture_jvlr4")
+}, {
+"duration": 0.1,
+"texture": SubResource("AtlasTexture_7d1if")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_q1lnv")
 }],
 "loop": 1,
 "name": &"default",
@@ -312,4 +391,10 @@ texture = ExtResource("10_1jpt2")
 position = Vector2(-153, 52)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_yf5fn")
-frame_progress = 0.80039877
+frame_progress = 0.182946
+
+[node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="." unique_id=1968448525]
+position = Vector2(-268, 108)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("SpriteFrames_g4v7s")
+frame_progress = 0.25661606
