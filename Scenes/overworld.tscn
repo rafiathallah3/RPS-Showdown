@@ -1,0 +1,334 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Scripts/overworld_scene.gd" id="1_overworld"]
+[ext_resource type="Script" path="res://Scripts/player_overworld.gd" id="2_player"]
+[ext_resource type="Script" path="res://Scripts/npc_opponent.gd" id="3_npc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(28, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc_body"]
+size = Vector2(30, 30)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_encounter"]
+size = Vector2(110, 110)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
+size = Vector2(1280, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_v"]
+size = Vector2(32, 800)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pond"]
+size = Vector2(220, 140)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hedge"]
+size = Vector2(40, 260)
+
+[node name="Overworld" type="Node2D"]
+script = ExtResource("1_overworld")
+
+[node name="MapVisuals" type="Node2D" parent="."]
+
+[node name="GrassBackground" type="ColorRect" parent="MapVisuals"]
+offset_right = 1280.0
+offset_bottom = 800.0
+color = Color(0.24, 0.56, 0.28, 1)
+
+[node name="MainRoadHorizontal" type="ColorRect" parent="MapVisuals"]
+offset_left = 64.0
+offset_top = 360.0
+offset_right = 1180.0
+offset_bottom = 440.0
+color = Color(0.76, 0.67, 0.49, 1)
+
+[node name="NorthBranchPath" type="ColorRect" parent="MapVisuals"]
+offset_left = 460.0
+offset_top = 140.0
+offset_right = 540.0
+offset_bottom = 360.0
+color = Color(0.76, 0.67, 0.49, 1)
+
+[node name="SouthBranchPath" type="ColorRect" parent="MapVisuals"]
+offset_left = 760.0
+offset_top = 440.0
+offset_right = 840.0
+offset_bottom = 660.0
+color = Color(0.76, 0.67, 0.49, 1)
+
+[node name="StartPlaza" type="ColorRect" parent="MapVisuals"]
+offset_left = 80.0
+offset_top = 320.0
+offset_right = 220.0
+offset_bottom = 480.0
+color = Color(0.68, 0.63, 0.52, 1)
+
+[node name="BossArena" type="ColorRect" parent="MapVisuals"]
+offset_left = 1040.0
+offset_top = 290.0
+offset_right = 1220.0
+offset_bottom = 510.0
+color = Color(0.55, 0.5, 0.46, 1)
+
+[node name="BordersAndObstacles" type="Node2D" parent="."]
+
+[node name="TopWall" type="StaticBody2D" parent="BordersAndObstacles"]
+position = Vector2(640, 16)
+
+[node name="ColorRect" type="ColorRect" parent="BordersAndObstacles/TopWall"]
+offset_left = -640.0
+offset_top = -16.0
+offset_right = 640.0
+offset_bottom = 16.0
+color = Color(0.13, 0.32, 0.16, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BordersAndObstacles/TopWall"]
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="BottomWall" type="StaticBody2D" parent="BordersAndObstacles"]
+position = Vector2(640, 784)
+
+[node name="ColorRect" type="ColorRect" parent="BordersAndObstacles/BottomWall"]
+offset_left = -640.0
+offset_top = -16.0
+offset_right = 640.0
+offset_bottom = 16.0
+color = Color(0.13, 0.32, 0.16, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BordersAndObstacles/BottomWall"]
+shape = SubResource("RectangleShape2D_wall_h")
+
+[node name="LeftWall" type="StaticBody2D" parent="BordersAndObstacles"]
+position = Vector2(16, 400)
+
+[node name="ColorRect" type="ColorRect" parent="BordersAndObstacles/LeftWall"]
+offset_left = -16.0
+offset_top = -400.0
+offset_right = 16.0
+offset_bottom = 400.0
+color = Color(0.13, 0.32, 0.16, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BordersAndObstacles/LeftWall"]
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="RightWall" type="StaticBody2D" parent="BordersAndObstacles"]
+position = Vector2(1264, 400)
+
+[node name="ColorRect" type="ColorRect" parent="BordersAndObstacles/RightWall"]
+offset_left = -16.0
+offset_top = -400.0
+offset_right = 16.0
+offset_bottom = 400.0
+color = Color(0.13, 0.32, 0.16, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BordersAndObstacles/RightWall"]
+shape = SubResource("RectangleShape2D_wall_v")
+
+[node name="Pond" type="StaticBody2D" parent="BordersAndObstacles"]
+position = Vector2(290, 180)
+
+[node name="ColorRect" type="ColorRect" parent="BordersAndObstacles/Pond"]
+offset_left = -110.0
+offset_top = -70.0
+offset_right = 110.0
+offset_bottom = 70.0
+color = Color(0.18, 0.48, 0.78, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BordersAndObstacles/Pond"]
+shape = SubResource("RectangleShape2D_pond")
+
+[node name="TreeHedge" type="StaticBody2D" parent="BordersAndObstacles"]
+position = Vector2(660, 200)
+
+[node name="ColorRect" type="ColorRect" parent="BordersAndObstacles/TreeHedge"]
+offset_left = -20.0
+offset_top = -130.0
+offset_right = 20.0
+offset_bottom = 130.0
+color = Color(0.14, 0.38, 0.18, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BordersAndObstacles/TreeHedge"]
+shape = SubResource("RectangleShape2D_hedge")
+
+[node name="Opponents" type="Node2D" parent="."]
+
+[node name="NpcBudi" type="StaticBody2D" parent="Opponents"]
+position = Vector2(500, 200)
+script = ExtResource("3_npc")
+idLawan = "npc_budi"
+namaLawan = "Budi the Rookie"
+
+[node name="ZoneVisual" type="ColorRect" parent="Opponents/NpcBudi"]
+offset_left = -55.0
+offset_top = -55.0
+offset_right = 55.0
+offset_bottom = 55.0
+color = Color(0.95, 0.3, 0.25, 0.18)
+
+[node name="BodyVisual" type="ColorRect" parent="Opponents/NpcBudi"]
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 15.0
+offset_bottom = 15.0
+color = Color(0.88, 0.25, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Opponents/NpcBudi"]
+shape = SubResource("RectangleShape2D_npc_body")
+
+[node name="EncounterZone" type="Area2D" parent="Opponents/NpcBudi"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Opponents/NpcBudi/EncounterZone"]
+shape = SubResource("RectangleShape2D_encounter")
+
+[node name="NameLabel" type="Label" parent="Opponents/NpcBudi"]
+offset_left = -70.0
+offset_top = 18.0
+offset_right = 70.0
+offset_bottom = 54.0
+text = "Budi the Rookie"
+horizontal_alignment = 1
+
+[node name="AlertLabel" type="Label" parent="Opponents/NpcBudi"]
+offset_left = -16.0
+offset_top = -48.0
+offset_right = 16.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(1, 0.92, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "!"
+horizontal_alignment = 1
+
+[node name="NpcSiti" type="StaticBody2D" parent="Opponents"]
+position = Vector2(800, 600)
+script = ExtResource("3_npc")
+idLawan = "npc_siti"
+namaLawan = "Siti the Tactician"
+
+[node name="ZoneVisual" type="ColorRect" parent="Opponents/NpcSiti"]
+offset_left = -55.0
+offset_top = -55.0
+offset_right = 55.0
+offset_bottom = 55.0
+color = Color(0.95, 0.3, 0.25, 0.18)
+
+[node name="BodyVisual" type="ColorRect" parent="Opponents/NpcSiti"]
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 15.0
+offset_bottom = 15.0
+color = Color(0.75, 0.22, 0.78, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Opponents/NpcSiti"]
+shape = SubResource("RectangleShape2D_npc_body")
+
+[node name="EncounterZone" type="Area2D" parent="Opponents/NpcSiti"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Opponents/NpcSiti/EncounterZone"]
+shape = SubResource("RectangleShape2D_encounter")
+
+[node name="NameLabel" type="Label" parent="Opponents/NpcSiti"]
+offset_left = -80.0
+offset_top = 18.0
+offset_right = 80.0
+offset_bottom = 54.0
+text = "Siti the Tactician"
+horizontal_alignment = 1
+
+[node name="AlertLabel" type="Label" parent="Opponents/NpcSiti"]
+offset_left = -16.0
+offset_top = -48.0
+offset_right = 16.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(1, 0.92, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "!"
+horizontal_alignment = 1
+
+[node name="NpcBoss" type="StaticBody2D" parent="Opponents"]
+position = Vector2(1130, 400)
+script = ExtResource("3_npc")
+idLawan = "npc_boss"
+namaLawan = "King of RPS"
+
+[node name="ZoneVisual" type="ColorRect" parent="Opponents/NpcBoss"]
+offset_left = -55.0
+offset_top = -55.0
+offset_right = 55.0
+offset_bottom = 55.0
+color = Color(0.95, 0.3, 0.25, 0.18)
+
+[node name="BodyVisual" type="ColorRect" parent="Opponents/NpcBoss"]
+offset_left = -15.0
+offset_top = -15.0
+offset_right = 15.0
+offset_bottom = 15.0
+color = Color(0.95, 0.65, 0.12, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Opponents/NpcBoss"]
+shape = SubResource("RectangleShape2D_npc_body")
+
+[node name="EncounterZone" type="Area2D" parent="Opponents/NpcBoss"]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Opponents/NpcBoss/EncounterZone"]
+shape = SubResource("RectangleShape2D_encounter")
+
+[node name="NameLabel" type="Label" parent="Opponents/NpcBoss"]
+offset_left = -70.0
+offset_top = 18.0
+offset_right = 70.0
+offset_bottom = 54.0
+text = "King of RPS"
+horizontal_alignment = 1
+
+[node name="AlertLabel" type="Label" parent="Opponents/NpcBoss"]
+offset_left = -16.0
+offset_top = -48.0
+offset_right = 16.0
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(1, 0.92, 0.15, 1)
+theme_override_font_sizes/font_size = 24
+text = "!"
+horizontal_alignment = 1
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(140, 400)
+script = ExtResource("2_player")
+
+[node name="BodyVisual" type="ColorRect" parent="Player"]
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+color = Color(0.2, 0.55, 0.98, 1)
+
+[node name="PenandaArah" type="ColorRect" parent="Player"]
+offset_left = -4.0
+offset_top = 6.0
+offset_right = 4.0
+offset_bottom = 14.0
+color = Color(1, 1, 1, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("RectangleShape2D_player")
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+limit_left = 0
+limit_top = 0
+limit_right = 1280
+limit_bottom = 800
+position_smoothing_enabled = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="TopBar" type="ColorRect" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 40.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="InfoLabel" type="Label" parent="HUD"]
+offset_left = 16.0
+offset_top = 8.0
+offset_right = 900.0
+offset_bottom = 34.0
+text = "Defeated: 0 / 3  |  Move: WASD / Arrow Keys"

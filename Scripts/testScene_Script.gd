@@ -7,6 +7,10 @@ enum Choice { ROCK, PAPER, SCISSORS }
 @export var waktuTampilHasil: int = 2
 @export var tambahanWaktu: int = 3
 @export var waktuTampilPetunjuk: float = 2.0
+@export var kecepatanAnimasiItem: float = 8.0
+
+const SHEET_PEMUKUL_BISBOL: Texture2D = preload("res://assets/sprites/baseball_bat_idle_sheet.png")
+const SHEET_JAM_PASIR_PECAH: Texture2D = preload("res://assets/sprites/broken_hourglass_idle_sheet.png")
 
 @onready var labelHitungMundur: Label = $Countdown
 @onready var labelDarahPemain: Label = $playerHPLabel
@@ -45,6 +49,10 @@ var jamPasirDipakai: bool = false
 var esTehDipakai: bool = false
 var suratDipakai: bool = false
 
+var daftarAnimasiItem: Array[Dictionary] = []
+var pemainMenang: bool = false
+var tombolKembaliDunia: Button = null
+
 func _ready() -> void:
 	tombolBatu.pressed.connect(_onChoicePressed.bind(Choice.ROCK))
 	tombolKertas.pressed.connect(_onChoicePressed.bind(Choice.PAPER))
@@ -55,7 +63,8 @@ func _ready() -> void:
 	tombolEsTehManis.pressed.connect(_onEsTehManisPressed)
 	tombolSuratCintaBasi.pressed.connect(_onExpiredLoveLetterPressed)
 
-	tombolMainLagi.pressed.connect(startMatch)
+	tombolMainLagi.pressed.connect(_onTombolMainLagiPressed)
+	siapkanTombolKembaliDunia()
 
 	timerRonde.one_shot = true
 	timerRonde.timeout.connect(_onRoundTimerTimeout)
@@ -63,11 +72,51 @@ func _ready() -> void:
 	timerReset.one_shot = true
 	timerReset.timeout.connect(_onResetTimerTimeout)
 
+	pasangAnimasiItem(tombolPemukulBisbol, SHEET_PEMUKUL_BISBOL, 8)
+	pasangAnimasiItem(tombolJamPasirPecah, SHEET_JAM_PASIR_PECAH, 8)
+
 	startMatch()
 
-func _process(_delta: float) -> void:
+func pasangAnimasiItem(tombol: Button, lembarSprite: Texture2D, jumlahFrame: int) -> void:
+	var lebarFrame: float = lembarSprite.get_width() / float(jumlahFrame)
+	var tinggiFrame: float = lembarSprite.get_height()
+	var atlas := AtlasTexture.new()
+	atlas.atlas = lembarSprite
+	atlas.region = Rect2(0.0, 0.0, lebarFrame, tinggiFrame)
+	tombol.icon = atlas
+	daftarAnimasiItem.append({
+		"tombol": tombol,
+		"atlas": atlas,
+		"jumlahFrame": jumlahFrame,
+		"lebarFrame": lebarFrame,
+		"tinggiFrame": tinggiFrame,
+		"frameSekarang": 0,
+		"waktuFrame": 0.0,
+	})
+
+func perbaruiAnimasiItem(delta: float) -> void:
+	if kecepatanAnimasiItem <= 0.0:
+		return
+	var durasiFrame: float = 1.0 / kecepatanAnimasiItem
+	for data in daftarAnimasiItem:
+		var tombol: Button = data["tombol"]
+		var atlas: AtlasTexture = data["atlas"]
+		if tombol.disabled:
+			if data["frameSekarang"] != 0:
+				data["frameSekarang"] = 0
+				data["waktuFrame"] = 0.0
+				atlas.region = Rect2(0.0, 0.0, data["lebarFrame"], data["tinggiFrame"])
+			continue
+		data["waktuFrame"] += delta
+		if data["waktuFrame"] >= durasiFrame:
+			data["waktuFrame"] -= durasiFrame
+			data["frameSekarang"] = (data["frameSekarang"] + 1) % data["jumlahFrame"]
+			atlas.region = Rect2(data["frameSekarang"] * data["lebarFrame"], 0.0, data["lebarFrame"], data["tinggiFrame"])
+
+func _process(delta: float) -> void:
 	if not timerRonde.is_stopped():
 		labelHitungMundur.text = str(int(ceil(timerRonde.time_left)))
+	perbaruiAnimasiItem(delta)
 
 func startMatch() -> void:
 	darahPemain = darahMaksimal
@@ -80,13 +129,45 @@ func startMatch() -> void:
 	suratDipakai = false
 
 	tombolMainLagi.visible = false
+	if tombolKembaliDunia != null:
+		tombolKembaliDunia.visible = false
+	pemainMenang = false
 	updateHPLabels()
 	resetItemLabels()
 	startRound()
 
+func siapkanTombolKembaliDunia() -> void:
+	var pusatX: float = tombolMainLagi.position.x + tombolMainLagi.size.x * 0.5
+	tombolMainLagi.size.x = max(tombolMainLagi.size.x, 220.0)
+	tombolMainLagi.position.x = pusatX - tombolMainLagi.size.x * 0.5
+
+	tombolKembaliDunia = Button.new()
+	tombolKembaliDunia.name = "returnWorldButton"
+	tombolKembaliDunia.text = "Return to World"
+	tombolKembaliDunia.visible = false
+	tombolKembaliDunia.add_theme_font_size_override("font_size", 20)
+	tombolKembaliDunia.size = tombolMainLagi.size
+	tombolKembaliDunia.position = Vector2(tombolMainLagi.position.x, tombolMainLagi.position.y + tombolMainLagi.size.y + 10.0)
+	tombolKembaliDunia.pressed.connect(_onTombolKembaliDuniaPressed)
+	add_child(tombolKembaliDunia)
+
+func _onTombolMainLagiPressed() -> void:
+	if pemainMenang and GameState.idLawanAktif != "":
+		GameState.kembaliKeDunia(true)
+	else:
+		startMatch()
+
+func _onTombolKembaliDuniaPressed() -> void:
+	GameState.kembaliKeDunia(pemainMenang)
+
 func updateHPLabels() -> void:
 	labelDarahPemain.text = "YOU HP: %d / %d" % [darahPemain, darahMaksimal]
-	labelDarahLawan.text = "ENEMY HP: %d / %d" % [darahLawan, darahMaksimal]
+	var namaMusuh := GameState.namaLawanAktif if GameState.namaLawanAktif != "" else "ENEMY"
+	labelDarahLawan.text = "%s HP: %d / %d" % [namaMusuh, darahLawan, darahMaksimal]
+	if labelDarahLawan.size.x < 340.0:
+		var pusatLawanX: float = labelDarahLawan.position.x + labelDarahLawan.size.x * 0.5
+		labelDarahLawan.size.x = 340.0
+		labelDarahLawan.position.x = pusatLawanX - 170.0
 
 func resetItemLabels() -> void:
 	labelKetPemukulBisbol.text = "Used" if pemukulDipakai else "Baseball Bat (2x DMG)"
@@ -196,12 +277,18 @@ func _onRoundTimerTimeout() -> void:
 
 	if darahLawan <= 0:
 		pertandinganSelesai = true
+		pemainMenang = true
 		labelStatusItem.text = "VICTORY! You defeated the opponent!"
+		tombolMainLagi.text = "Return to World" if GameState.idLawanAktif != "" else "Play Again"
 		tombolMainLagi.visible = true
 	elif darahPemain <= 0:
 		pertandinganSelesai = true
+		pemainMenang = false
 		labelStatusItem.text = "DEFEAT! Better luck next time!"
+		tombolMainLagi.text = "Rematch"
 		tombolMainLagi.visible = true
+		if tombolKembaliDunia != null and GameState.idLawanAktif != "":
+			tombolKembaliDunia.visible = true
 	else:
 		timerReset.wait_time = waktuTampilHasil
 		timerReset.start()

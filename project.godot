@@ -11,9 +11,13 @@ config_version=5
 [application]
 
 config/name="RPS-Showdown"
-run/main_scene="uid://dreu08qa2tfoi"
+run/main_scene="res://Scenes/overworld.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[autoload]
+
+GameState="*res://Scripts/game_state.gd"
 
 [display]
 
