@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/intro.gd" id="1_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/intro/intro_grid.png" id="2_intro"]
+[ext_resource type="Texture2D" path="res://assets/ui/intro/intro_idle_grid.png" id="3_idle"]
+
+[node name="Intro" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_intro")
+sheetIntro = ExtResource("2_intro")
+sheetIdle = ExtResource("3_idle")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.102, 0.086, 0.149, 1)
+
+[node name="Stage" type="Control" parent="."]
+texture_filter = 1
+layout_mode = 0
+offset_right = 384.0
+offset_bottom = 216.0
+mouse_filter = 2
+
+[node name="Screen" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_right = 384.0
+offset_bottom = 216.0
+mouse_filter = 2
