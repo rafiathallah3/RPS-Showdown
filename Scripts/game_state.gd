@@ -16,7 +16,7 @@ func mulaiPertarungan(idLawan: String, namaLawan: String, posisiPemain: Vector2)
 	namaLawanAktif = namaLawan
 	posisiPemainTersimpan = posisiPemain
 	adaPosisiTersimpan = true
-	get_tree().change_scene_to_file(SCENE_BERTARUNG)
+	Transisi.pindahKeFile(SCENE_BERTARUNG)
 
 func tandaiLawanKalah(idLawan: String) -> void:
 	if idLawan != "":
@@ -32,7 +32,7 @@ func kembaliKeDunia(menang: bool) -> void:
 		adaPosisiTersimpan = false
 	idLawanAktif = ""
 	namaLawanAktif = ""
-	get_tree().change_scene_to_file(SCENE_DUNIA)
+	Transisi.pindahKeFile(SCENE_DUNIA)
 
 func resetSemuaData() -> void:
 	posisiPemainTersimpan = Vector2.ZERO
