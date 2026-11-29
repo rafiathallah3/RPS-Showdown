@@ -69,9 +69,7 @@ func _onMain() -> void:
 	if Transisi.sedangTransisi:
 		return
 	GameState.resetSemuaData()
-	# loading screen is on hold for now; to bring it back use:
-	# GameState.pindahDenganLoading(GameState.SCENE_DUNIA)
-	Transisi.pindahKeFile(GameState.SCENE_DUNIA)
+	GameState.pindahDenganLoading(GameState.SCENE_DUNIA)
 
 
 func _onSetting() -> void:

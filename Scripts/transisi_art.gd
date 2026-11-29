@@ -44,7 +44,7 @@ static func _garis(gambar: Image, x0: int, y0: int, x1: int, y1: int, tebal: int
 	if jumlahLangkah == 0:
 		_kotak(gambar, x0, y0, tebal, tebal, warna)
 		return
-	var setengah: int = tebal / 2
+	var setengah: int = floori(tebal / 2.0)
 	for i in range(jumlahLangkah + 1):
 		var t: float = float(i) / float(jumlahLangkah)
 		var px: int = int(round(lerpf(float(x0), float(x1), t)))

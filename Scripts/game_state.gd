@@ -42,8 +42,6 @@ func resetSemuaData() -> void:
 	daftarLawanKalah.clear()
 
 ## Go to a scene through the loading screen (TV animation + real background loading).
-## ON HOLD: loading_screen.tscn is not in the project right now (backup: aspeirte/loading_screen/godot_backup).
-## Do not call this until the loading screen is added back.
 func pindahDenganLoading(pathScene: String) -> void:
 	sceneTujuan = pathScene
 	Transisi.pindahKeFile(SCENE_LOADING)  # fade out, loading screen, fade in
