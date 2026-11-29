@@ -247,26 +247,26 @@ theme_override_font_sizes/font_size = 14
 text = "Love Letter (Peek)"
 horizontal_alignment = 1
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1391486728]
+[node name="Rusted Knife" type="Sprite2D" parent="." unique_id=1391486728]
 position = Vector2(-54, 58)
 scale = Vector2(3, 3)
 texture = ExtResource("6_jx4r4")
 
-[node name="Sprite2D" type="Sprite2D" parent="Sprite2D" unique_id=733335719]
+[node name="Fight Node" type="Sprite2D" parent="Rusted Knife" unique_id=733335719]
 position = Vector2(-2, 33)
 texture = ExtResource("7_da2vk")
 
-[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=948656992]
+[node name="Encounter Node" type="Sprite2D" parent="." unique_id=948656992]
 position = Vector2(-62, 262)
 scale = Vector2(3, 3)
 texture = ExtResource("8_da2vk")
 
-[node name="Sprite2D3" type="Sprite2D" parent="." unique_id=1081257142]
+[node name="Shop Node" type="Sprite2D" parent="." unique_id=1081257142]
 position = Vector2(-61, 367)
 scale = Vector2(3, 3)
 texture = ExtResource("9_ur507")
 
-[node name="Sprite2D4" type="Sprite2D" parent="." unique_id=189149719]
+[node name="Rot Node" type="Sprite2D" parent="." unique_id=189149719]
 position = Vector2(-61, 465)
 scale = Vector2(3, 3)
 texture = ExtResource("10_1jpt2")
