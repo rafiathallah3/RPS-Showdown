@@ -10,6 +10,43 @@
 [ext_resource type="Texture2D" uid="uid://b42mq3fbvmho2" path="res://assets/sprites/Node_Encounter.png" id="8_da2vk"]
 [ext_resource type="Texture2D" uid="uid://baas3lh2uwjcw" path="res://assets/sprites/Node_Shop andBarter.png" id="9_ur507"]
 [ext_resource type="Texture2D" uid="uid://j1wifywikqpn" path="res://assets/sprites/Noded_Rot.png" id="10_1jpt2"]
+[ext_resource type="Texture2D" uid="uid://dyw46lc5b5ls7" path="res://assets/sprites/RustedKnifeSheet.png" id="11_ucjvl"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lmhyv"]
+atlas = ExtResource("11_ucjvl")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cod5x"]
+atlas = ExtResource("11_ucjvl")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nar4k"]
+atlas = ExtResource("11_ucjvl")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6f2q3"]
+atlas = ExtResource("11_ucjvl")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_yf5fn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lmhyv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cod5x")
+}, {
+"duration": 0.6,
+"texture": SubResource("AtlasTexture_nar4k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6f2q3")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [node name="TestScene" type="Control" unique_id=1141061929]
 layout_mode = 3
@@ -270,3 +307,9 @@ texture = ExtResource("9_ur507")
 position = Vector2(-61, 465)
 scale = Vector2(3, 3)
 texture = ExtResource("10_1jpt2")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=873346231]
+position = Vector2(-153, 52)
+scale = Vector2(3, 3)
+sprite_frames = SubResource("SpriteFrames_yf5fn")
+frame_progress = 0.80039877
