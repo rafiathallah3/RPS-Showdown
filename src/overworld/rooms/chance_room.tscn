@@ -48,8 +48,8 @@ position = Vector2(19.147356, 160.68417)
 shape = SubResource("RectangleShape2D_bhunq")
 
 [node name="right2" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=165432436]
-position = Vector2(-224.9817, 97.83353)
-rotation = 4.713313
+position = Vector2(-220.19485, 97.83353)
+rotation = 1.5707964
 scale = Vector2(0.93708223, 0.93708223)
 skew = 5.6028366e-05
 shape = SubResource("RectangleShape2D_bhunq")
@@ -73,11 +73,11 @@ color = Color(1, 0.6287463, 0.92618346, 1)
 metadata/_edit_use_anchors_ = true
 
 [node name="InteractPrompt" type="Label" parent="LuckyBlock" unique_id=402769379]
-offset_left = -69.0
-offset_top = -123.0
-offset_right = 71.0
-offset_bottom = -100.0
-theme_override_colors/font_color = Color(3.465414e-06, 0.80848634, 0.8970917, 1)
+offset_left = -65.14862
+offset_top = -108.49739
+offset_right = 74.85138
+offset_bottom = -85.49739
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Press E to interact"
 metadata/_edit_use_anchors_ = true
 
