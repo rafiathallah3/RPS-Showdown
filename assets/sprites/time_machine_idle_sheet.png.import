@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0pil4kxeg8cx"
-path="res://.godot/imported/time_machine_idle_sheet.png-0574706b2c3d1077beb698df60a9cc3c.ctex"
+path="res://.godot/imported/time_machine_idle_sheet.png-2048c4416f8b788e1095036faa532b3a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/time_machine_idle_sheet.png"
-dest_files=["res://.godot/imported/time_machine_idle_sheet.png-0574706b2c3d1077beb698df60a9cc3c.ctex"]
+source_file="res://assets/sprites/time_machine_idle_sheet.png"
+dest_files=["res://.godot/imported/time_machine_idle_sheet.png-2048c4416f8b788e1095036faa532b3a.ctex"]
 
 [params]
 
