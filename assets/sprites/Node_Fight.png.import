@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhsu7r65r0wr8"
-path="res://.godot/imported/Node_Fight.png-c7e6d27abbef811fec1bb5251159b8b6.ctex"
+path="res://.godot/imported/Node_Fight.png-e96b0a8dfb32a1e919292cc23cd7f15f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Node_Fight.png"
-dest_files=["res://.godot/imported/Node_Fight.png-c7e6d27abbef811fec1bb5251159b8b6.ctex"]
+source_file="res://Assets/sprites/Node_Fight.png"
+dest_files=["res://.godot/imported/Node_Fight.png-e96b0a8dfb32a1e919292cc23cd7f15f.ctex"]
 
 [params]
 
