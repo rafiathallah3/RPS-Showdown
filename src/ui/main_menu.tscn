@@ -1,0 +1,340 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://src/ui/animated_menu_button.gd" id="2_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/title.png" id="3_title"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/bg_pattern.png" id="4_pattern"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_play_normal.png" id="5_play_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_play_hover_sheet.png" id="6_play_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_play_pressed_sheet.png" id="7_play_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_settings_normal.png" id="8_set_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_settings_hover_sheet.png" id="9_set_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_settings_pressed_sheet.png" id="10_set_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_credits_normal.png" id="11_cred_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_credits_hover_sheet.png" id="12_cred_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_credits_pressed_sheet.png" id="13_cred_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_quit_normal.png" id="14_quit_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_quit_hover_sheet.png" id="15_quit_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_quit_pressed_sheet.png" id="16_quit_p"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/panel_settings.png" id="17_pset"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/panel_credits.png" id="18_pcred"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_back_normal.png" id="19_back_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_back_hover_sheet.png" id="20_back_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/btn_back_pressed_sheet.png" id="21_back_p"]
+[ext_resource type="FontFile" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="22_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/slider_track_x3.png" id="23_track"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/slider_fill_x3.png" id="24_fill"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/slider_grabber_x3.png" id="25_grab"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/slider_grabber_hi_x3.png" id="26_grab_hi"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/toggle_on_x3.png" id="27_on"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/toggle_off_x3.png" id="28_off"]
+
+[sub_resource type="StyleBoxTexture" id="Style_track"]
+texture = ExtResource("23_track")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="Style_fill"]
+texture = ExtResource("24_fill")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxEmpty" id="Style_empty"]
+
+[sub_resource type="StyleBoxFlat" id="Style_focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.878, 0.541, 1)
+expand_margin_left = 6.0
+expand_margin_top = 6.0
+expand_margin_right = 6.0
+expand_margin_bottom = 6.0
+
+[sub_resource type="Theme" id="Theme_panel"]
+default_font = ExtResource("22_font")
+default_font_size = 21
+Label/colors/font_color = Color(1, 1, 1, 1)
+Label/colors/font_shadow_color = Color(0.043, 0.039, 0.071, 1)
+Label/constants/shadow_offset_x = 3
+Label/constants/shadow_offset_y = 3
+Label/constants/line_spacing = 0
+HSlider/icons/grabber = ExtResource("25_grab")
+HSlider/icons/grabber_highlight = ExtResource("26_grab_hi")
+HSlider/styles/slider = SubResource("Style_track")
+HSlider/styles/grabber_area = SubResource("Style_fill")
+HSlider/styles/grabber_area_highlight = SubResource("Style_fill")
+HSlider/styles/focus = SubResource("Style_focus")
+CheckButton/icons/checked = ExtResource("27_on")
+CheckButton/icons/unchecked = ExtResource("28_off")
+CheckButton/icons/checked_disabled = ExtResource("27_on")
+CheckButton/icons/unchecked_disabled = ExtResource("28_off")
+CheckButton/styles/normal = SubResource("Style_empty")
+CheckButton/styles/hover = SubResource("Style_empty")
+CheckButton/styles/pressed = SubResource("Style_empty")
+CheckButton/styles/hover_pressed = SubResource("Style_empty")
+CheckButton/styles/disabled = SubResource("Style_empty")
+CheckButton/styles/focus = SubResource("Style_focus")
+
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.102, 0.086, 0.149, 1)
+
+[node name="Pattern" type="TextureRect" parent="."]
+texture_repeat = 2
+layout_mode = 0
+offset_right = 480.0
+offset_bottom = 312.0
+mouse_filter = 2
+texture = ExtResource("4_pattern")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Menu" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="TitleHolder" type="Control" parent="Center/Menu"]
+custom_minimum_size = Vector2(896, 88)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Title" type="TextureRect" parent="Center/Menu/TitleHolder"]
+layout_mode = 0
+offset_right = 896.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("3_title")
+expand_mode = 1
+
+[node name="Buttons" type="VBoxContainer" parent="Center/Menu"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="PlayButton" type="TextureButton" parent="Center/Menu/Buttons"]
+custom_minimum_size = Vector2(312, 108)
+layout_mode = 2
+texture_normal = ExtResource("5_play_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("2_btn")
+normal_texture = ExtResource("5_play_n")
+hover_sheet = ExtResource("6_play_h")
+pressed_sheet = ExtResource("7_play_p")
+
+[node name="SettingsButton" type="TextureButton" parent="Center/Menu/Buttons"]
+custom_minimum_size = Vector2(312, 108)
+layout_mode = 2
+texture_normal = ExtResource("8_set_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("2_btn")
+normal_texture = ExtResource("8_set_n")
+hover_sheet = ExtResource("9_set_h")
+pressed_sheet = ExtResource("10_set_p")
+
+[node name="CreditsButton" type="TextureButton" parent="Center/Menu/Buttons"]
+custom_minimum_size = Vector2(312, 108)
+layout_mode = 2
+texture_normal = ExtResource("11_cred_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("2_btn")
+normal_texture = ExtResource("11_cred_n")
+hover_sheet = ExtResource("12_cred_h")
+pressed_sheet = ExtResource("13_cred_p")
+
+[node name="QuitButton" type="TextureButton" parent="Center/Menu/Buttons"]
+custom_minimum_size = Vector2(312, 108)
+layout_mode = 2
+texture_normal = ExtResource("14_quit_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("2_btn")
+normal_texture = ExtResource("14_quit_n")
+hover_sheet = ExtResource("15_quit_h")
+pressed_sheet = ExtResource("16_quit_p")
+
+[node name="SettingsPanel" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -288.0
+offset_top = -195.0
+offset_right = 288.0
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(288, 195)
+theme = SubResource("Theme_panel")
+texture = ExtResource("17_pset")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="SettingsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 96
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 36
+
+[node name="VBox" type="VBoxContainer" parent="SettingsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="VolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="SettingsPanel/Margin/VBox/VolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "VOLUME"
+
+[node name="VolumeSlider" type="HSlider" parent="SettingsPanel/Margin/VBox/VolumeRow"]
+custom_minimum_size = Vector2(252, 42)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="FullscreenRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="FullscreenLabel" type="Label" parent="SettingsPanel/Margin/VBox/FullscreenRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FULLSCREEN"
+
+[node name="FullscreenCheck" type="CheckButton" parent="SettingsPanel/Margin/VBox/FullscreenRow"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BackButton" type="TextureButton" parent="SettingsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(312, 108)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("19_back_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("2_btn")
+normal_texture = ExtResource("19_back_n")
+hover_sheet = ExtResource("20_back_h")
+pressed_sheet = ExtResource("21_back_p")
+
+[node name="CreditsPanel" type="TextureRect" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -288.0
+offset_top = -258.0
+offset_right = 288.0
+offset_bottom = 258.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(288, 258)
+theme = SubResource("Theme_panel")
+texture = ExtResource("18_pcred")
+expand_mode = 1
+
+[node name="Margin" type="MarginContainer" parent="CreditsPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 90
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 36
+
+[node name="VBox" type="VBoxContainer" parent="CreditsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="GameName" type="Label" parent="CreditsPanel/Margin/VBox"]
+layout_mode = 2
+text = "ROSHAMBO: DUELS!"
+horizontal_alignment = 1
+
+[node name="TeamHeader" type="Label" parent="CreditsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.784, 0.29, 1)
+text = "DIBUAT OLEH TIM"
+horizontal_alignment = 1
+
+[node name="Names" type="Label" parent="CreditsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/line_spacing = 3
+text = "GHOSSAN
+AZENENEN
+ARGYA
+FARRELL
+RAFI"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CreditsPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="BackButton" type="TextureButton" parent="CreditsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(312, 108)
+layout_mode = 2
+size_flags_horizontal = 4
+texture_normal = ExtResource("19_back_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("2_btn")
+normal_texture = ExtResource("19_back_n")
+hover_sheet = ExtResource("20_back_h")
+pressed_sheet = ExtResource("21_back_p")

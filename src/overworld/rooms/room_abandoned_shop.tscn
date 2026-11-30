@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://mbvbaw17wwmu"]
+
+[ext_resource type="PackedScene" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/loot_chest.tscn" id="2_chest"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/world_item.tscn" id="3_item"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/lore_paper.tscn" id="4_lore"]
+[ext_resource type="Resource" uid="uid://ig7ewpuph6e2" path="res://data/items/broken_hourglass.tres" id="5_hourglass"]
+[ext_resource type="Resource" uid="uid://bcabyo1yk7din" path="res://data/items/expired_love_letter.tres" id="6_letter"]
+[ext_resource type="Resource" uid="uid://bif7fqkucnxti" path="res://data/items/es_teh_manis.tres" id="7_esteh"]
+[ext_resource type="Resource" uid="uid://2u0dxi3ik13a" path="res://data/items/rusty_knife.tres" id="8_knife"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="9_item_script"]
+
+[node name="RoomAbandonedShop" unique_id=1581933947 instance=ExtResource("1_base")]
+room_id = "abandoned_shop"
+room_title = "Abandoned Shop"
+floor_color = Color(0.24, 0.19, 0.15, 1)
+wall_color = Color(0.14, 0.1, 0.08, 1)
+
+[node name="RugCenter" type="ColorRect" parent="Decor" index="0" unique_id=432147530]
+offset_left = 150.0
+offset_top = 150.0
+offset_right = 330.0
+offset_bottom = 330.0
+color = Color(0.36, 0.16, 0.16, 0.85)
+
+[node name="CounterTop" type="ColorRect" parent="Decor" index="1" unique_id=1614546803]
+offset_left = 90.0
+offset_top = 70.0
+offset_right = 390.0
+offset_bottom = 96.0
+color = Color(0.32, 0.23, 0.15, 1)
+
+[node name="ShopChestBehindCounter" parent="Interactables" index="1" unique_id=867502739 instance=ExtResource("2_chest")]
+position = Vector2(53, 213)
+chest_id = "shop_chest_counter"
+loot = Array[ExtResource("9_item_script")]([ExtResource("6_letter"), ExtResource("5_hourglass"), ExtResource("7_esteh")])
+
+[node name="ShopChestCorner" parent="Interactables" index="2" unique_id=1535226304 instance=ExtResource("2_chest")]
+position = Vector2(380, 350)
+chest_id = "shop_chest_corner"
+loot = Array[ExtResource("9_item_script")]([ExtResource("8_knife"), ExtResource("6_letter")])
+
+[node name="LooseEsTeh" parent="Interactables" index="3" unique_id=1528304713 instance=ExtResource("3_item")]
+position = Vector2(100, 260)
+item_data = ExtResource("7_esteh")
+persistence_key = "abandoned_shop:loose_esteh"
+
+[node name="LoreShopLedger" parent="Interactables" index="4" unique_id=1672671665 instance=ExtResource("4_lore")]
+position = Vector2(240, 240)
+lore_id = "shop_ledger"
+lore_title = "Dusty Shop Ledger"
+lore_body = "Final Entry: Everyone traded their best relics for a shot at the Boss tower. Nobody came back to settle their tabs. Take whatever's left in the crates."
+
+[node name="LoreLoveNote" parent="Interactables" index="5" unique_id=646917326 instance=ExtResource("4_lore")]
+position = Vector2(350, 165)
+lore_id = "shop_postscript"
+lore_title = "Folded Postscript"
+lore_body = "The hourglass still ticks backwards when you hold it near the Upgrader wheel. Don't sell it cheap."
+
+[node name="TitleLabel" parent="HUD/TopBar" index="0"]
+grow_vertical = 2
+
+[node name="BagLabel" parent="HUD/TopBar" index="1"]
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="LoreOverlay" parent="HUD" index="2"]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" parent="HUD/LoreOverlay" index="0"]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" parent="HUD/LoreOverlay" index="1"]
+grow_horizontal = 2
+grow_vertical = 2

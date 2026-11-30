@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bultyg1n1qhtb"
+path="res://.godot/imported/holo_card.aseprite-605938f4729df7b647152daee8d9204a.res"
+
+[deps]
+
+source_file="res://assets/sprites/cards/holo_card.aseprite"
+dest_files=["res://.godot/imported/holo_card.aseprite-605938f4729df7b647152daee8d9204a.res"]
+
+[params]
+

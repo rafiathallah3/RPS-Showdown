@@ -1,0 +1,59 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/loot_chest.tscn" id="2_chest"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/world_item.tscn" id="3_item"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/lore_paper.tscn" id="4_lore"]
+[ext_resource type="Resource" path="res://data/items/baseball_bat.tres" id="5_bat"]
+[ext_resource type="Resource" path="res://data/items/broken_hourglass.tres" id="6_hourglass"]
+[ext_resource type="Resource" path="res://data/items/es_teh_manis.tres" id="7_esteh"]
+[ext_resource type="Resource" path="res://data/items/expired_love_letter.tres" id="8_letter"]
+[ext_resource type="Resource" path="res://data/items/rusty_knife.tres" id="9_knife"]
+[ext_resource type="Script" path="res://src/upgrader/item_data.gd" id="10_item_script"]
+
+[node name="RoomRooftopCourtyard" instance=ExtResource("1_base")]
+room_id = "rooftop_courtyard"
+room_title = "Rooftop Courtyard"
+floor_color = Color(0.17, 0.21, 0.26, 1)
+wall_color = Color(0.09, 0.12, 0.16, 1)
+
+[node name="HelipadRing" type="ColorRect" parent="Decor" index="0"]
+offset_left = 170.0
+offset_top = 170.0
+offset_right = 310.0
+offset_bottom = 310.0
+color = Color(0.22, 0.27, 0.33, 1)
+
+[node name="HelipadInner" type="ColorRect" parent="Decor" index="1"]
+offset_left = 185.0
+offset_top = 185.0
+offset_right = 295.0
+offset_bottom = 295.0
+color = Color(0.17, 0.21, 0.26, 1)
+
+[node name="RooftopChestCenter" parent="Interactables" index="1" instance=ExtResource("2_chest")]
+position = Vector2(240, 240)
+chest_id = "rooftop_chest_center"
+loot = Array[ExtResource("10_item_script")]([ExtResource("5_bat"), ExtResource("6_hourglass"), ExtResource("7_esteh"), ExtResource("8_letter")])
+
+[node name="RooftopChestNorthWest" parent="Interactables" index="2" instance=ExtResource("2_chest")]
+position = Vector2(105, 110)
+chest_id = "rooftop_chest_nw"
+loot = Array[ExtResource("10_item_script")]([ExtResource("9_knife"), ExtResource("8_letter")])
+
+[node name="LooseHourglass" parent="Interactables" index="3" instance=ExtResource("3_item")]
+position = Vector2(385, 115)
+item_data = ExtResource("6_hourglass")
+persistence_key = "rooftop_courtyard:loose_hourglass"
+
+[node name="LoreRooftopLog" parent="Interactables" index="4" instance=ExtResource("4_lore")]
+position = Vector2(240, 130)
+lore_id = "rooftop_log"
+lore_title = "Weather-Worn Field Log"
+lore_body = "From up here you can see every district node lit up like a circuit board. The tournament isn't just a game—it's how the city decides who gets to climb higher."
+
+[node name="LoreChampionNote" parent="Interactables" index="5" instance=ExtResource("4_lore")]
+position = Vector2(130, 345)
+lore_id = "rooftop_champion"
+lore_title = "Scratched Note"
+lore_body = "Open the center crate before you leave. Whoever stashed that loot wanted the next challenger to stand a fighting chance."

@@ -1,0 +1,68 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/overworld/interactables/loot_chest.gd" id="1_script"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_interact"]
+radius = 38.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(36, 24)
+
+[node name="LootChest" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_interact")
+
+[node name="SolidBody" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SolidBody"]
+shape = SubResource("RectangleShape2D_solid")
+
+[node name="Shadow" type="ColorRect" parent="."]
+offset_left = -20.0
+offset_top = 10.0
+offset_right = 20.0
+offset_bottom = 16.0
+color = Color(0, 0, 0, 0.35)
+
+[node name="Body" type="Node2D" parent="."]
+
+[node name="Base" type="ColorRect" parent="Body"]
+offset_left = -18.0
+offset_top = -6.0
+offset_right = 18.0
+offset_bottom = 12.0
+color = Color(0.48, 0.28, 0.14, 1)
+
+[node name="Trim" type="ColorRect" parent="Body"]
+offset_left = -18.0
+offset_top = -6.0
+offset_right = 18.0
+offset_bottom = -3.0
+color = Color(0.76, 0.62, 0.24, 1)
+
+[node name="LidClosed" type="ColorRect" parent="Body"]
+offset_left = -19.0
+offset_top = -16.0
+offset_right = 19.0
+offset_bottom = -5.0
+color = Color(0.58, 0.35, 0.18, 1)
+
+[node name="LidOpen" type="ColorRect" parent="Body"]
+visible = false
+offset_left = -19.0
+offset_top = -24.0
+offset_right = 19.0
+offset_bottom = -13.0
+color = Color(0.32, 0.18, 0.09, 1)
+
+[node name="Latch" type="ColorRect" parent="Body"]
+offset_left = -4.0
+offset_top = -9.0
+offset_right = 4.0
+offset_bottom = -2.0
+color = Color(0.95, 0.82, 0.28, 1)

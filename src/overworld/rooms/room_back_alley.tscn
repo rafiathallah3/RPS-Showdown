@@ -1,0 +1,77 @@
+[gd_scene format=3 uid="uid://crno1ecupwrr"]
+
+[ext_resource type="PackedScene" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/loot_chest.tscn" id="2_chest"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/world_item.tscn" id="3_item"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/lore_paper.tscn" id="4_lore"]
+[ext_resource type="Resource" uid="uid://16grvuualqn0" path="res://data/items/baseball_bat.tres" id="5_bat"]
+[ext_resource type="Resource" uid="uid://2u0dxi3ik13a" path="res://data/items/rusty_knife.tres" id="6_knife"]
+[ext_resource type="Resource" uid="uid://bif7fqkucnxti" path="res://data/items/es_teh_manis.tres" id="7_esteh"]
+[ext_resource type="Resource" uid="uid://ig7ewpuph6e2" path="res://data/items/broken_hourglass.tres" id="8_hourglass"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="9_item_script"]
+
+[node name="RoomBackAlley" unique_id=1216324925 instance=ExtResource("1_base")]
+room_id = "back_alley"
+room_title = "Back Alley"
+floor_color = Color(0.16, 0.17, 0.21, 1)
+wall_color = Color(0.09, 0.09, 0.12, 1)
+
+[node name="AsphaltPatch1" type="ColorRect" parent="Decor" index="0" unique_id=1311221542]
+offset_left = 60.0
+offset_top = 90.0
+offset_right = 210.0
+offset_bottom = 210.0
+color = Color(0.13, 0.14, 0.17, 1)
+
+[node name="AsphaltPatch2" type="ColorRect" parent="Decor" index="1" unique_id=1237222315]
+offset_left = 270.0
+offset_top = 240.0
+offset_right = 420.0
+offset_bottom = 380.0
+color = Color(0.13, 0.14, 0.17, 1)
+
+[node name="AlleyChestNorth" parent="Interactables" index="1" unique_id=2011313386 instance=ExtResource("2_chest")]
+position = Vector2(59, 128)
+chest_id = "alley_chest_north"
+loot = Array[ExtResource("9_item_script")]([ExtResource("5_bat"), ExtResource("6_knife"), ExtResource("7_esteh")])
+
+[node name="AlleyChestEast" parent="Interactables" index="2" unique_id=274017632 instance=ExtResource("2_chest")]
+position = Vector2(360, 170)
+chest_id = "alley_chest_east"
+loot = Array[ExtResource("9_item_script")]([ExtResource("8_hourglass"), ExtResource("5_bat")])
+
+[node name="LooseKnife" parent="Interactables" index="3" unique_id=1991922949 instance=ExtResource("3_item")]
+position = Vector2(340, 330)
+item_data = ExtResource("6_knife")
+persistence_key = "back_alley:loose_knife"
+
+[node name="LoreAlleyWarning" parent="Interactables" index="4" unique_id=196556920 instance=ExtResource("4_lore")]
+position = Vector2(230, 280)
+lore_id = "alley_warning"
+lore_title = "Chalk-Smudged Flyer"
+lore_body = "Rule #1 of the Back Alley: never throw Rock twice against the locals. They count your knuckles before you even raise your hand."
+
+[node name="LoreSupplyStash" parent="Interactables" index="5" unique_id=1282786844 instance=ExtResource("4_lore")]
+position = Vector2(110, 310)
+lore_id = "alley_stash"
+lore_title = "Courier's Receipt"
+lore_body = "Dropped two crates by the north brick wall before the sirens rolled in. If you find the bat, keep it—you'll need the leverage at the Upgrader."
+
+[node name="TitleLabel" parent="HUD/TopBar" index="0"]
+grow_vertical = 2
+
+[node name="BagLabel" parent="HUD/TopBar" index="1"]
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="LoreOverlay" parent="HUD" index="2"]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" parent="HUD/LoreOverlay" index="0"]
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" parent="HUD/LoreOverlay" index="1"]
+grow_horizontal = 2
+grow_vertical = 2

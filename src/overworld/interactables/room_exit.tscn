@@ -1,0 +1,31 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/overworld/interactables/room_exit.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(72, 36)
+
+[node name="RoomExit" type="Area2D"]
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_exit")
+
+[node name="Mat" type="ColorRect" parent="."]
+offset_left = -36.0
+offset_top = -14.0
+offset_right = 36.0
+offset_bottom = 14.0
+color = Color(0.24, 0.68, 0.56, 0.75)
+
+[node name="Arrow" type="Label" parent="."]
+offset_left = -36.0
+offset_top = -11.0
+offset_right = 36.0
+offset_bottom = 12.0
+text = "EXIT"
+horizontal_alignment = 1
+vertical_alignment = 1
