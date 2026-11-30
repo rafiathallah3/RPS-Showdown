@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://3yodnmjsju2e"]
 
-[ext_resource type="PackedScene" uid="uid://rr3kybh6rjcn" path="res://src/overworld/player.tscn" id="1_nju14"]
 [ext_resource type="Script" uid="uid://u7fp6ovpyt7d" path="res://src/overworld/interactables/lucky_block.gd" id="1_wl8xo"]
+[ext_resource type="PackedScene" uid="uid://sqy6lg5p4s8y" path="res://src/overworld/rooms/Player.tscn" id="2_ptxi2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bhunq"]
 size = Vector2(1152.5, 27)
@@ -10,41 +10,53 @@ size = Vector2(1152.5, 27)
 radius = 65.03076
 
 [node name="ChanceRoom" type="Node2D" unique_id=1287957809]
-position = Vector2(579, 323)
+position = Vector2(729, 355.00003)
+scale = Vector2(1.4623412, 1.6865382)
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=495806674]
+[node name="background" type="ColorRect" parent="." unique_id=1897023427]
+light_mask = 4
+visibility_layer = 4
+offset_left = -1360.0344
+offset_top = 759.9978
+offset_right = 1999.9656
+offset_bottom = 4119.998
+color = Color(0.91608757, 0.531883, 0.38963675, 1)
+
+[node name="base" type="ColorRect" parent="." unique_id=54353080]
+offset_left = -308.0
+offset_top = -209.0
+offset_right = 251.0
+offset_bottom = 198.0
+color = Color(0.61407244, 0.64681375, 0.71180683, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="RoomWalls" type="Node2D" parent="." unique_id=1470044187]
 
-[node name="WallBottom" type="StaticBody2D" parent="RoomWalls" unique_id=900548760]
+[node name="ALLWALLS" type="StaticBody2D" parent="RoomWalls" unique_id=900548760]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallBottom" unique_id=1241083381]
-position = Vector2(1.75, -333.5)
-shape = SubResource("RectangleShape2D_bhunq")
-
-[node name="WallTop" type="StaticBody2D" parent="RoomWalls" unique_id=1235850769]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallTop" unique_id=55938576]
-position = Vector2(0, 340)
-shape = SubResource("RectangleShape2D_bhunq")
-
-[node name="WallLeft" type="StaticBody2D" parent="RoomWalls" unique_id=1693755488]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallLeft" unique_id=1243589624]
-position = Vector2(-591, -49)
-rotation = 1.5671109
-shape = SubResource("RectangleShape2D_bhunq")
-
-[node name="WallRight" type="StaticBody2D" parent="RoomWalls" unique_id=844440216]
-position = Vector2(510.99997, -213.99998)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=505736672]
+position = Vector2(264.64417, 167.79936)
 rotation = 1.5702174
+scale = Vector2(0.99174815, 0.94487923)
+shape = SubResource("RectangleShape2D_bhunq")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallRight" unique_id=505736672]
-position = Vector2(402.04684, -80.76727)
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=1241083381]
+position = Vector2(12.992859, -226.49951)
+shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="CollisionShape2D3" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=1243589624]
+position = Vector2(-320.71857, -52.17787)
+rotation = 1.5671109
+scale = Vector2(1.0000001, 1)
+shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="CollisionShape2D4" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=55938576]
+position = Vector2(23.250366, 211.08327)
 shape = SubResource("RectangleShape2D_bhunq")
 
 [node name="LuckyBlock" type="Area2D" parent="." unique_id=1297146969]
-position = Vector2(1, -67)
+position = Vector2(1, -48)
+scale = Vector2(0.70812076, 0.65057904)
 script = ExtResource("1_wl8xo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="LuckyBlock" unique_id=874283030]
@@ -58,6 +70,7 @@ offset_top = -78.0
 offset_right = 19.0
 offset_bottom = 23.0
 color = Color(1, 0.6287463, 0.92618346, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="InteractPrompt" type="Label" parent="LuckyBlock" unique_id=402769379]
 offset_left = -69.0
@@ -66,7 +79,56 @@ offset_right = 71.0
 offset_bottom = -100.0
 theme_override_colors/font_color = Color(3.465414e-06, 0.80848634, 0.8970917, 1)
 text = "Press E to interact"
+metadata/_edit_use_anchors_ = true
 
-[node name="Player" parent="." unique_id=366436142 instance=ExtResource("1_nju14")]
-position = Vector2(-346, -19)
-up_direction = Vector2(0.0949506, -0.995482)
+[node name="player" parent="." unique_id=406422666 instance=ExtResource("2_ptxi2")]
+position = Vector2(-69, 78)
+
+[node name="HUD" type="CanvasLayer" parent="player" unique_id=1589525596]
+
+[node name="TopBar" type="ColorRect" parent="player/HUD" unique_id=204805686]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 83.0
+offset_top = -14.0
+offset_right = 83.0
+offset_bottom = 22.0
+grow_horizontal = 2
+scale = Vector2(1.3940701, 1.2419323)
+color = Color(0.6807148, 0.69073725, 0, 0.78039217)
+metadata/_edit_use_anchors_ = true
+
+[node name="TitleLabel" type="Label" parent="player/HUD/TopBar" unique_id=1138340457]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 14.0
+offset_top = -11.0
+offset_right = 520.0
+offset_bottom = 12.0
+grow_vertical = 2
+scale = Vector2(1.0271467, 0.9922222)
+text = "Chance Room  |  WASD: Move  |  E / Space: Interact"
+metadata/_edit_use_anchors_ = true
+
+[node name="BagLabel" type="Label" parent="player/HUD/TopBar" unique_id=2138871255]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -11.0
+offset_right = -14.0
+offset_bottom = 12.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "Bag: 0"
+horizontal_alignment = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="RoomCamera" type="Camera2D" parent="." unique_id=734768609]
+position = Vector2(11, 5)
+scale = Vector2(3.8736312, -5.69718)
