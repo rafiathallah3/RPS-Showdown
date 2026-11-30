@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://rr3kybh6rjcn"]
+
+[ext_resource type="Script" uid="uid://bilfx7uc6akd7" path="res://Scripts/player.gd" id="1_sp8jw"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
+radius = 33.356003
+
+[node name="Player" type="CharacterBody2D" unique_id=366436142 groups=["player"]]
+scale = Vector2(1.6813011, 1.6690246)
+up_direction = Vector2(0.094950594, -0.99548197)
+script = ExtResource("1_sp8jw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=332713402]
+shape = SubResource("CircleShape2D_bhunq")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=763647005]
+offset_left = -20.0
+offset_top = -19.0
+offset_right = 20.0
+offset_bottom = 21.0
+color = Color(1, 0.65010226, 0.5433293, 1)
+metadata/_edit_use_anchors_ = true

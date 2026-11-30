@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b34b75wwb2g4b"
-path="res://.godot/imported/es_teh_manis.png-ea7bcfc0a89e68d31b8d9aff654864fd.ctex"
+path="res://.godot/imported/es_teh_manis.png-8eef808ceb9cf13a9928753658061c35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/es_teh_manis.png"
-dest_files=["res://.godot/imported/es_teh_manis.png-ea7bcfc0a89e68d31b8d9aff654864fd.ctex"]
+source_file="res://Assets/sprites/es_teh_manis.png"
+dest_files=["res://.godot/imported/es_teh_manis.png-8eef808ceb9cf13a9928753658061c35.ctex"]
 
 [params]
 

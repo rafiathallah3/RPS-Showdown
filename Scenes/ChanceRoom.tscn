@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://3yodnmjsju2e"]
+
+[ext_resource type="PackedScene" uid="uid://rr3kybh6rjcn" path="res://Scenes/Reusable/Player.tscn" id="1_nju14"]
+[ext_resource type="Script" uid="uid://u7fp6ovpyt7d" path="res://Scripts/LuckyBlock.gd" id="1_wl8xo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bhunq"]
+size = Vector2(1152.5, 27)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
+radius = 65.03076
+
+[node name="ChanceRoom" type="Node2D" unique_id=1287957809]
+position = Vector2(579, 323)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=495806674]
+
+[node name="RoomWalls" type="Node2D" parent="." unique_id=1470044187]
+
+[node name="WallBottom" type="StaticBody2D" parent="RoomWalls" unique_id=900548760]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallBottom" unique_id=1241083381]
+position = Vector2(1.75, -333.5)
+shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="WallTop" type="StaticBody2D" parent="RoomWalls" unique_id=1235850769]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallTop" unique_id=55938576]
+position = Vector2(0, 340)
+shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="WallLeft" type="StaticBody2D" parent="RoomWalls" unique_id=1693755488]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallLeft" unique_id=1243589624]
+position = Vector2(-591, -49)
+rotation = 1.5671109
+shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="WallRight" type="StaticBody2D" parent="RoomWalls" unique_id=844440216]
+position = Vector2(510.99997, -213.99998)
+rotation = 1.5702174
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/WallRight" unique_id=505736672]
+position = Vector2(402.04684, -80.76727)
+shape = SubResource("RectangleShape2D_bhunq")
+
+[node name="LuckyBlock" type="Area2D" parent="." unique_id=1297146969]
+position = Vector2(1, -67)
+script = ExtResource("1_wl8xo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LuckyBlock" unique_id=874283030]
+position = Vector2(0, -29)
+shape = SubResource("CircleShape2D_bhunq")
+debug_color = Color(1, 1, 1, 0.41960785)
+
+[node name="ColorRect" type="ColorRect" parent="LuckyBlock" unique_id=159943691]
+offset_left = -21.0
+offset_top = -78.0
+offset_right = 19.0
+offset_bottom = 23.0
+color = Color(1, 0.6287463, 0.92618346, 1)
+
+[node name="InteractPrompt" type="Label" parent="LuckyBlock" unique_id=402769379]
+offset_left = -69.0
+offset_top = -123.0
+offset_right = 71.0
+offset_bottom = -100.0
+theme_override_colors/font_color = Color(3.465414e-06, 0.80848634, 0.8970917, 1)
+text = "Press E to interact"
+
+[node name="Player" parent="." unique_id=366436142 instance=ExtResource("1_nju14")]
+position = Vector2(-346, -19)
+up_direction = Vector2(0.0949506, -0.995482)

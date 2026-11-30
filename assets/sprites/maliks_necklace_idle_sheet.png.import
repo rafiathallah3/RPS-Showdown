@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8lm2i7383k6a"
-path="res://.godot/imported/maliks_necklace_idle_sheet.png-8bf59f2110dc8c712a08eaee5fc9b508.ctex"
+path="res://.godot/imported/maliks_necklace_idle_sheet.png-4cab1f36ecf2bde4267e8f011154fc80.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/maliks_necklace_idle_sheet.png"
-dest_files=["res://.godot/imported/maliks_necklace_idle_sheet.png-8bf59f2110dc8c712a08eaee5fc9b508.ctex"]
+source_file="res://Assets/sprites/maliks_necklace_idle_sheet.png"
+dest_files=["res://.godot/imported/maliks_necklace_idle_sheet.png-4cab1f36ecf2bde4267e8f011154fc80.ctex"]
 
 [params]
 

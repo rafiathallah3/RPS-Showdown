@@ -4,6 +4,7 @@ const SCENE_DUNIA: String = "res://Scenes/cityMapNodes.tscn"
 const SCENE_PETA: String = "res://Scenes/cityMapNodes.tscn"
 const SCENE_BERTARUNG: String = "res://Scenes/fighting.tscn"
 const SCENE_LOADING: String = "res://Scenes/loading_screen.tscn"
+const SCENE_KEJADIAN: String = "res://Scenes/ChanceRoom.tscn"
 
 var posisiPemainTersimpan: Vector2 = Vector2.ZERO
 var adaPosisiTersimpan: bool = false
@@ -97,3 +98,15 @@ func mulaiPertarunganDariPeta(nodeId: int) -> void:
 	idLawanAktif = "node_%d" % nodeId
 	namaLawanAktif = "Encounter"
 	Transisi.pindahKeFile(SCENE_BERTARUNG)
+	
+func mulaiKejadianDariPeta(nodeId: int) -> void:
+	idLawanAktif = "node_%d" % nodeId
+	namaLawanAktif = "Chance Event"
+	Transisi.pindahKeFile(SCENE_KEJADIAN)
+
+func selesaiKejadian() -> void:
+	if idLawanAktif != "":
+		tandaiLawanKalah(idLawanAktif)
+	idLawanAktif = ""
+	namaLawanAktif = ""
+	Transisi.pindahKeFile(SCENE_DUNIA)

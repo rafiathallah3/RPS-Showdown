@@ -99,4 +99,4 @@ func _onNodeButtonPressed(nodeId: int) -> void:
 		MapNodeData.Type.SAFEZONE:
 			drawMap()
 		MapNodeData.Type.CHANCE:
-			drawMap()
+			GameState.mulaiKejadianDariPeta(nodeId)
