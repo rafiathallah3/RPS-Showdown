@@ -6,6 +6,7 @@ const SCENE_DUNIA: String = "res://src/overworld/city_map_nodes.tscn"
 const SCENE_PETA: String = "res://src/overworld/city_map_nodes.tscn"
 const SCENE_BERTARUNG: String = "res://src/combat/fighting.tscn"
 const SCENE_LOADING: String = "res://src/ui/loading_screen.tscn"
+const SCENE_KEJADIAN: String = "res://src/overworld/rooms/chance_room.tscn"
 
 const ROOM_SCENES: Array[String] = [
 	"res://src/overworld/rooms/room_back_alley.tscn",
@@ -149,3 +150,15 @@ func mulaiPertarunganDariPeta(nodeId: int) -> void:
 	idLawanAktif = "node_%d" % nodeId
 	namaLawanAktif = "Encounter"
 	Transisi.pindahKeFile(SCENE_BERTARUNG)
+	
+func mulaiKejadianDariPeta(nodeId: int) -> void:
+	idLawanAktif = "node_%d" % nodeId
+	namaLawanAktif = "Chance Event"
+	Transisi.pindahKeFile(SCENE_KEJADIAN)
+
+func selesaiKejadian() -> void:
+	if idLawanAktif != "":
+		tandaiLawanKalah(idLawanAktif)
+	idLawanAktif = ""
+	namaLawanAktif = ""
+	Transisi.pindahKeFile(SCENE_DUNIA)

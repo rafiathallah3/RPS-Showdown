@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/overworld/rooms/square_room_base.gd" id="1_room"]
-[ext_resource type="Script" path="res://src/overworld/player_overworld.gd" id="2_player"]
+[ext_resource type="Script" path="res://src/overworld/player.gd" id="2_player"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/room_exit.tscn" id="3_exit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]

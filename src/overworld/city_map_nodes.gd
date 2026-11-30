@@ -96,6 +96,8 @@ func _onNodeButtonPressed(nodeId: int) -> void:
 	match nodeType:
 		MapNodeData.Type.BATTLE, MapNodeData.Type.BOSS:
 			GameState.mulaiPertarunganDariPeta(nodeId)
-		MapNodeData.Type.SAFEZONE, MapNodeData.Type.CHANCE:
+		MapNodeData.Type.SAFEZONE:
 			var room_idx := nodeId % GameState.ROOM_SCENES.size()
 			GameState.enter_exploration_room(GameState.ROOM_SCENES[room_idx])
+		MapNodeData.Type.CHANCE:
+			GameState.mulaiKejadianDariPeta(nodeId)
