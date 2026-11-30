@@ -59,20 +59,16 @@ func pindahDenganLoading(pathScene: String) -> void:
 func buatPeta() -> void:
 	petaNode.clear()
 
-	# 0: Start (bottom)
 	petaNode.append(MapNodeData.new(0, MapNodeData.Type.START, Vector2(380, 540)))
 
-	# 1: Safe hub above Start
 	petaNode.append(MapNodeData.new(1, MapNodeData.Type.SAFEZONE, Vector2(380, 430)))
 	petaNode[0].connections = [1]
 
-	# 2, 3, 4: Left (Battle), Center (Safe), Right (Chance)
 	petaNode.append(MapNodeData.new(2, MapNodeData.Type.BATTLE, Vector2(180, 300)))
 	petaNode.append(MapNodeData.new(3, MapNodeData.Type.SAFEZONE, Vector2(380, 300)))
 	petaNode.append(MapNodeData.new(4, MapNodeData.Type.CHANCE, Vector2(580, 300)))
 	petaNode[1].connections = [2, 3, 4]
 
-	# 5, 6: Upper-right branch from Chance (Battle & Safe)
 	petaNode.append(MapNodeData.new(5, MapNodeData.Type.BATTLE, Vector2(490, 170)))
 	petaNode.append(MapNodeData.new(6, MapNodeData.Type.SAFEZONE, Vector2(670, 170)))
 
@@ -80,7 +76,6 @@ func buatPeta() -> void:
 	petaNode[3].connections = [7]
 	petaNode[4].connections = [5, 6]
 
-	# 7: Boss at top
 	petaNode.append(MapNodeData.new(7, MapNodeData.Type.BOSS, Vector2(380, 60)))
 	petaNode[5].connections = [7]
 	petaNode[6].connections = [7]
