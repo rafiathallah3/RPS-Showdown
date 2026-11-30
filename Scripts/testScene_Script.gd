@@ -158,7 +158,7 @@ func _onTombolMainLagiPressed() -> void:
 		startMatch()
 
 func _onTombolKembaliDuniaPressed() -> void:
-	GameState.kembaliKeDunia(pemainMenang)
+	GameState.kalahTotal()
 
 func updateHPLabels() -> void:
 	labelDarahPemain.text = "YOU HP: %d / %d" % [darahPemain, darahMaksimal]

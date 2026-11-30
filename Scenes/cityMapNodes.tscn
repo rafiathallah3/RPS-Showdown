@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://Scripts/city_map_nodes.gd" id="1_r4x77"]
 
 [node name="CityMapNodes" type="Control" unique_id=1743106920]
-modulate = Color(0.1475586, 0.13300833, 0.5207633, 1)
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

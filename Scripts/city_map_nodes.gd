@@ -34,8 +34,9 @@ func drawConnectionLine(fromPos: Vector2, toPos: Vector2) -> void:
 
 func createNodeButton(mapNode: MapNodeData) -> void:
 	var button := Button.new()
-	button.position = mapNode.position
-	button.size = Vector2(80, 80)
+	var nodeSize := Vector2(80, 80)
+	button.position = mapNode.position - nodeSize * 0.5
+	button.size = nodeSize
 
 	var isCleared: bool = GameState.apakahLawanKalah("node_%d" % mapNode.id)
 

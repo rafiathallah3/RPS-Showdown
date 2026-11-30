@@ -46,6 +46,10 @@ func resetSemuaData() -> void:
 	daftarLawanKalah.clear()
 	petaNode.clear()
 	nodeSaatIni = 0
+	
+func kalahTotal() -> void:
+	resetSemuaData()
+	Transisi.pindahKeFile(SCENE_DUNIA)
 
 ## Go to a scene through the loading screen (TV animation + real background loading).
 func pindahDenganLoading(pathScene: String) -> void:
