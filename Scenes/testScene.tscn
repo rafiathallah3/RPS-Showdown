@@ -391,10 +391,10 @@ texture = ExtResource("10_1jpt2")
 position = Vector2(-153, 52)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_yf5fn")
-frame_progress = 0.182946
+frame_progress = 0.54881376
 
 [node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="." unique_id=1968448525]
 position = Vector2(-268, 108)
 scale = Vector2(3, 3)
 sprite_frames = SubResource("SpriteFrames_g4v7s")
-frame_progress = 0.25661606
+frame_progress = 0.4581097
