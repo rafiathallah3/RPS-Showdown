@@ -1,36 +1,41 @@
 class_name LorePaper
 extends Interactable
+## Catatan lore di lantai ruangan; menampilkan titik unread sampai dibaca pemain.
 
 @export var lore_id: String = "note_1"
 @export var lore_title: String = "Torn Note"
 @export_multiline var lore_body: String = "Someone left this here in a hurry..."
 
-var _full_key: String = ""
+var _kunciLengkap: String = ""
 
-@onready var _unread_dot: ColorRect = $UnreadDot
+@onready var _titikBelumDibaca: ColorRect = $UnreadDot
+
 
 func _ready() -> void:
 	prompt_text = "Read Note"
 	super._ready()
-	_full_key = "%s:%s" % [_get_room_id(), lore_id]
-	_update_unread_dot()
+	_kunciLengkap = "%s:%s" % [_ambilIdRuang(), lore_id]
+	_perbaruiTitikBelumDibaca()
 
-func _get_room_id() -> String:
-	var cur: Node = get_parent()
-	while cur != null:
-		if "room_id" in cur:
-			return str(cur.room_id)
-		cur = cur.get_parent()
+
+func _ambilIdRuang() -> String:
+	var nodeSaatIni: Node = get_parent()
+	while nodeSaatIni != null:
+		if "room_id" in nodeSaatIni:
+			return str(nodeSaatIni.room_id)
+		nodeSaatIni = nodeSaatIni.get_parent()
 	return "default_room"
 
-func _update_unread_dot() -> void:
-	if _unread_dot != null:
-		_unread_dot.visible = not GameState.is_lore_read(_full_key)
+
+func _perbaruiTitikBelumDibaca() -> void:
+	if _titikBelumDibaca != null:
+		_titikBelumDibaca.visible = not GameState.is_lore_read(_kunciLengkap)
+
 
 func interact(_player: Node2D, room: Node) -> void:
 	if not is_interactable:
 		return
-	GameState.mark_lore_read(_full_key)
-	_update_unread_dot()
+	GameState.mark_lore_read(_kunciLengkap)
+	_perbaruiTitikBelumDibaca()
 	if room != null and room.has_method("open_lore_modal"):
 		room.open_lore_modal(lore_title, lore_body)

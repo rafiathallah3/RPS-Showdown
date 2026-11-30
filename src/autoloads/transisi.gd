@@ -1,10 +1,10 @@
 extends CanvasLayer
-## Global 1:1 square grow-and-shrink screen transition (autoload "Transisi").
-## pindahKeFile / pindahKePacked: squares grow top-to-bottom per column -> change scene -> squares shrink to reveal.
-## While a transition runs, the overlay swallows mouse input so nothing gets clicked twice.
+## Transisi layar global kotak 1:1 membesar & mengecil (autoload "Transisi").
+## pindahKeFile / pindahKePacked: kotak membesar dari atas ke bawah -> ganti scene -> kotak mengecil untuk membuka scene.
+## Selama transisi berjalan, overlay menahan klik mouse agar tidak ada input ganda.
 
-const WARNA := Color(0.051, 0.043, 0.078, 1.0)       # same dark as the loading screen background
-const WARNA_TEPI := Color(0.18, 0.14, 0.28, 1.0)     # subtle edge highlight while growing/shrinking
+const WARNA := Color(0.051, 0.043, 0.078, 1.0)       # warna gelap sama dengan background loading screen
+const WARNA_TEPI := Color(0.18, 0.14, 0.28, 1.0)     # highlight tipis di tepi kotak saat animasi berjalan
 const PATH_SHADER_KOTAK := "res://shaders/transisi_kotak.gdshader"
 const JUMLAH_KOLOM: float = 16.0
 const DURASI_TUTUP: float = 0.50

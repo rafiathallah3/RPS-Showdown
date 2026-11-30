@@ -99,10 +99,10 @@ func is_lore_read(lore_key: String) -> bool:
 func enter_exploration_room(room_scene_path: String) -> void:
 	Transisi.pindahKeFile(room_scene_path)
 
-## Go to a scene through the loading screen (TV animation + real background loading).
+## Pindah ke scene melalui loading screen (animasi TV + background loading).
 func pindahDenganLoading(pathScene: String) -> void:
 	sceneTujuan = pathScene
-	Transisi.pindahKeFile(SCENE_LOADING)  # fade out, loading screen, fade in
+	Transisi.pindahKeFile(SCENE_LOADING)  # transisi kotak ke loading screen
 
 func buatPeta() -> void:
 	petaNode.clear()
