@@ -16,42 +16,42 @@ scale = Vector2(1.4623412, 1.6865382)
 [node name="background" type="ColorRect" parent="." unique_id=1897023427]
 light_mask = 4
 visibility_layer = 4
-offset_left = -1360.0344
-offset_top = 759.9978
-offset_right = 1999.9656
-offset_bottom = 4119.998
+offset_left = -1537.9448
+offset_top = -653.40955
+offset_right = 1822.0552
+offset_bottom = 2706.5908
 color = Color(0.91608757, 0.531883, 0.38963675, 1)
 
 [node name="base" type="ColorRect" parent="." unique_id=54353080]
-offset_left = -308.0
-offset_top = -209.0
-offset_right = 251.0
-offset_bottom = 198.0
+offset_left = -211.30501
+offset_top = -135.18817
+offset_right = 145.65688
+offset_bottom = 147.63971
 color = Color(0.61407244, 0.64681375, 0.71180683, 1)
-metadata/_edit_use_anchors_ = true
 
 [node name="RoomWalls" type="Node2D" parent="." unique_id=1470044187]
 
 [node name="ALLWALLS" type="StaticBody2D" parent="RoomWalls" unique_id=900548760]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=505736672]
-position = Vector2(264.64417, 167.79936)
+[node name="right" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=505736672]
+position = Vector2(155.23056, 161.87006)
 rotation = 1.5702174
 scale = Vector2(0.99174815, 0.94487923)
 shape = SubResource("RectangleShape2D_bhunq")
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=1241083381]
-position = Vector2(12.992859, -226.49951)
+[node name="upper" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=1241083381]
+position = Vector2(14.360529, -144.08214)
 shape = SubResource("RectangleShape2D_bhunq")
 
-[node name="CollisionShape2D3" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=1243589624]
-position = Vector2(-320.71857, -52.17787)
-rotation = 1.5671109
-scale = Vector2(1.0000001, 1)
+[node name="lower" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=55938576]
+position = Vector2(19.147356, 160.68417)
 shape = SubResource("RectangleShape2D_bhunq")
 
-[node name="CollisionShape2D4" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=55938576]
-position = Vector2(23.250366, 211.08327)
+[node name="right2" type="CollisionShape2D" parent="RoomWalls/ALLWALLS" unique_id=165432436]
+position = Vector2(-224.9817, 97.83353)
+rotation = 4.713313
+scale = Vector2(0.93708223, 0.93708223)
+skew = 5.6028366e-05
 shape = SubResource("RectangleShape2D_bhunq")
 
 [node name="LuckyBlock" type="Area2D" parent="." unique_id=1297146969]
@@ -83,6 +83,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="player" parent="." unique_id=406422666 instance=ExtResource("2_ptxi2")]
 position = Vector2(-69, 78)
+moveSpeed = 290.0
 
 [node name="HUD" type="CanvasLayer" parent="player" unique_id=1589525596]
 

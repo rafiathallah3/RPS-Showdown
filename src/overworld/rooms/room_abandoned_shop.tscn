@@ -57,6 +57,9 @@ lore_id = "shop_postscript"
 lore_title = "Folded Postscript"
 lore_body = "The hourglass still ticks backwards when you hold it near the Upgrader wheel. Don't sell it cheap."
 
+[node name="Player" parent="." index="6"]
+moveSpeed = 199.0
+
 [node name="TitleLabel" parent="HUD/TopBar" index="0"]
 grow_vertical = 2
 
