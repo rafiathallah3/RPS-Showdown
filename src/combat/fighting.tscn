@@ -5,6 +5,21 @@
 [ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="3_font"]
 [ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://assets/sprites/Cataclysm_Rock.png" id="4_arm"]
 [ext_resource type="Texture2D" uid="uid://b4u2db60yk6t" path="res://assets/ui/combat/icon_unknown.png" id="8_unknown"]
+[ext_resource type="Shader" path="res://shaders/hand_outline.gdshader" id="9_outline_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_player_outline"]
+shader = ExtResource("9_outline_shader")
+shader_parameter/outline_color = Color(0.95, 0.88, 0.72, 0.68)
+shader_parameter/outline_width = 2.0
+shader_parameter/fill_alpha = 0.08
+shader_parameter/pulse_speed = 3.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_enemy_outline"]
+shader = ExtResource("9_outline_shader")
+shader_parameter/outline_color = Color(0.95, 0.72, 0.24, 0.48)
+shader_parameter/outline_width = 2.0
+shader_parameter/fill_alpha = 0.06
+shader_parameter/pulse_speed = 5.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMat_arena"]
 shader = ExtResource("2_shader")
@@ -266,14 +281,45 @@ texture = ExtResource("4_arm")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="PlayerOutline" type="TextureRect" parent="MainLayout/ArenaStage/PlayerArm"]
+visible = false
+texture_filter = 1
+material = SubResource("ShaderMat_player_outline")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="EnemyArm" type="TextureRect" parent="MainLayout/ArenaStage" unique_id=841154161]
-modulate = Color(0.48, 0.36, 0.4, 1)
+self_modulate = Color(0.48, 0.36, 0.4, 1)
 texture_filter = 1
 layout_mode = 0
 offset_left = 820.0
 offset_top = 80.0
 offset_right = 1200.0
 offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="EnemyOutline" type="TextureRect" parent="MainLayout/ArenaStage/EnemyArm"]
+visible = false
+texture_filter = 1
+material = SubResource("ShaderMat_enemy_outline")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("4_arm")
 expand_mode = 1

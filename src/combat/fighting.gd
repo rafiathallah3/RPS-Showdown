@@ -65,7 +65,9 @@ const COL_ARM_ENEMY := Color(0.48, 0.36, 0.40, 1.0)
 
 @onready var arena_stage: Control = $MainLayout/ArenaStage
 @onready var player_arm: TextureRect = $MainLayout/ArenaStage/PlayerArm
+@onready var player_outline: TextureRect = $MainLayout/ArenaStage/PlayerArm/PlayerOutline
 @onready var enemy_arm: TextureRect = $MainLayout/ArenaStage/EnemyArm
+@onready var enemy_outline: TextureRect = $MainLayout/ArenaStage/EnemyArm/EnemyOutline
 @onready var player_reveal_card: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard
 @onready var player_reveal_icon: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/Icon
 @onready var player_reveal_label: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/MoveLabel
@@ -108,7 +110,17 @@ var _elapsed: float = 0.0
 var _shake_intensity: float = 0.0
 var _shake_decay: float = 28.0
 var _damage_flash: float = 0.0
-var _arm_lunge: float = 0.0
+var _player_arm_offset: Vector2 = Vector2.ZERO
+var _enemy_arm_offset: Vector2 = Vector2.ZERO
+var _player_arm_rot_deg: float = 0.0
+var _enemy_arm_rot_deg: float = 0.0
+var _bob_phase: float = 0.0
+var _current_bob_speed: float = 4.5
+var _current_bob_amp: float = 0.0
+var _intro_playing: bool = false
+var _throw_playing: bool = false
+var _round_transitioning: bool = false
+var _arm_tween: Tween = null
 var _player_arm_base_pos: Vector2 = Vector2.ZERO
 var _enemy_arm_base_pos: Vector2 = Vector2.ZERO
 var _arms_initialized: bool = false
@@ -152,16 +164,20 @@ func _cache_arm_positions() -> void:
 	var arm_w: float = arm_h * 2.0
 	player_arm.size = Vector2(arm_w, arm_h)
 	enemy_arm.size = Vector2(arm_w, arm_h)
+	player_arm.pivot_offset = Vector2(0.0, arm_h * 0.55)
+	enemy_arm.pivot_offset = Vector2(arm_w, arm_h * 0.55)
 	var center_y: float = (stage_size.y - arm_h) * 0.62
 	_player_arm_base_pos = Vector2(-arm_w * 0.12, center_y)
 	_enemy_arm_base_pos = Vector2(stage_size.x - arm_w * 0.88, center_y)
-	player_arm.position = _player_arm_base_pos
-	enemy_arm.position = _enemy_arm_base_pos
+	player_arm.position = _player_arm_base_pos + _player_arm_offset
+	enemy_arm.position = _enemy_arm_base_pos + _enemy_arm_offset
+	player_arm.rotation_degrees = _player_arm_rot_deg
+	enemy_arm.rotation_degrees = _enemy_arm_rot_deg
 	_arms_initialized = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if match_finished or round_timer.is_stopped():
+	if match_finished or _intro_playing or _throw_playing or _round_transitioning or round_timer.is_stopped():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
@@ -192,20 +208,30 @@ func _process(delta: float) -> void:
 	# Animate item icon sheets
 	_update_item_animations(delta)
 
-	# Animate duel arms (bobbing during countdown + lunge on clash)
+	# Animate duel arms (smoothly accelerating countdown bobbing + intro/throw/reset tweens)
 	if _arms_initialized:
-		var bob_speed: float = 5.5
-		var bob_amp: float = 7.0
-		if not round_timer.is_stopped() and round_timer.time_left <= 2.0:
-			bob_speed = 14.0
-			bob_amp = 10.0
-		elif round_timer.is_stopped():
-			bob_speed = 2.0
-			bob_amp = 3.0
-		var bob_y: float = sin(_elapsed * bob_speed) * bob_amp
-		var enemy_bob_y: float = sin(_elapsed * bob_speed + 0.6) * bob_amp
-		player_arm.position = _player_arm_base_pos + Vector2(_arm_lunge, bob_y)
-		enemy_arm.position = _enemy_arm_base_pos + Vector2(-_arm_lunge, enemy_bob_y)
+		var target_bob_speed: float = 2.4
+		var target_bob_amp: float = 3.0
+		if _intro_playing or _throw_playing or _round_transitioning:
+			target_bob_amp = 0.0
+		elif not round_timer.is_stopped():
+			var total_time: float = maxf(float(round_time), 0.1)
+			var progress: float = clampf(1.0 - (round_timer.time_left / total_time), 0.0, 1.0)
+			var urgency: float = pow(progress, 1.65)
+			target_bob_speed = lerpf(4.5, 14.5, urgency)
+			target_bob_amp = lerpf(5.5, 10.5, urgency)
+
+		var blend: float = clampf(delta * 6.5, 0.0, 1.0)
+		_current_bob_speed = lerpf(_current_bob_speed, target_bob_speed, blend)
+		_current_bob_amp = lerpf(_current_bob_amp, target_bob_amp, clampf(delta * 8.0, 0.0, 1.0))
+		_bob_phase += delta * _current_bob_speed
+
+		var bob_y: float = sin(_bob_phase) * _current_bob_amp
+		var enemy_bob_y: float = sin(_bob_phase + 0.6) * _current_bob_amp
+		player_arm.position = _player_arm_base_pos + _player_arm_offset + Vector2(0.0, bob_y)
+		enemy_arm.position = _enemy_arm_base_pos + _enemy_arm_offset + Vector2(0.0, enemy_bob_y)
+		player_arm.rotation_degrees = _player_arm_rot_deg
+		enemy_arm.rotation_degrees = _enemy_arm_rot_deg
 
 	# Screen shake decay
 	if _shake_intensity > 0.1:
@@ -528,6 +554,15 @@ func _reset_item_labels() -> void:
 
 
 func start_match() -> void:
+	_reset_arm_tween()
+	_intro_playing = false
+	_throw_playing = false
+	_round_transitioning = false
+	_bob_phase = 0.0
+	_current_bob_speed = 4.5
+	_current_bob_amp = 0.0
+	result_banner.modulate.a = 1.0
+	item_status_label.modulate.a = 1.0
 	player_hp = max_hp
 	enemy_hp = max_hp
 	round_number = 1
@@ -541,20 +576,28 @@ func start_match() -> void:
 	match_over_overlay.visible = false
 	_update_hp_ui()
 	_reset_item_labels()
-	start_round()
+	start_round(true)
 
 
-func start_round() -> void:
+func start_round(play_intro: bool = false) -> void:
+	_reset_arm_tween()
+	_throw_playing = false
+	_round_transitioning = false
 	player_choice = -1
 	enemy_choice = randi() % 3
 	double_damage_active = false
 	bleed_armed = false
-	_arm_lunge = 0.0
+	_player_arm_offset = Vector2.ZERO
+	_enemy_arm_offset = Vector2.ZERO
+	_player_arm_rot_deg = 0.0
+	_enemy_arm_rot_deg = 0.0
 
 	player_arm.texture = ARM_ROCK
 	enemy_arm.texture = ARM_ROCK
-	player_arm.modulate = Color.WHITE
-	enemy_arm.modulate = COL_ARM_ENEMY
+	player_arm.self_modulate = Color.WHITE
+	enemy_arm.self_modulate = COL_ARM_ENEMY
+	player_outline.visible = false
+	enemy_outline.visible = false
 
 	round_label.text = "ROUND %d" % round_number
 	player_reveal_icon.texture = ICON_UNKNOWN
@@ -562,7 +605,9 @@ func start_round() -> void:
 	enemy_reveal_icon.texture = ICON_UNKNOWN
 	enemy_reveal_label.text = "???"
 	result_banner.text = ""
+	result_banner.modulate.a = 1.0
 	item_status_label.text = ""
+	item_status_label.modulate.a = 1.0
 	peek_badge.text = ""
 	peek_badge.visible = false
 
@@ -581,21 +626,37 @@ func start_round() -> void:
 			_finish_match(true)
 			return
 
+	countdown_label.text = str(round_time)
+	countdown_label.add_theme_color_override("font_color", COL_TEXT_BONE)
+
+	if play_intro:
+		for btn in _choice_buttons:
+			btn.disabled = true
+		_set_item_buttons_enabled(false)
+		_play_battle_intro()
+	else:
+		_begin_round_countdown()
+
+
+func _begin_round_countdown() -> void:
+	if match_finished:
+		return
 	for btn in _choice_buttons:
 		btn.disabled = false
 	_set_item_buttons_enabled(true)
-
 	round_timer.wait_time = round_time
 	round_timer.start()
 	countdown_label.text = str(round_time)
 
 
 func _on_choice_pressed(choice: int) -> void:
-	if match_finished or round_timer.is_stopped():
+	if match_finished or _intro_playing or _throw_playing or _round_transitioning or round_timer.is_stopped():
 		return
 	player_choice = choice
 	player_reveal_icon.texture = _choice_to_icon(choice)
 	player_reveal_label.text = _choice_to_name(choice)
+	player_outline.texture = _choice_to_arm_texture(choice)
+	player_outline.visible = true
 	_highlight_selected_choice(choice)
 	_pop_control(player_reveal_card)
 
@@ -604,7 +665,7 @@ func _on_item_slot_pressed(idx: int) -> void:
 	if idx < 0 or idx >= item_slots.size():
 		return
 	var slot: Dictionary = item_slots[idx]
-	if slot["used"] or round_timer.is_stopped() or match_finished:
+	if slot["used"] or _intro_playing or _throw_playing or _round_transitioning or round_timer.is_stopped() or match_finished:
 		return
 
 	var kind: String = slot["def"]["kind"]
@@ -617,7 +678,7 @@ func _on_item_slot_pressed(idx: int) -> void:
 			slot["label"].add_theme_color_override("font_color", COL_TEXT_BLOOD)
 			item_status_label.text = "2X DAMAGE ARMED! WIN THIS CLASH!"
 			item_status_label.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			player_arm.modulate = Color(1.25, 0.78, 0.78, 1.0)
+			player_arm.self_modulate = Color(1.25, 0.78, 0.78, 1.0)
 		"hourglass":
 			slot["used"] = true
 			slot["button"].disabled = true
@@ -650,6 +711,8 @@ func _on_item_slot_pressed(idx: int) -> void:
 			slot["label"].add_theme_color_override("font_color", COL_TEXT_AMBER)
 			peek_badge.text = "PEEK: %s" % hint
 			peek_badge.visible = true
+			enemy_outline.texture = _choice_to_arm_texture(enemy_choice)
+			enemy_outline.visible = true
 			_pop_control(peek_badge)
 			item_status_label.text = "ENEMY DISTRACTED! LIKELY %s" % hint
 			item_status_label.add_theme_color_override("font_color", COL_TEXT_AMBER)
@@ -661,7 +724,7 @@ func _on_item_slot_pressed(idx: int) -> void:
 			slot["label"].add_theme_color_override("font_color", COL_TEXT_BLOOD)
 			item_status_label.text = "RUSTY BLADE COATED! WIN TO INFLICT BLEED"
 			item_status_label.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			player_arm.modulate = Color(1.15, 0.82, 0.72, 1.0)
+			player_arm.self_modulate = Color(1.15, 0.82, 0.72, 1.0)
 
 
 func _on_round_timer_timeout() -> void:
@@ -672,19 +735,14 @@ func _on_round_timer_timeout() -> void:
 		btn.disabled = true
 	_set_item_buttons_enabled(false)
 
-	# Reveal both arms simultaneously + clash lunge (classic RPS)
-	if player_choice == -1:
-		player_arm.texture = ARM_ROCK
-		player_arm.modulate = Color(0.55, 0.5, 0.5, 0.85)
-	else:
-		player_arm.texture = _choice_to_arm_texture(player_choice)
-	enemy_arm.texture = _choice_to_arm_texture(enemy_choice)
+	# Hide countdown preview outlines as soon as countdown ends
+	player_outline.visible = false
+	enemy_outline.visible = false
 
-	enemy_reveal_icon.texture = _choice_to_icon(enemy_choice)
-	enemy_reveal_label.text = _choice_to_name(enemy_choice)
-	_pop_control(enemy_reveal_card)
-	_play_clash_lunge()
+	_play_throw_and_resolve()
 
+
+func _resolve_round_outcome() -> void:
 	if player_choice == -1:
 		player_hp = max(0, player_hp - 1)
 		result_banner.text = "TOO SLOW! -1 HP"
@@ -751,7 +809,59 @@ func _finish_match(won: bool) -> void:
 
 func _on_reset_timer_timeout() -> void:
 	if not match_finished:
-		start_round()
+		_play_round_reset_transition()
+
+
+func _play_round_reset_transition() -> void:
+	_reset_arm_tween()
+	_round_transitioning = true
+
+	_arm_tween = create_tween()
+
+	# Phase 1: Pull arms slightly back & up while fading out previous round's banners
+	_arm_tween.tween_property(self, "_player_arm_rot_deg", -16.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2(-22.0, -8.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 16.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(22.0, -8.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(result_banner, "modulate:a", 0.0, 0.16)
+	_arm_tween.parallel().tween_property(item_status_label, "modulate:a", 0.0, 0.16)
+
+	# Midpoint: swap both arms back to Rock fist and refresh round HUD
+	_arm_tween.tween_callback(func() -> void:
+		player_arm.texture = ARM_ROCK
+		enemy_arm.texture = ARM_ROCK
+		player_arm.self_modulate = Color.WHITE
+		enemy_arm.self_modulate = COL_ARM_ENEMY
+		player_outline.visible = false
+		enemy_outline.visible = false
+		round_label.text = "ROUND %d" % round_number
+		countdown_label.text = str(round_time)
+		countdown_label.add_theme_color_override("font_color", COL_TEXT_BONE)
+		player_reveal_icon.texture = ICON_UNKNOWN
+		player_reveal_label.text = "READY"
+		enemy_reveal_icon.texture = ICON_UNKNOWN
+		enemy_reveal_label.text = "???"
+		result_banner.text = ""
+		result_banner.modulate.a = 1.0
+		item_status_label.text = ""
+		item_status_label.modulate.a = 1.0
+		peek_badge.text = ""
+		peek_badge.visible = false
+		_highlight_selected_choice(-1)
+		_reset_item_labels()
+	)
+
+	# Phase 2: Ease arms smoothly forward into neutral ready stance
+	_arm_tween.tween_property(self, "_player_arm_rot_deg", 0.0, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2.ZERO, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	_arm_tween.tween_callback(func() -> void:
+		_round_transitioning = false
+		if not match_finished:
+			start_round(false)
+	)
 
 
 func _on_primary_action_pressed() -> void:
@@ -765,10 +875,89 @@ func _on_secondary_action_pressed() -> void:
 	GameState.kalahTotal()
 
 
-func _play_clash_lunge() -> void:
-	var tw := create_tween()
-	tw.tween_property(self, "_arm_lunge", 44.0, 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "_arm_lunge", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+func _reset_arm_tween() -> void:
+	if _arm_tween != null and _arm_tween.is_running():
+		_arm_tween.kill()
+	_arm_tween = null
+
+
+func _play_battle_intro() -> void:
+	_reset_arm_tween()
+	_intro_playing = true
+	# Start both hands aimed upward and slightly tucked back
+	_player_arm_rot_deg = -72.0
+	_enemy_arm_rot_deg = 72.0
+	_player_arm_offset = Vector2(-28.0, -10.0)
+	_enemy_arm_offset = Vector2(28.0, -10.0)
+
+	_arm_tween = create_tween()
+	_arm_tween.tween_interval(0.18)
+	_arm_tween.tween_property(self, "_player_arm_rot_deg", 0.0, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2.ZERO, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_arm_tween.tween_callback(func() -> void:
+		_intro_playing = false
+		_begin_round_countdown()
+	)
+
+
+func _play_throw_and_resolve() -> void:
+	_reset_arm_tween()
+	_throw_playing = true
+	var player_acted: bool = (player_choice != -1)
+	if not player_acted:
+		player_arm.texture = ARM_ROCK
+		player_arm.self_modulate = Color(0.55, 0.5, 0.5, 0.85)
+
+	_arm_tween = create_tween()
+
+	# Phase 1: Wind-up (arm goes slightly up & back)
+	if player_acted:
+		_arm_tween.tween_property(self, "_player_arm_rot_deg", -22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2(-18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_arm_tween.tween_property(self, "_enemy_arm_rot_deg", 22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# Swap textures to chosen hands as the downward/forward throw begins
+	_arm_tween.tween_callback(func() -> void:
+		if player_acted:
+			player_arm.texture = _choice_to_arm_texture(player_choice)
+		enemy_arm.texture = _choice_to_arm_texture(enemy_choice)
+		enemy_reveal_icon.texture = _choice_to_icon(enemy_choice)
+		enemy_reveal_label.text = _choice_to_name(enemy_choice)
+		_pop_control(enemy_reveal_card)
+	)
+
+	# Phase 2: Move down and forward into the clash
+	if player_acted:
+		_arm_tween.tween_property(self, "_player_arm_rot_deg", 8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2(56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", -8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(-56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		_arm_tween.tween_property(self, "_enemy_arm_rot_deg", -8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(-56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# Resolve damage & hit FX right on clash impact
+	_arm_tween.tween_callback(_resolve_round_outcome)
+
+	# Phase 3: Settle smoothly back to horizontal stance
+	if player_acted:
+		_arm_tween.tween_property(self, "_player_arm_rot_deg", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	else:
+		_arm_tween.tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+
+	_arm_tween.tween_callback(func() -> void:
+		_throw_playing = false
+	)
 
 
 func _trigger_hit_fx(hit_player: bool, shake: float) -> void:
@@ -776,12 +965,12 @@ func _trigger_hit_fx(hit_player: bool, shake: float) -> void:
 	if hit_player:
 		_damage_flash = 1.0
 		var tw := create_tween()
-		tw.tween_property(player_arm, "modulate", Color(1.5, 0.35, 0.35, 1.0), 0.06)
-		tw.tween_property(player_arm, "modulate", Color.WHITE, 0.22)
+		tw.tween_property(player_arm, "self_modulate", Color(1.5, 0.35, 0.35, 1.0), 0.06)
+		tw.tween_property(player_arm, "self_modulate", Color.WHITE, 0.22)
 	else:
 		var tw := create_tween()
-		tw.tween_property(enemy_arm, "modulate", Color(1.5, 0.45, 0.35, 1.0), 0.06)
-		tw.tween_property(enemy_arm, "modulate", COL_ARM_ENEMY, 0.22)
+		tw.tween_property(enemy_arm, "self_modulate", Color(1.5, 0.45, 0.35, 1.0), 0.06)
+		tw.tween_property(enemy_arm, "self_modulate", COL_ARM_ENEMY, 0.22)
 
 
 func _pop_control(ctrl: Control) -> void:

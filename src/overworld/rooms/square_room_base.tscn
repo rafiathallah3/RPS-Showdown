@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://fa74wxt13kt6" path="res://src/overworld/rooms/square_room_base.gd" id="1_room"]
 [ext_resource type="Script" uid="uid://bilfx7uc6akd7" path="res://src/overworld/player.gd" id="2_player"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/room_exit.tscn" id="3_exit"]
-[ext_resource type="Shader" path="res://src/overworld/rooms/shaders/weathered_floor.gdshader" id="4_floor_shader"]
-[ext_resource type="Shader" path="res://src/overworld/rooms/shaders/wasteland_atmosphere.gdshader" id="5_atmo_shader"]
-[ext_resource type="FontFile" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="6_pixel_font"]
+[ext_resource type="Shader" uid="uid://fu385u64xbfd" path="res://src/overworld/rooms/shaders/weathered_floor.gdshader" id="4_floor_shader"]
+[ext_resource type="Shader" uid="uid://cfftml48gbboe" path="res://src/overworld/rooms/shaders/wasteland_atmosphere.gdshader" id="5_atmo_shader"]
+[ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="6_pixel_font"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
 shader = ExtResource("4_floor_shader")
@@ -13,12 +13,6 @@ shader_parameter/base_color = Color(0.18, 0.2, 0.24, 1)
 shader_parameter/tile_count = 10.0
 shader_parameter/grime_strength = 0.26
 shader_parameter/crack_strength = 0.22
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
-shader = ExtResource("5_atmo_shader")
-shader_parameter/vignette_strength = 0.34
-shader_parameter/grain_strength = 0.025
-shader_parameter/tint_color = Color(0.06, 0.045, 0.035, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(480, 24)
@@ -30,6 +24,12 @@ size = Vector2(24, 480)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sensor"]
 radius = 48.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
+shader = ExtResource("5_atmo_shader")
+shader_parameter/vignette_strength = 0.34
+shader_parameter/grain_strength = 0.025
+shader_parameter/tint_color = Color(0.06, 0.045, 0.035, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
 bg_color = Color(0.085, 0.075, 0.068, 0.94)
@@ -128,76 +128,76 @@ offset_right = 480.0
 offset_bottom = 480.0
 color = Color(0.1, 0.11, 0.14, 1)
 
-[node name="InnerTrim" type="Node2D" parent="WallVisuals"]
+[node name="InnerTrim" type="Node2D" parent="WallVisuals" unique_id=1839087831]
 
-[node name="NorthTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+[node name="NorthTrim" type="ColorRect" parent="WallVisuals/InnerTrim" unique_id=138180966]
 offset_left = 22.0
 offset_top = 21.0
 offset_right = 458.0
 offset_bottom = 25.0
 color = Color(0.24, 0.2, 0.18, 1)
 
-[node name="SouthTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+[node name="SouthTrim" type="ColorRect" parent="WallVisuals/InnerTrim" unique_id=274256554]
 offset_left = 22.0
 offset_top = 455.0
 offset_right = 458.0
 offset_bottom = 459.0
 color = Color(0.24, 0.2, 0.18, 1)
 
-[node name="WestTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+[node name="WestTrim" type="ColorRect" parent="WallVisuals/InnerTrim" unique_id=2098661818]
 offset_left = 21.0
 offset_top = 22.0
 offset_right = 25.0
 offset_bottom = 458.0
 color = Color(0.24, 0.2, 0.18, 1)
 
-[node name="EastTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+[node name="EastTrim" type="ColorRect" parent="WallVisuals/InnerTrim" unique_id=1415246225]
 offset_left = 455.0
 offset_top = 22.0
 offset_right = 459.0
 offset_bottom = 458.0
 color = Color(0.24, 0.2, 0.18, 1)
 
-[node name="CornerBolts" type="Node2D" parent="WallVisuals"]
+[node name="CornerBolts" type="Node2D" parent="WallVisuals" unique_id=677766095]
 
-[node name="NWPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+[node name="NWPlate" type="ColorRect" parent="WallVisuals/CornerBolts" unique_id=1984502647]
 offset_left = 6.0
 offset_top = 6.0
 offset_right = 20.0
 offset_bottom = 20.0
 color = Color(0.32, 0.2, 0.14, 1)
 
-[node name="NEPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+[node name="NEPlate" type="ColorRect" parent="WallVisuals/CornerBolts" unique_id=551999470]
 offset_left = 460.0
 offset_top = 6.0
 offset_right = 474.0
 offset_bottom = 20.0
 color = Color(0.32, 0.2, 0.14, 1)
 
-[node name="SWPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+[node name="SWPlate" type="ColorRect" parent="WallVisuals/CornerBolts" unique_id=1359237391]
 offset_left = 6.0
 offset_top = 460.0
 offset_right = 20.0
 offset_bottom = 474.0
 color = Color(0.32, 0.2, 0.14, 1)
 
-[node name="SEPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+[node name="SEPlate" type="ColorRect" parent="WallVisuals/CornerBolts" unique_id=1960983256]
 offset_left = 460.0
 offset_top = 460.0
 offset_right = 474.0
 offset_bottom = 474.0
 color = Color(0.32, 0.2, 0.14, 1)
 
-[node name="WallShadows" type="Node2D" parent="WallVisuals"]
+[node name="WallShadows" type="Node2D" parent="WallVisuals" unique_id=1770680761]
 
-[node name="NorthShadow" type="ColorRect" parent="WallVisuals/WallShadows"]
+[node name="NorthShadow" type="ColorRect" parent="WallVisuals/WallShadows" unique_id=443309607]
 offset_left = 24.0
 offset_top = 24.0
 offset_right = 456.0
 offset_bottom = 34.0
 color = Color(0, 0, 0, 0.28)
 
-[node name="WestShadow" type="ColorRect" parent="WallVisuals/WallShadows"]
+[node name="WestShadow" type="ColorRect" parent="WallVisuals/WallShadows" unique_id=67367675]
 offset_left = 24.0
 offset_top = 34.0
 offset_right = 32.0
@@ -264,7 +264,7 @@ zoom = Vector2(1.2, 1.2)
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1832491780]
 
-[node name="AtmosphereOverlay" type="ColorRect" parent="HUD"]
+[node name="AtmosphereOverlay" type="ColorRect" parent="HUD" unique_id=286927775]
 material = SubResource("ShaderMaterial_atmo")
 anchors_preset = 15
 anchor_right = 1.0
@@ -280,7 +280,7 @@ offset_bottom = 40.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
 
-[node name="AccentStripe" type="ColorRect" parent="HUD/TopBar"]
+[node name="AccentStripe" type="ColorRect" parent="HUD/TopBar" unique_id=1759221606]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
@@ -304,7 +304,7 @@ theme_override_font_sizes/font_size = 16
 text = "SQUARE ROOM"
 vertical_alignment = 1
 
-[node name="ControlsHint" type="Label" parent="HUD/TopBar"]
+[node name="ControlsHint" type="Label" parent="HUD/TopBar" unique_id=2020990411]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -323,7 +323,7 @@ text = "WASD: MOVE   //   E / SPACE: INTERACT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BagBadge" type="PanelContainer" parent="HUD/TopBar"]
+[node name="BagBadge" type="PanelContainer" parent="HUD/TopBar" unique_id=223148095]
 layout_mode = 1
 anchors_preset = 6
 anchor_left = 1.0
@@ -347,7 +347,7 @@ text = "BAG: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ToastPanel" type="PanelContainer" parent="HUD"]
+[node name="ToastPanel" type="PanelContainer" parent="HUD" unique_id=2101202379]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -406,7 +406,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_parchment")
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderTag" type="Label" parent="HUD/LoreOverlay/Panel/VBox"]
+[node name="HeaderTag" type="Label" parent="HUD/LoreOverlay/Panel/VBox" unique_id=1076334760]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.18, 0.1, 1)
 theme_override_font_sizes/font_size = 11
@@ -419,7 +419,7 @@ theme_override_fonts/font = ExtResource("6_pixel_font")
 theme_override_font_sizes/font_size = 18
 text = "TORN NOTE"
 
-[node name="Divider" type="ColorRect" parent="HUD/LoreOverlay/Panel/VBox"]
+[node name="Divider" type="ColorRect" parent="HUD/LoreOverlay/Panel/VBox" unique_id=48443740]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 color = Color(0.45, 0.27, 0.15, 0.75)
