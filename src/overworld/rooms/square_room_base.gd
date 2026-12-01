@@ -7,13 +7,14 @@ extends Node2D
 @export var room_title: String = "Square Room"
 @export var floor_color: Color = Color(0.18, 0.2, 0.24, 1.0)
 @export var wall_color: Color = Color(0.1, 0.11, 0.14, 1.0)
+@export var accent_color: Color = Color(0.79, 0.48, 0.17, 1.0)
 
 var _targetAktif: Interactable = null
 var _loreTerbuka: bool = false
 var _tweenToast: Tween = null
 
 const UKURAN_RUANG: float = 480.0
-const MARGIN_ATAS_HUD: float = 40.0
+const MARGIN_ATAS_HUD: float = 44.0
 
 @onready var _pemain: CharacterBody2D = $Player
 @onready var _sensor: Area2D = $Player/InteractionSensor
@@ -21,8 +22,9 @@ const MARGIN_ATAS_HUD: float = 40.0
 @onready var _lantaiRect: ColorRect = $Floor
 @onready var _visualDinding: Node2D = $WallVisuals
 @onready var _labelJudul: Label = $HUD/TopBar/TitleLabel
-@onready var _labelTas: Label = $HUD/TopBar/BagLabel
-@onready var _labelToast: Label = $HUD/ToastLabel
+@onready var _labelTas: Label = $HUD/TopBar/BagBadge/BagLabel
+@onready var _panelToast: PanelContainer = $HUD/ToastPanel
+@onready var _labelToast: Label = $HUD/ToastPanel/ToastLabel
 @onready var _overlayLore: Control = $HUD/LoreOverlay
 @onready var _labelJudulLore: Label = $HUD/LoreOverlay/Panel/VBox/LoreTitle
 @onready var _labelIsiLore: Label = $HUD/LoreOverlay/Panel/VBox/LoreBody
@@ -30,8 +32,8 @@ const MARGIN_ATAS_HUD: float = 40.0
 
 func _ready() -> void:
 	_terapkanWarnaTema()
-	_labelJudul.text = "%s  |  WASD: Move  |  E / Space: Interact" % room_title
-	_labelToast.modulate.a = 0.0
+	_labelJudul.text = room_title.to_upper()
+	_panelToast.modulate.a = 0.0
 	_overlayLore.visible = false
 	_perbaruiLabelTas()
 	_sesuaikanKameraKeRuang()
@@ -60,10 +62,24 @@ func _sesuaikanKameraKeRuang() -> void:
 func _terapkanWarnaTema() -> void:
 	if _lantaiRect != null:
 		_lantaiRect.color = floor_color
+		if _lantaiRect.material is ShaderMaterial:
+			var mat := (_lantaiRect.material as ShaderMaterial).duplicate() as ShaderMaterial
+			mat.set_shader_parameter("base_color", floor_color)
+			_lantaiRect.material = mat
 	if _visualDinding != null:
-		for anak in _visualDinding.get_children():
-			if anak is ColorRect:
-				anak.color = wall_color
+		for nama in ["NorthWall", "SouthWall", "WestWall", "EastWall"]:
+			var dinding := _visualDinding.get_node_or_null(nama)
+			if dinding is ColorRect:
+				dinding.color = wall_color
+		var trim := _visualDinding.get_node_or_null("InnerTrim")
+		if trim != null:
+			var warnaTrim := wall_color.lightened(0.16)
+			for anak in trim.get_children():
+				if anak is ColorRect:
+					anak.color = warnaTrim
+	var stripAksen := get_node_or_null("HUD/TopBar/AccentStripe")
+	if stripAksen is ColorRect:
+		stripAksen.color = accent_color
 
 
 func _physics_process(_delta: float) -> void:
@@ -118,7 +134,7 @@ func _aturTargetAktif(target: Interactable) -> void:
 func open_lore_modal(title: String, body: String) -> void:
 	_loreTerbuka = true
 	_pemain.bolehBergerak = false
-	_labelJudulLore.text = title
+	_labelJudulLore.text = title.to_upper()
 	_labelIsiLore.text = body
 	_overlayLore.visible = true
 
@@ -131,12 +147,12 @@ func close_lore_modal() -> void:
 
 func show_toast(message: String) -> void:
 	_labelToast.text = message
-	_labelToast.modulate.a = 1.0
+	_panelToast.modulate.a = 1.0
 	if _tweenToast != null and _tweenToast.is_running():
 		_tweenToast.kill()
 	_tweenToast = create_tween()
 	_tweenToast.tween_interval(1.8)
-	_tweenToast.tween_property(_labelToast, "modulate:a", 0.0, 0.45)
+	_tweenToast.tween_property(_panelToast, "modulate:a", 0.0, 0.45)
 
 
 func _saatInventoryBerubah(_item: ItemData) -> void:
@@ -144,4 +160,4 @@ func _saatInventoryBerubah(_item: ItemData) -> void:
 
 
 func _perbaruiLabelTas() -> void:
-	_labelTas.text = "Bag: %d" % GameState.inventory.size()
+	_labelTas.text = "BAG: %d" % GameState.inventory.size()

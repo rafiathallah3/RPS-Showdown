@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://mbvbaw17wwmu"]
 
-[ext_resource type="PackedScene" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://dnleu522s1x3r" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/loot_chest.tscn" id="2_chest"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/world_item.tscn" id="3_item"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/lore_paper.tscn" id="4_lore"]
@@ -13,22 +13,107 @@
 [node name="RoomAbandonedShop" unique_id=1581933947 instance=ExtResource("1_base")]
 room_id = "abandoned_shop"
 room_title = "Abandoned Shop"
-floor_color = Color(0.24, 0.19, 0.15, 1)
-wall_color = Color(0.14, 0.1, 0.08, 1)
+floor_color = Color(0.24, 0.19, 0.145, 1)
+wall_color = Color(0.13, 0.095, 0.075, 1)
+accent_color = Color(0.76, 0.42, 0.18, 1)
 
-[node name="RugCenter" type="ColorRect" parent="Decor" index="0" unique_id=432147530]
-offset_left = 150.0
-offset_top = 150.0
-offset_right = 330.0
-offset_bottom = 330.0
-color = Color(0.36, 0.16, 0.16, 0.85)
+[node name="RugBorder" type="ColorRect" parent="Decor" index="0"]
+offset_left = 144.0
+offset_top = 152.0
+offset_right = 336.0
+offset_bottom = 328.0
+color = Color(0.24, 0.11, 0.1, 0.9)
 
-[node name="CounterTop" type="ColorRect" parent="Decor" index="1" unique_id=1614546803]
+[node name="RugCenter" type="ColorRect" parent="Decor" index="1" unique_id=432147530]
+offset_left = 152.0
+offset_top = 160.0
+offset_right = 328.0
+offset_bottom = 320.0
+color = Color(0.35, 0.15, 0.14, 0.88)
+
+[node name="RugTornPatch" type="ColorRect" parent="Decor" index="2"]
+offset_left = 266.0
+offset_top = 268.0
+offset_right = 318.0
+offset_bottom = 312.0
+color = Color(0.2, 0.15, 0.11, 0.85)
+
+[node name="RugStain" type="ColorRect" parent="Decor" index="3"]
+offset_left = 172.0
+offset_top = 188.0
+offset_right = 214.0
+offset_bottom = 224.0
+color = Color(0.14, 0.07, 0.06, 0.52)
+
+[node name="CounterShadow" type="ColorRect" parent="Decor" index="4"]
+offset_left = 94.0
+offset_top = 98.0
+offset_right = 394.0
+offset_bottom = 108.0
+color = Color(0, 0, 0, 0.32)
+
+[node name="CounterTop" type="ColorRect" parent="Decor" index="5" unique_id=1614546803]
 offset_left = 90.0
-offset_top = 70.0
+offset_top = 68.0
 offset_right = 390.0
-offset_bottom = 96.0
-color = Color(0.32, 0.23, 0.15, 1)
+offset_bottom = 98.0
+color = Color(0.32, 0.22, 0.14, 1)
+
+[node name="CounterRustTrim" type="ColorRect" parent="Decor" index="6"]
+offset_left = 90.0
+offset_top = 93.0
+offset_right = 390.0
+offset_bottom = 98.0
+color = Color(0.46, 0.24, 0.12, 1)
+
+[node name="CounterCrack" type="ColorRect" parent="Decor" index="7"]
+offset_left = 212.0
+offset_top = 72.0
+offset_right = 216.0
+offset_bottom = 94.0
+color = Color(0.12, 0.08, 0.05, 0.9)
+
+[node name="BrokenShelfWest" type="ColorRect" parent="Decor" index="8"]
+offset_left = 34.0
+offset_top = 110.0
+offset_right = 68.0
+offset_bottom = 182.0
+color = Color(0.25, 0.17, 0.11, 0.92)
+
+[node name="BrokenShelfEast" type="ColorRect" parent="Decor" index="9"]
+offset_left = 410.0
+offset_top = 210.0
+offset_right = 446.0
+offset_bottom = 304.0
+color = Color(0.24, 0.16, 0.11, 0.92)
+
+[node name="SpilledPaper1" type="ColorRect" parent="Decor" index="10"]
+offset_left = 128.0
+offset_top = 114.0
+offset_right = 142.0
+offset_bottom = 124.0
+color = Color(0.72, 0.66, 0.54, 0.72)
+
+[node name="SpilledPaper2" type="ColorRect" parent="Decor" index="11"]
+offset_left = 310.0
+offset_top = 122.0
+offset_right = 322.0
+offset_bottom = 132.0
+color = Color(0.68, 0.62, 0.5, 0.65)
+
+[node name="DebrisCornerSW" type="ColorRect" parent="Decor" index="12"]
+offset_left = 38.0
+offset_top = 382.0
+offset_right = 92.0
+offset_bottom = 428.0
+color = Color(0.16, 0.12, 0.09, 0.68)
+
+[node name="DebrisRubble1" type="ColorRect" parent="Decor" index="13"]
+offset_left = 48.0
+offset_top = 396.0
+offset_right = 62.0
+offset_bottom = 410.0
+color = Color(0.32, 0.25, 0.2, 0.9)
 
 [node name="ShopChestBehindCounter" parent="Interactables" index="1" unique_id=867502739 instance=ExtResource("2_chest")]
 position = Vector2(53, 213)
@@ -59,22 +144,3 @@ lore_body = "The hourglass still ticks backwards when you hold it near the Upgra
 
 [node name="Player" parent="." index="6"]
 moveSpeed = 199.0
-
-[node name="TitleLabel" parent="HUD/TopBar" index="0"]
-grow_vertical = 2
-
-[node name="BagLabel" parent="HUD/TopBar" index="1"]
-grow_horizontal = 0
-grow_vertical = 2
-
-[node name="LoreOverlay" parent="HUD" index="2"]
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Backdrop" parent="HUD/LoreOverlay" index="0"]
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" parent="HUD/LoreOverlay" index="1"]
-grow_horizontal = 2
-grow_vertical = 2

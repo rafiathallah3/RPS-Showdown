@@ -1,278 +1,585 @@
 [gd_scene format=3 uid="uid://dreu08qa2tfoi"]
 
-[ext_resource type="Script" uid="uid://b1pjirkx78d0t" path="res://sandbox/test_scene_script.gd" id="1_8xinf"]
-[ext_resource type="Texture2D" uid="uid://bq1in3su2iyh8" path="res://assets/sprites/items/baseball_bat.png" id="2_bat"]
-[ext_resource type="Texture2D" uid="uid://dmiip53cq575x" path="res://assets/sprites/items/broken_hourglass.png" id="3_hourglass"]
-[ext_resource type="Texture2D" uid="uid://b34b75wwb2g4b" path="res://assets/sprites/items/es_teh_manis.png" id="4_esteh"]
-[ext_resource type="Texture2D" uid="uid://dn3cap37tjiqg" path="res://assets/sprites/items/expired_love_letter.png" id="5_letter"]
-[ext_resource type="Texture2D" uid="uid://bg7mpxdvih37c" path="res://assets/sprites/items/rusted_knife.png" id="6_jx4r4"]
-[ext_resource type="Texture2D" uid="uid://bhsu7r65r0wr8" path="res://assets/sprites/map_nodes/node_fight.png" id="7_da2vk"]
-[ext_resource type="Texture2D" uid="uid://b42mq3fbvmho2" path="res://assets/sprites/map_nodes/node_encounter.png" id="8_da2vk"]
-[ext_resource type="Texture2D" uid="uid://baas3lh2uwjcw" path="res://assets/sprites/map_nodes/node_shop_and_barter.png" id="9_ur507"]
-[ext_resource type="Texture2D" uid="uid://j1wifywikqpn" path="res://assets/sprites/map_nodes/noded_rot.png" id="10_1jpt2"]
-[ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://assets/sprites/Cataclysm_Rock.png" id="11_0cspw"]
+[ext_resource type="Script" uid="uid://bvsnjmkrusst8" path="res://src/combat/fighting.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://bjwjjt33arf73" path="res://shaders/combat_arena.gdshader" id="2_shader"]
+[ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://assets/sprites/Cataclysm_Rock.png" id="4_arm"]
+[ext_resource type="Texture2D" uid="uid://b4u2db60yk6t" path="res://assets/ui/combat/icon_unknown.png" id="8_unknown"]
 
-[node name="TestScene" type="Control" unique_id=1141061929]
+[sub_resource type="ShaderMaterial" id="ShaderMat_arena"]
+shader = ExtResource("2_shader")
+shader_parameter/color_edge = Color(0.055, 0.043, 0.063, 1)
+shader_parameter/color_center = Color(0.145, 0.118, 0.125, 1)
+shader_parameter/color_spotlight = Color(0.24, 0.18, 0.15, 1)
+shader_parameter/color_blood = Color(0.62, 0.08, 0.1, 1)
+shader_parameter/damage_flash = 0.0
+shader_parameter/pixel_size = 3.0
+shader_parameter/grime_strength = 0.075
+
+[sub_resource type="StyleBoxFlat" id="Style_bar_bg"]
+bg_color = Color(0.082, 0.071, 0.094, 0.94)
+border_width_bottom = 3
+border_color = Color(0.38, 0.25, 0.21, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_countdown"]
+bg_color = Color(0.12, 0.09, 0.11, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.78, 0.16, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Style_reveal_card"]
+bg_color = Color(0.105, 0.09, 0.115, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.34, 0.28, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="Style_dock_bg"]
+bg_color = Color(0.082, 0.071, 0.094, 0.96)
+border_width_top = 3
+border_color = Color(0.38, 0.25, 0.21, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_modal"]
+bg_color = Color(0.09, 0.075, 0.1, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.78, 0.16, 0.18, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="Style_modal_btn"]
+bg_color = Color(0.16, 0.12, 0.14, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.84, 0.77, 0.61, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="Style_modal_btn_hover"]
+bg_color = Color(0.28, 0.13, 0.14, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.72, 0.24, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="FightingScene" type="Control" unique_id=2142755526]
+texture_filter = 1
 layout_mode = 3
-anchors_preset = 0
-script = ExtResource("1_8xinf")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="." unique_id=656276931]
+[node name="ArenaBackground" type="ColorRect" parent="." unique_id=466328724]
+material = SubResource("ShaderMat_arena")
 layout_mode = 1
-offset_right = 1155.0
-offset_bottom = 646.0
-color = Color(0.74243486, 0.99999994, 0.76352775, 1)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.06, 0.09, 1)
 
-[node name="Countdown" type="Label" parent="." unique_id=389168226]
-layout_mode = 0
-offset_left = 494.0
-offset_top = 37.0
-offset_right = 691.0
-offset_bottom = 130.0
-theme_override_colors/font_color = Color(0.94830996, 0.00055292604, 0.9151103, 1)
-theme_override_colors/font_outline_color = Color(0.5578534, 0.33158365, 0.8788815, 1)
-theme_override_font_sizes/font_size = 66
+[node name="AshParticles" type="CPUParticles2D" parent="." unique_id=478839469]
+position = Vector2(576, 260)
+amount = 28
+lifetime = 6.5
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(620, 280)
+direction = Vector2(-0.3, -1)
+spread = 35.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 6.0
+initial_velocity_max = 18.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.75, 0.68, 0.58, 0.22)
+
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=932913517]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="PanelContainer" parent="MainLayout" unique_id=2113133296]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_bar_bg")
+
+[node name="TopMargin" type="MarginContainer" parent="MainLayout/TopBar" unique_id=403995123]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
+
+[node name="TopHBox" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin" unique_id=2046996647]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PlayerPanel" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=1017056867]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="PlayerHeader" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1990079472]
+layout_mode = 2
+
+[node name="PlayerNameLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader" unique_id=800562034]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+text = "YOU"
+
+[node name="PlayerHPValue" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader" unique_id=1140094829]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.22, 0.22, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+text = "5 / 5"
+horizontal_alignment = 2
+
+[node name="PlayerHPBar" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1330452748]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CountdownPanel" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=495443138]
+custom_minimum_size = Vector2(148, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_countdown")
+
+[node name="CountdownMargin" type="MarginContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel" unique_id=345524858]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 6
+
+[node name="CountdownVBox" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin" unique_id=995196840]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="RoundLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=179647645]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.58, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "ROUND 1"
+horizontal_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=549884676]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 42
 text = "5"
 horizontal_alignment = 1
 
-[node name="playerHPLabel" type="Label" parent="." unique_id=111111111]
-layout_mode = 0
-offset_left = 146.0
-offset_top = 132.0
-offset_right = 394.0
-offset_bottom = 170.0
-theme_override_colors/font_color = Color(0.08, 0.45, 0.15, 1)
-theme_override_font_sizes/font_size = 24
-text = "YOU HP: 5 / 5"
-horizontal_alignment = 1
+[node name="EnemyPanel" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=1523573211]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
 
-[node name="playerBox" type="Panel" parent="." unique_id=1502182743]
-layout_mode = 0
-offset_left = 146.0
-offset_top = 178.0
-offset_right = 394.0
-offset_bottom = 281.0
-offset_transform_enabled = true
+[node name="EnemyHeader" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=552452884]
+layout_mode = 2
 
-[node name="playerChoiceLabel" type="Label" parent="playerBox" unique_id=1834932201]
-layout_mode = 0
-offset_left = 2.0
-offset_top = 30.0
-offset_right = 248.0
-offset_bottom = 68.0
-theme_override_font_sizes/font_size = 22
-text = "?"
-horizontal_alignment = 1
+[node name="EnemyHPValue" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader" unique_id=1872588106]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+text = "5 / 5"
 
-[node name="opponentHPLabel" type="Label" parent="." unique_id=222222222]
-layout_mode = 0
-offset_left = 788.0
-offset_top = 132.0
-offset_right = 1035.0
-offset_bottom = 170.0
-theme_override_colors/font_color = Color(0.75, 0.1, 0.1, 1)
-theme_override_font_sizes/font_size = 24
-text = "ENEMY HP: 5 / 5"
-horizontal_alignment = 1
+[node name="EnemyNameLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader" unique_id=1958294724]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+text = "ENEMY"
+horizontal_alignment = 2
 
-[node name="opponentBox" type="Panel" parent="." unique_id=951494504]
+[node name="EnemyHPBar" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=446449422]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ArenaStage" type="Control" parent="MainLayout" unique_id=1173423044]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PlayerArm" type="TextureRect" parent="MainLayout/ArenaStage" unique_id=1711744327]
+texture_filter = 1
+layout_mode = 0
+offset_left = -48.0
+offset_top = 80.0
+offset_right = 332.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyArm" type="TextureRect" parent="MainLayout/ArenaStage" unique_id=841154161]
+modulate = Color(0.48, 0.36, 0.4, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 820.0
+offset_top = 80.0
+offset_right = 1200.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="CenterClash" type="VBoxContainer" parent="MainLayout/ArenaStage" unique_id=2024730247]
 layout_mode = 1
-offset_left = 788.0
-offset_top = 172.0
-offset_right = 1035.0
-offset_bottom = 282.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 12.0
+offset_right = 240.0
+offset_bottom = 152.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 0
 
-[node name="opponentChoiceLabel" type="Label" parent="opponentBox" unique_id=865349765]
-layout_mode = 0
-offset_left = 15.0
-offset_top = 38.0
-offset_right = 225.0
-offset_bottom = 69.0
-theme_override_font_sizes/font_size = 22
-text = "?"
+[node name="RevealRow" type="HBoxContainer" parent="MainLayout/ArenaStage/CenterClash" unique_id=1857259417]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PlayerRevealCard" type="PanelContainer" parent="MainLayout/ArenaStage/CenterClash/RevealRow" unique_id=1659106270]
+custom_minimum_size = Vector2(152, 46)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_reveal_card")
+
+[node name="CardMargin" type="MarginContainer" parent="MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard" unique_id=1137603206]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="CardVBox" type="HBoxContainer" parent="MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin" unique_id=1912920077]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox" unique_id=957915483]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_unknown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoveLabel" type="Label" parent="MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox" unique_id=48023400]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+text = "READY"
 horizontal_alignment = 1
 
-[node name="choiceButtons" type="VBoxContainer" parent="." unique_id=436335884]
-layout_mode = 0
-offset_left = 213.0
-offset_top = 303.0
-offset_right = 333.0
-offset_bottom = 415.0
-
-[node name="Rock" type="Button" parent="choiceButtons" unique_id=2021155461]
-custom_minimum_size = Vector2(120, 33)
+[node name="VsLabel" type="Label" parent="MainLayout/ArenaStage/CenterClash/RevealRow" unique_id=1469687625]
 layout_mode = 2
-text = "Rock"
-
-[node name="Paper" type="Button" parent="choiceButtons" unique_id=1123610519]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-tooltip_text = "Paper"
-text = "Paper"
-
-[node name="Gunting" type="Button" parent="choiceButtons" unique_id=704943912]
-custom_minimum_size = Vector2(0, 33)
-layout_mode = 2
-tooltip_text = "Gunting"
-text = "Gunting"
-
-[node name="resultLabel" type="Label" parent="." unique_id=1498091232]
-layout_mode = 0
-offset_left = 410.0
-offset_top = 180.0
-offset_right = 770.0
-offset_bottom = 255.0
-theme_override_colors/font_color = Color(0.6559114, 0.55669415, 0, 1)
-theme_override_font_sizes/font_size = 44
-horizontal_alignment = 1
-
-[node name="itemStatusLabel" type="Label" parent="." unique_id=333333333]
-layout_mode = 0
-offset_left = 410.0
-offset_top = 260.0
-offset_right = 770.0
-offset_bottom = 300.0
-theme_override_colors/font_color = Color(0.55, 0.1, 0.65, 1)
+theme_override_colors/font_color = Color(0.78, 0.16, 0.18, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 20
+text = "VS"
 horizontal_alignment = 1
 
-[node name="playAgainButton" type="Button" parent="." unique_id=444444444]
+[node name="EnemyRevealCard" type="PanelContainer" parent="MainLayout/ArenaStage/CenterClash/RevealRow" unique_id=1830866730]
+custom_minimum_size = Vector2(152, 46)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_reveal_card")
+
+[node name="CardMargin" type="MarginContainer" parent="MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard" unique_id=1440377872]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="CardVBox" type="HBoxContainer" parent="MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin" unique_id=267887173]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox" unique_id=2015167096]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_unknown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoveLabel" type="Label" parent="MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox" unique_id=2006522988]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+text = "???"
+horizontal_alignment = 1
+
+[node name="ResultBanner" type="Label" parent="MainLayout/ArenaStage/CenterClash" unique_id=1125486428]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="ItemStatusLabel" type="Label" parent="MainLayout/ArenaStage/CenterClash" unique_id=1370765865]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="PeekBadge" type="Label" parent="MainLayout/ArenaStage/CenterClash" unique_id=1405535336]
 visible = false
-layout_mode = 0
-offset_left = 510.0
-offset_top = 310.0
-offset_right = 670.0
-offset_bottom = 360.0
-theme_override_font_sizes/font_size = 22
-text = "Play Again"
-
-[node name="roundTimer" type="Timer" parent="." unique_id=1509007213]
-
-[node name="resetTimer" type="Timer" parent="." unique_id=489589507]
-
-[node name="Inventory" type="Label" parent="." unique_id=1110639279]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 438.0
-offset_right = 450.0
-offset_bottom = 470.0
-theme_override_colors/font_color = Color(0.049964316, 0.513289, 0.6979982, 1)
-theme_override_font_sizes/font_size = 20
-text = "INVENTORY (1x per match):"
-
-[node name="actualInventory" type="HBoxContainer" parent="." unique_id=1926723403]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 475.0
-offset_right = 1040.0
-offset_bottom = 610.0
-theme_override_constants/separation = 32
-
-[node name="baseballBatSlot" type="VBoxContainer" parent="actualInventory" unique_id=500000001]
-custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
-
-[node name="baseballBat" type="Button" parent="actualInventory/baseballBatSlot" unique_id=500000002]
-custom_minimum_size = Vector2(88, 88)
-layout_mode = 2
-size_flags_horizontal = 4
-tooltip_text = "Baseball Bat: Deal 2x damage if you win this round!"
-icon = ExtResource("2_bat")
-icon_alignment = 1
-expand_icon = true
-
-[node name="baseballBatDesc" type="Label" parent="actualInventory/baseballBatSlot" unique_id=500000003]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.2, 0.05, 1)
-theme_override_font_sizes/font_size = 14
-text = "Baseball Bat (2x DMG)"
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
 
-[node name="brokenHourglassSlot" type="VBoxContainer" parent="actualInventory" unique_id=500000004]
-custom_minimum_size = Vector2(180, 0)
+[node name="BottomDock" type="PanelContainer" parent="MainLayout" unique_id=62751786]
 layout_mode = 2
+theme_override_styles/panel = SubResource("Style_dock_bg")
 
-[node name="brokenHourglass" type="Button" parent="actualInventory/brokenHourglassSlot" unique_id=500000005]
-custom_minimum_size = Vector2(88, 88)
+[node name="DockMargin" type="MarginContainer" parent="MainLayout/BottomDock" unique_id=922822415]
 layout_mode = 2
-size_flags_horizontal = 4
-tooltip_text = "Broken Hourglass: Add +3 seconds to the round timer."
-icon = ExtResource("3_hourglass")
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 14
+
+[node name="DockHBox" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin" unique_id=1159903206]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="MovesSection" type="VBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox" unique_id=1690813934]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.9
+theme_override_constants/separation = 8
+
+[node name="MovesHeader" type="Label" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection" unique_id=778659209]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.6, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+text = "CHOOSE YOUR HAND  (1 / 2 / 3)"
+
+[node name="MovesRow" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection" unique_id=641478044]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RockButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=1338624149]
+custom_minimum_size = Vector2(118, 92)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Rock (Hotkey: 1)"
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "ROCK"
 icon_alignment = 1
+vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="brokenHourglassDesc" type="Label" parent="actualInventory/brokenHourglassSlot" unique_id=500000006]
+[node name="PaperButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=1523843980]
+custom_minimum_size = Vector2(118, 92)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.1, 0.15, 1)
+size_flags_horizontal = 3
+tooltip_text = "Paper (Hotkey: 2)"
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
-text = "Broken Hourglass (+3s)"
-horizontal_alignment = 1
-
-[node name="esTehManisSlot" type="VBoxContainer" parent="actualInventory" unique_id=500000007]
-custom_minimum_size = Vector2(180, 0)
-layout_mode = 2
-
-[node name="esTehManis" type="Button" parent="actualInventory/esTehManisSlot" unique_id=500000008]
-custom_minimum_size = Vector2(88, 88)
-layout_mode = 2
-size_flags_horizontal = 4
-tooltip_text = "Es Teh Manis: Refresh yourself and heal +1 HP."
-icon = ExtResource("4_esteh")
+text = "PAPER"
 icon_alignment = 1
+vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="esTehManisDesc" type="Label" parent="actualInventory/esTehManisSlot" unique_id=500000009]
+[node name="ScissorsButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=1881414437]
+custom_minimum_size = Vector2(118, 92)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.05, 0.45, 0.25, 1)
+size_flags_horizontal = 3
+tooltip_text = "Scissors (Hotkey: 3)"
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
-text = "Es Teh Manis (+1 HP)"
-horizontal_alignment = 1
-
-[node name="expiredLoveLetterSlot" type="VBoxContainer" parent="actualInventory" unique_id=500000010]
-custom_minimum_size = Vector2(180, 0)
-layout_mode = 2
-
-[node name="expiredLoveLetter" type="Button" parent="actualInventory/expiredLoveLetterSlot" unique_id=500000011]
-custom_minimum_size = Vector2(88, 88)
-layout_mode = 2
-size_flags_horizontal = 4
-tooltip_text = "Expired Love Letter: Distract the opponent to reveal a hint of their move!"
-icon = ExtResource("5_letter")
+text = "SCISSORS"
 icon_alignment = 1
+vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="expiredLoveLetterDesc" type="Label" parent="actualInventory/expiredLoveLetterSlot" unique_id=500000012]
+[node name="DockDivider" type="ColorRect" parent="MainLayout/BottomDock/DockMargin/DockHBox" unique_id=1328058820]
+custom_minimum_size = Vector2(3, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.05, 0.55, 1)
-theme_override_font_sizes/font_size = 14
-text = "Love Letter (Peek)"
+color = Color(0.38, 0.25, 0.21, 0.85)
+
+[node name="InventorySection" type="VBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox" unique_id=560017696]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
+theme_override_constants/separation = 8
+
+[node name="InventoryHeader" type="Label" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=790518994]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.6, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+text = "SCAVENGED GEAR (1X PER MATCH)"
+
+[node name="InventoryRow" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=22751701]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MatchOverOverlay" type="ColorRect" parent="." unique_id=1557227527]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.04, 0.78)
+
+[node name="CenterBox" type="CenterContainer" parent="MatchOverOverlay" unique_id=1100694704]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MatchOverPanel" type="PanelContainer" parent="MatchOverOverlay/CenterBox" unique_id=1228142392]
+custom_minimum_size = Vector2(420, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_modal")
+
+[node name="ModalMargin" type="MarginContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel" unique_id=1540518442]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="ModalVBox" type="VBoxContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin" unique_id=952147266]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="MatchOverTitle" type="Label" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=849380717]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 38
+text = "VICTORY"
 horizontal_alignment = 1
 
-[node name="Rusted Knife" type="Sprite2D" parent="." unique_id=1391486728]
-position = Vector2(-54, 58)
-scale = Vector2(3, 3)
-texture = ExtResource("6_jx4r4")
+[node name="MatchOverSub" type="Label" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=1589270248]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.68, 0.58, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "THE WASTELAND CLAIMS ANOTHER."
+horizontal_alignment = 1
 
-[node name="Fight Node" type="Sprite2D" parent="Rusted Knife" unique_id=733335719]
-position = Vector2(-2, 33)
-texture = ExtResource("7_da2vk")
+[node name="PrimaryActionButton" type="Button" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=456269906]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Style_modal_btn")
+theme_override_styles/pressed = SubResource("Style_modal_btn_hover")
+theme_override_styles/hover = SubResource("Style_modal_btn_hover")
+text = "PLAY AGAIN"
 
-[node name="Encounter Node" type="Sprite2D" parent="." unique_id=948656992]
-position = Vector2(-62, 262)
-scale = Vector2(3, 3)
-texture = ExtResource("8_da2vk")
+[node name="SecondaryActionButton" type="Button" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=686051211]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.68, 0.58, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_modal_btn")
+theme_override_styles/pressed = SubResource("Style_modal_btn_hover")
+theme_override_styles/hover = SubResource("Style_modal_btn_hover")
+text = "RETURN TO WORLD"
 
-[node name="Shop Node" type="Sprite2D" parent="." unique_id=1081257142]
-position = Vector2(-61, 367)
-scale = Vector2(3, 3)
-texture = ExtResource("9_ur507")
+[node name="RoundTimer" type="Timer" parent="." unique_id=1605341608]
+one_shot = true
 
-[node name="Rot Node" type="Sprite2D" parent="." unique_id=189149719]
-position = Vector2(-61, 465)
-scale = Vector2(3, 3)
-texture = ExtResource("10_1jpt2")
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=573157418]
-position = Vector2(-341.9999, 126.000046)
-scale = Vector2(2.5, 2.5)
-texture = ExtResource("11_0cspw")
+[node name="ResetTimer" type="Timer" parent="." unique_id=1764639917]
+one_shot = true

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://crno1ecupwrr"]
 
-[ext_resource type="PackedScene" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://dnleu522s1x3r" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/loot_chest.tscn" id="2_chest"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/world_item.tscn" id="3_item"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/lore_paper.tscn" id="4_lore"]
@@ -13,22 +13,100 @@
 [node name="RoomBackAlley" unique_id=1216324925 instance=ExtResource("1_base")]
 room_id = "back_alley"
 room_title = "Back Alley"
-floor_color = Color(0.16, 0.17, 0.21, 1)
-wall_color = Color(0.09, 0.09, 0.12, 1)
+floor_color = Color(0.15, 0.16, 0.19, 1)
+wall_color = Color(0.085, 0.085, 0.11, 1)
+accent_color = Color(0.74, 0.56, 0.16, 1)
 
 [node name="AsphaltPatch1" type="ColorRect" parent="Decor" index="0" unique_id=1311221542]
-offset_left = 60.0
-offset_top = 90.0
-offset_right = 210.0
-offset_bottom = 210.0
-color = Color(0.13, 0.14, 0.17, 1)
+offset_left = 56.0
+offset_top = 86.0
+offset_right = 216.0
+offset_bottom = 214.0
+color = Color(0.11, 0.12, 0.15, 0.9)
 
 [node name="AsphaltPatch2" type="ColorRect" parent="Decor" index="1" unique_id=1237222315]
-offset_left = 270.0
-offset_top = 240.0
-offset_right = 420.0
-offset_bottom = 380.0
-color = Color(0.13, 0.14, 0.17, 1)
+offset_left = 264.0
+offset_top = 236.0
+offset_right = 424.0
+offset_bottom = 384.0
+color = Color(0.11, 0.12, 0.15, 0.9)
+
+[node name="LaneStripe1" type="ColorRect" parent="Decor" index="2"]
+offset_left = 232.0
+offset_top = 64.0
+offset_right = 248.0
+offset_bottom = 132.0
+color = Color(0.62, 0.48, 0.16, 0.42)
+
+[node name="LaneStripe2" type="ColorRect" parent="Decor" index="3"]
+offset_left = 232.0
+offset_top = 186.0
+offset_right = 248.0
+offset_bottom = 254.0
+color = Color(0.62, 0.48, 0.16, 0.35)
+
+[node name="StormDrainOuter" type="ColorRect" parent="Decor" index="4"]
+offset_left = 148.0
+offset_top = 216.0
+offset_right = 192.0
+offset_bottom = 248.0
+color = Color(0.22, 0.18, 0.15, 1)
+
+[node name="StormDrainBar1" type="ColorRect" parent="Decor" index="5"]
+offset_left = 154.0
+offset_top = 222.0
+offset_right = 186.0
+offset_bottom = 226.0
+color = Color(0.05, 0.05, 0.06, 1)
+
+[node name="StormDrainBar2" type="ColorRect" parent="Decor" index="6"]
+offset_left = 154.0
+offset_top = 230.0
+offset_right = 186.0
+offset_bottom = 234.0
+color = Color(0.05, 0.05, 0.06, 1)
+
+[node name="StormDrainBar3" type="ColorRect" parent="Decor" index="7"]
+offset_left = 154.0
+offset_top = 238.0
+offset_right = 186.0
+offset_bottom = 242.0
+color = Color(0.05, 0.05, 0.06, 1)
+
+[node name="OilPuddle" type="ColorRect" parent="Decor" index="8"]
+offset_left = 292.0
+offset_top = 92.0
+offset_right = 374.0
+offset_bottom = 138.0
+color = Color(0.07, 0.09, 0.11, 0.78)
+
+[node name="OilSheen" type="ColorRect" parent="Decor" index="9"]
+offset_left = 308.0
+offset_top = 102.0
+offset_right = 342.0
+offset_bottom = 112.0
+color = Color(0.22, 0.34, 0.36, 0.32)
+
+[node name="BrickRubbleNW" type="ColorRect" parent="Decor" index="10"]
+offset_left = 36.0
+offset_top = 40.0
+offset_right = 112.0
+offset_bottom = 66.0
+color = Color(0.26, 0.14, 0.11, 0.65)
+
+[node name="BrickChunk1" type="ColorRect" parent="Decor" index="11"]
+offset_left = 48.0
+offset_top = 46.0
+offset_right = 62.0
+offset_bottom = 54.0
+color = Color(0.38, 0.18, 0.13, 0.9)
+
+[node name="BrickChunk2" type="ColorRect" parent="Decor" index="12"]
+offset_left = 78.0
+offset_top = 52.0
+offset_right = 90.0
+offset_bottom = 60.0
+color = Color(0.34, 0.16, 0.12, 0.85)
 
 [node name="AlleyChestNorth" parent="Interactables" index="1" unique_id=2011313386 instance=ExtResource("2_chest")]
 position = Vector2(59, 128)
@@ -56,22 +134,3 @@ position = Vector2(110, 310)
 lore_id = "alley_stash"
 lore_title = "Courier's Receipt"
 lore_body = "Dropped two crates by the north brick wall before the sirens rolled in. If you find the bat, keep it—you'll need the leverage at the Upgrader."
-
-[node name="TitleLabel" parent="HUD/TopBar" index="0"]
-grow_vertical = 2
-
-[node name="BagLabel" parent="HUD/TopBar" index="1"]
-grow_horizontal = 0
-grow_vertical = 2
-
-[node name="LoreOverlay" parent="HUD" index="2"]
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Backdrop" parent="HUD/LoreOverlay" index="0"]
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Panel" parent="HUD/LoreOverlay" index="1"]
-grow_horizontal = 2
-grow_vertical = 2

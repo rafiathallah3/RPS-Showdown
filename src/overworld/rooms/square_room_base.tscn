@@ -1,8 +1,24 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://dnleu522s1x3r"]
 
-[ext_resource type="Script" path="res://src/overworld/rooms/square_room_base.gd" id="1_room"]
-[ext_resource type="Script" path="res://src/overworld/player.gd" id="2_player"]
+[ext_resource type="Script" uid="uid://fa74wxt13kt6" path="res://src/overworld/rooms/square_room_base.gd" id="1_room"]
+[ext_resource type="Script" uid="uid://bilfx7uc6akd7" path="res://src/overworld/player.gd" id="2_player"]
 [ext_resource type="PackedScene" path="res://src/overworld/interactables/room_exit.tscn" id="3_exit"]
+[ext_resource type="Shader" path="res://src/overworld/rooms/shaders/weathered_floor.gdshader" id="4_floor_shader"]
+[ext_resource type="Shader" path="res://src/overworld/rooms/shaders/wasteland_atmosphere.gdshader" id="5_atmo_shader"]
+[ext_resource type="FontFile" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="6_pixel_font"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+shader = ExtResource("4_floor_shader")
+shader_parameter/base_color = Color(0.18, 0.2, 0.24, 1)
+shader_parameter/tile_count = 10.0
+shader_parameter/grime_strength = 0.26
+shader_parameter/crack_strength = 0.22
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_atmo"]
+shader = ExtResource("5_atmo_shader")
+shader_parameter/vignette_strength = 0.34
+shader_parameter/grain_strength = 0.025
+shader_parameter/tint_color = Color(0.06, 0.045, 0.035, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall_h"]
 size = Vector2(480, 24)
@@ -11,216 +27,414 @@ size = Vector2(480, 24)
 size = Vector2(24, 480)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(20, 20)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_sensor"]
 radius = 48.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_parchment"]
-bg_color = Color(0.94, 0.89, 0.77, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.42, 0.3, 0.18, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-content_margin_left = 20.0
-content_margin_top = 18.0
-content_margin_right = 20.0
-content_margin_bottom = 18.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.085, 0.075, 0.068, 0.94)
+border_width_bottom = 2
+border_color = Color(0.56, 0.27, 0.13, 1)
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
 
-[node name="SquareRoomBase" type="Node2D"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bag_badge"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.13, 0.11, 0.095, 1)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.79, 0.48, 0.17, 0.85)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.09, 0.08, 0.07, 0.92)
+border_width_left = 4
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.82, 0.5, 0.16, 1)
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_parchment"]
+content_margin_left = 24.0
+content_margin_top = 20.0
+content_margin_right = 24.0
+content_margin_bottom = 18.0
+bg_color = Color(0.84, 0.78, 0.67, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.24, 0.16, 0.1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[node name="SquareRoomBase" type="Node2D" unique_id=484205368]
 script = ExtResource("1_room")
 
-[node name="OuterBackdrop" type="ColorRect" parent="."]
+[node name="OuterBackdrop" type="ColorRect" parent="." unique_id=768712827]
 offset_left = -1200.0
 offset_top = -1200.0
 offset_right = 2160.0
 offset_bottom = 2160.0
-color = Color(0.04, 0.04, 0.06, 1)
+color = Color(0.035, 0.032, 0.03, 1)
 
-[node name="Floor" type="ColorRect" parent="."]
+[node name="Floor" type="ColorRect" parent="." unique_id=1103220780]
+material = SubResource("ShaderMaterial_floor")
 offset_right = 480.0
 offset_bottom = 480.0
 color = Color(0.18, 0.2, 0.24, 1)
 
-[node name="WallVisuals" type="Node2D" parent="."]
+[node name="WallVisuals" type="Node2D" parent="." unique_id=1569243599]
 
-[node name="NorthWall" type="ColorRect" parent="WallVisuals"]
+[node name="NorthWall" type="ColorRect" parent="WallVisuals" unique_id=1406078059]
 offset_right = 480.0
 offset_bottom = 24.0
 color = Color(0.1, 0.11, 0.14, 1)
 
-[node name="SouthWall" type="ColorRect" parent="WallVisuals"]
+[node name="SouthWall" type="ColorRect" parent="WallVisuals" unique_id=597744972]
 offset_top = 456.0
 offset_right = 480.0
 offset_bottom = 480.0
 color = Color(0.1, 0.11, 0.14, 1)
 
-[node name="WestWall" type="ColorRect" parent="WallVisuals"]
+[node name="WestWall" type="ColorRect" parent="WallVisuals" unique_id=1087985483]
 offset_right = 24.0
 offset_bottom = 480.0
 color = Color(0.1, 0.11, 0.14, 1)
 
-[node name="EastWall" type="ColorRect" parent="WallVisuals"]
+[node name="EastWall" type="ColorRect" parent="WallVisuals" unique_id=1761338981]
 offset_left = 456.0
 offset_right = 480.0
 offset_bottom = 480.0
 color = Color(0.1, 0.11, 0.14, 1)
 
-[node name="WallCollisions" type="StaticBody2D" parent="."]
+[node name="InnerTrim" type="Node2D" parent="WallVisuals"]
 
-[node name="North" type="CollisionShape2D" parent="WallCollisions"]
+[node name="NorthTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+offset_left = 22.0
+offset_top = 21.0
+offset_right = 458.0
+offset_bottom = 25.0
+color = Color(0.24, 0.2, 0.18, 1)
+
+[node name="SouthTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+offset_left = 22.0
+offset_top = 455.0
+offset_right = 458.0
+offset_bottom = 459.0
+color = Color(0.24, 0.2, 0.18, 1)
+
+[node name="WestTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+offset_left = 21.0
+offset_top = 22.0
+offset_right = 25.0
+offset_bottom = 458.0
+color = Color(0.24, 0.2, 0.18, 1)
+
+[node name="EastTrim" type="ColorRect" parent="WallVisuals/InnerTrim"]
+offset_left = 455.0
+offset_top = 22.0
+offset_right = 459.0
+offset_bottom = 458.0
+color = Color(0.24, 0.2, 0.18, 1)
+
+[node name="CornerBolts" type="Node2D" parent="WallVisuals"]
+
+[node name="NWPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.32, 0.2, 0.14, 1)
+
+[node name="NEPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+offset_left = 460.0
+offset_top = 6.0
+offset_right = 474.0
+offset_bottom = 20.0
+color = Color(0.32, 0.2, 0.14, 1)
+
+[node name="SWPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+offset_left = 6.0
+offset_top = 460.0
+offset_right = 20.0
+offset_bottom = 474.0
+color = Color(0.32, 0.2, 0.14, 1)
+
+[node name="SEPlate" type="ColorRect" parent="WallVisuals/CornerBolts"]
+offset_left = 460.0
+offset_top = 460.0
+offset_right = 474.0
+offset_bottom = 474.0
+color = Color(0.32, 0.2, 0.14, 1)
+
+[node name="WallShadows" type="Node2D" parent="WallVisuals"]
+
+[node name="NorthShadow" type="ColorRect" parent="WallVisuals/WallShadows"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 456.0
+offset_bottom = 34.0
+color = Color(0, 0, 0, 0.28)
+
+[node name="WestShadow" type="ColorRect" parent="WallVisuals/WallShadows"]
+offset_left = 24.0
+offset_top = 34.0
+offset_right = 32.0
+offset_bottom = 456.0
+color = Color(0, 0, 0, 0.2)
+
+[node name="WallCollisions" type="StaticBody2D" parent="." unique_id=1472189539]
+
+[node name="North" type="CollisionShape2D" parent="WallCollisions" unique_id=1379591902]
 position = Vector2(240, 12)
 shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="South" type="CollisionShape2D" parent="WallCollisions"]
+[node name="South" type="CollisionShape2D" parent="WallCollisions" unique_id=1247064107]
 position = Vector2(240, 468)
 shape = SubResource("RectangleShape2D_wall_h")
 
-[node name="West" type="CollisionShape2D" parent="WallCollisions"]
+[node name="West" type="CollisionShape2D" parent="WallCollisions" unique_id=2108301076]
 position = Vector2(12, 240)
 shape = SubResource("RectangleShape2D_wall_v")
 
-[node name="East" type="CollisionShape2D" parent="WallCollisions"]
+[node name="East" type="CollisionShape2D" parent="WallCollisions" unique_id=1306695349]
 position = Vector2(468, 240)
 shape = SubResource("RectangleShape2D_wall_v")
 
-[node name="Decor" type="Node2D" parent="."]
+[node name="Decor" type="Node2D" parent="." unique_id=153624127]
 
-[node name="Interactables" type="Node2D" parent="."]
+[node name="Interactables" type="Node2D" parent="." unique_id=960544139]
 
-[node name="RoomExit" parent="Interactables" instance=ExtResource("3_exit")]
+[node name="RoomExit" parent="Interactables" unique_id=465231096 instance=ExtResource("3_exit")]
 position = Vector2(240, 440)
 
-[node name="Player" type="CharacterBody2D" parent="."]
+[node name="Player" type="CharacterBody2D" parent="." unique_id=1572896258 groups=["player"]]
 position = Vector2(240, 395)
 script = ExtResource("2_player")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=1491945682]
 shape = SubResource("RectangleShape2D_player")
 
-[node name="Body" type="ColorRect" parent="Player"]
+[node name="Body" type="ColorRect" parent="Player" unique_id=1838178866]
 offset_left = -12.0
 offset_top = -12.0
 offset_right = 12.0
 offset_bottom = 12.0
 color = Color(0.24, 0.62, 0.96, 1)
 
-[node name="PenandaArah" type="ColorRect" parent="Player"]
+[node name="PenandaArah" type="ColorRect" parent="Player" unique_id=949551977]
 offset_left = -4.0
 offset_top = 6.0
 offset_right = 4.0
 offset_bottom = 14.0
 color = Color(1, 0.95, 0.45, 1)
 
-[node name="InteractionSensor" type="Area2D" parent="Player"]
+[node name="InteractionSensor" type="Area2D" parent="Player" unique_id=711851762]
 collision_layer = 0
 collision_mask = 4
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/InteractionSensor"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player/InteractionSensor" unique_id=1050132228]
 shape = SubResource("CircleShape2D_sensor")
 
-[node name="RoomCamera" type="Camera2D" parent="."]
-position = Vector2(240, 240)
+[node name="RoomCamera" type="Camera2D" parent="." unique_id=1901710115]
+position = Vector2(240, 228)
+zoom = Vector2(1.2, 1.2)
 
-[node name="HUD" type="CanvasLayer" parent="."]
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1832491780]
 
-[node name="TopBar" type="ColorRect" parent="HUD"]
+[node name="AtmosphereOverlay" type="ColorRect" parent="HUD"]
+material = SubResource("ShaderMaterial_atmo")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopBar" type="Panel" parent="HUD" unique_id=1389419443]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 36.0
-color = Color(0.06, 0.07, 0.09, 0.78)
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
 
-[node name="TitleLabel" type="Label" parent="HUD/TopBar"]
+[node name="AccentStripe" type="ColorRect" parent="HUD/TopBar"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 5.0
+grow_vertical = 2
+color = Color(0.79, 0.48, 0.17, 1)
+
+[node name="TitleLabel" type="Label" parent="HUD/TopBar" unique_id=2075270821]
 layout_mode = 1
 anchors_preset = 4
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 14.0
+offset_left = 16.0
 offset_top = -11.0
-offset_right = 520.0
+offset_right = 310.0
 offset_bottom = 12.0
-text = "Square Room  |  WASD: Move  |  E / Space: Interact"
-
-[node name="BagLabel" type="Label" parent="HUD/TopBar"]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -120.0
-offset_top = -11.0
-offset_right = -14.0
-offset_bottom = 12.0
-text = "Bag: 0"
-horizontal_alignment = 2
-
-[node name="ToastLabel" type="Label" parent="HUD"]
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -220.0
-offset_top = -54.0
-offset_right = 220.0
-offset_bottom = -24.0
-horizontal_alignment = 1
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.92, 0.85, 0.72, 1)
+theme_override_fonts/font = ExtResource("6_pixel_font")
+theme_override_font_sizes/font_size = 16
+text = "SQUARE ROOM"
 vertical_alignment = 1
 
-[node name="LoreOverlay" type="Control" parent="HUD"]
-visible = false
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-
-[node name="Backdrop" type="ColorRect" parent="HUD/LoreOverlay"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.62)
-
-[node name="Panel" type="PanelContainer" parent="HUD/LoreOverlay"]
+[node name="ControlsHint" type="Label" parent="HUD/TopBar"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -150.0
-offset_right = 240.0
-offset_bottom = 150.0
+offset_left = -165.0
+offset_top = -10.0
+offset_right = 165.0
+offset_bottom = 10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.62, 0.57, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "WASD: MOVE   //   E / SPACE: INTERACT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BagBadge" type="PanelContainer" parent="HUD/TopBar"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -112.0
+offset_top = -14.0
+offset_right = -12.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bag_badge")
+
+[node name="BagLabel" type="Label" parent="HUD/TopBar/BagBadge" unique_id=1081876650]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.34, 1)
+theme_override_fonts/font = ExtResource("6_pixel_font")
+theme_override_font_sizes/font_size = 14
+text = "BAG: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ToastPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -210.0
+offset_top = -58.0
+offset_right = 210.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_toast")
+
+[node name="ToastLabel" type="Label" parent="HUD/ToastPanel" unique_id=2115103618]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.87, 0.75, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LoreOverlay" type="Control" parent="HUD" unique_id=1667909135]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="HUD/LoreOverlay" unique_id=1825886492]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.025, 0.02, 0.76)
+
+[node name="Panel" type="PanelContainer" parent="HUD/LoreOverlay" unique_id=1724187056]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -155.0
+offset_right = 250.0
+offset_bottom = 155.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_parchment")
 
-[node name="VBox" type="VBoxContainer" parent="HUD/LoreOverlay/Panel"]
+[node name="VBox" type="VBoxContainer" parent="HUD/LoreOverlay/Panel" unique_id=196738767]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="LoreTitle" type="Label" parent="HUD/LoreOverlay/Panel/VBox"]
+[node name="HeaderTag" type="Label" parent="HUD/LoreOverlay/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.13, 0.07, 1)
-theme_override_font_sizes/font_size = 20
-text = "Torn Note"
+theme_override_colors/font_color = Color(0.55, 0.18, 0.1, 1)
+theme_override_font_sizes/font_size = 11
+text = "[ SALVAGE LOG // RECOVERED RECORD ]"
 
-[node name="LoreBody" type="Label" parent="HUD/LoreOverlay/Panel/VBox"]
+[node name="LoreTitle" type="Label" parent="HUD/LoreOverlay/Panel/VBox" unique_id=15121300]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.14, 0.09, 0.05, 1)
+theme_override_fonts/font = ExtResource("6_pixel_font")
+theme_override_font_sizes/font_size = 18
+text = "TORN NOTE"
+
+[node name="Divider" type="ColorRect" parent="HUD/LoreOverlay/Panel/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.45, 0.27, 0.15, 0.75)
+
+[node name="LoreBody" type="Label" parent="HUD/LoreOverlay/Panel/VBox" unique_id=960679550]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.24, 0.18, 0.12, 1)
+theme_override_colors/font_color = Color(0.18, 0.13, 0.08, 1)
+theme_override_font_sizes/font_size = 14
 text = "Lore body text..."
 autowrap_mode = 3
 
-[node name="CloseHint" type="Label" parent="HUD/LoreOverlay/Panel/VBox"]
+[node name="CloseHint" type="Label" parent="HUD/LoreOverlay/Panel/VBox" unique_id=1977603429]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.35, 0.24, 1)
+theme_override_colors/font_color = Color(0.42, 0.28, 0.16, 1)
 theme_override_font_sizes/font_size = 12
-text = "[E / Esc] Close"
+text = "[E / ESC] CLOSE FILE"
 horizontal_alignment = 2

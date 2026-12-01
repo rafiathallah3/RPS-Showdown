@@ -162,3 +162,19 @@ func selesaiKejadian() -> void:
 	idLawanAktif = ""
 	namaLawanAktif = ""
 	Transisi.pindahKeFile(SCENE_DUNIA)
+
+## Shortcut global F11 / Alt+Enter buat toggle fullscreen <-> windowed.
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var tekanF11: bool = event.keycode == KEY_F11
+		var tekanAltEnter: bool = (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and event.alt_pressed
+		if tekanF11 or tekanAltEnter:
+			toggleFullscreen()
+			get_viewport().set_input_as_handled()
+
+func toggleFullscreen() -> void:
+	var modeSaatIni: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	if modeSaatIni == DisplayServer.WINDOW_MODE_FULLSCREEN or modeSaatIni == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
