@@ -1,7 +1,7 @@
 extends CharacterBody2D
 ## Kontrol gerak pemain 2D (WASD) untuk ruangan eksplorasi dan Chance Room.
 
-@export var moveSpeed: float
+@export var moveSpeed: float = 200.0
 
 var bolehBergerak: bool = true
 

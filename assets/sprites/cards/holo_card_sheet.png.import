@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dl4merh64ph42"
-path="res://.godot/imported/holo_card_sheet.png-a80769b71d235622d8de0265c3b341a6.ctex"
+path="res://.godot/imported/holo_card_sheet.png-4487112d806dede5ed72a4b9a03ae80c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/cards/holo_card_sheet.png"
-dest_files=["res://.godot/imported/holo_card_sheet.png-a80769b71d235622d8de0265c3b341a6.ctex"]
+source_file="res://Assets/sprites/cards/holo_card_sheet.png"
+dest_files=["res://.godot/imported/holo_card_sheet.png-4487112d806dede5ed72a4b9a03ae80c.ctex"]
 
 [params]
 
