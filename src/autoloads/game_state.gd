@@ -27,7 +27,7 @@ var nodeSaatIni: int = 0
 
 # ---------- Map generator settings ----------
 ## Total nodes on the map, INCLUDING Start, the first Safe node and the Boss (minimum 3).
-var jumlahNode: int = 10
+var jumlahNode: int = 8
 
 const PETA_PUSAT_X: float = 380.0
 const PETA_START_Y: float = 540.0

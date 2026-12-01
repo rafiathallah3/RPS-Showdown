@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baas3lh2uwjcw"
-path="res://.godot/imported/node_shop_and_barter.png-52d6c91369946cfdd688ee1145c5bc21.ctex"
+path="res://.godot/imported/node_shop_and_barter.png-d2c017b2512814b6b9ac6086ffd4f77e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/map_nodes/node_shop_and_barter.png"
-dest_files=["res://.godot/imported/node_shop_and_barter.png-52d6c91369946cfdd688ee1145c5bc21.ctex"]
+source_file="res://assets/sprites/map_nodes/node_shop_and_barter.png"
+dest_files=["res://.godot/imported/node_shop_and_barter.png-d2c017b2512814b6b9ac6086ffd4f77e.ctex"]
 
 [params]
 
