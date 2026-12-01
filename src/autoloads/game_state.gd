@@ -7,6 +7,7 @@ const SCENE_PETA: String = "res://src/overworld/city_map_nodes.tscn"
 const SCENE_BERTARUNG: String = "res://src/combat/fighting.tscn"
 const SCENE_LOADING: String = "res://src/ui/loading_screen.tscn"
 const SCENE_KEJADIAN: String = "res://src/overworld/rooms/chance_room.tscn"
+const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
 
 const ROOM_SCENES: Array[String] = [
 	"res://src/overworld/rooms/room_back_alley.tscn",
@@ -42,6 +43,10 @@ func tandaiLawanKalah(idLawan: String) -> void:
 
 func apakahLawanKalah(idLawan: String) -> bool:
 	return daftarLawanKalah.get(idLawan, false)
+	
+func keluarKeMenu() -> void:
+	resetSemuaData()
+	Transisi.pindahKeFile(SCENE_MENU)
 
 func kembaliKeDunia(menang: bool) -> void:
 	if menang and idLawanAktif != "":

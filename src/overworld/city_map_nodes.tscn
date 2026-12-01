@@ -1,17 +1,22 @@
 [gd_scene format=3 uid="uid://bqwhnn4uyxnn5"]
 
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://src/overworld/city_map_nodes.gd" id="1_r4x77"]
+[ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://Assets/ui/WOMBAT.jpg" id="2_mhjck"]
+[ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://Assets/ui/main_menu/pixel_font_x3.fnt" id="2_yry7m"]
 
 [node name="CityMapNodes" type="Control" unique_id=1743106920]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -1152.0
-offset_bottom = -648.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_r4x77")
+
+[node name="Wombat" type="Sprite2D" parent="." unique_id=464791878]
+position = Vector2(578.99994, 337)
+scale = Vector2(3.067633, 1.5074906)
+texture = ExtResource("2_mhjck")
 
 [node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
 
@@ -19,3 +24,14 @@ script = ExtResource("1_r4x77")
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
+
+[node name="quit" type="Button" parent="." unique_id=1800364065]
+layout_mode = 0
+offset_left = 818.0
+offset_top = 53.0
+offset_right = 1019.0
+offset_bottom = 116.0
+theme_override_colors/font_color = Color(0.5664838, 0.9495174, 0.97405154, 1)
+theme_override_fonts/font = ExtResource("2_yry7m")
+theme_override_font_sizes/font_size = 20
+text = "Leave Game"

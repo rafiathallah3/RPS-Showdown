@@ -2,11 +2,16 @@ extends Control
 
 @onready var nodeContainer: Control = $nodeContainer
 @onready var lineContainer: Node2D = $lineContainer
+@onready var quitButton: Button = $quit
 
 func _ready() -> void:
+	quitButton.pressed.connect(_onQuitButtonPressed)
 	if GameState.petaNode.is_empty():
 		GameState.buatPeta()
 	drawMap()
+
+func _onQuitButtonPressed() -> void:
+	GameState.keluarKeMenu()
 
 func drawMap() -> void:
 	for child in nodeContainer.get_children():
