@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://b42mq3fbvmho2" path="res://assets/sprites/map_nodes/node_encounter.png" id="8_da2vk"]
 [ext_resource type="Texture2D" uid="uid://baas3lh2uwjcw" path="res://assets/sprites/map_nodes/node_shop_and_barter.png" id="9_ur507"]
 [ext_resource type="Texture2D" uid="uid://j1wifywikqpn" path="res://assets/sprites/map_nodes/noded_rot.png" id="10_1jpt2"]
+[ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://assets/sprites/Cataclysm_Rock.png" id="11_0cspw"]
 
 [node name="TestScene" type="Control" unique_id=1141061929]
 layout_mode = 3
@@ -270,3 +271,8 @@ texture = ExtResource("9_ur507")
 position = Vector2(-61, 465)
 scale = Vector2(3, 3)
 texture = ExtResource("10_1jpt2")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=573157418]
+position = Vector2(-341.9999, 126.000046)
+scale = Vector2(2.5, 2.5)
+texture = ExtResource("11_0cspw")

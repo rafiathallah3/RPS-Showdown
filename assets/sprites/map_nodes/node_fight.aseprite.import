@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://cu3l2ypg2i06c"
-path="res://.godot/imported/node_fight.aseprite-120c07f3bbed87acaaa53845437a6cdf.res"
+path="res://.godot/imported/node_fight.aseprite-e9763a4a3bbfccda27c397a328f1a741.res"
 
 [deps]
 
-source_file="res://Assets/sprites/map_nodes/node_fight.aseprite"
-dest_files=["res://.godot/imported/node_fight.aseprite-120c07f3bbed87acaaa53845437a6cdf.res"]
+source_file="res://assets/sprites/map_nodes/node_fight.aseprite"
+dest_files=["res://.godot/imported/node_fight.aseprite-e9763a4a3bbfccda27c397a328f1a741.res"]
 
 [params]
 

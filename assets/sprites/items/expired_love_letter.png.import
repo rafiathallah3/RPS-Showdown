@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dn3cap37tjiqg"
-path="res://.godot/imported/expired_love_letter.png-6b4481a502835cb2f4d86bdbfa1ddf39.ctex"
+path="res://.godot/imported/expired_love_letter.png-aba557bd7f6b52c1a81549f542f6583b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/expired_love_letter.png"
-dest_files=["res://.godot/imported/expired_love_letter.png-6b4481a502835cb2f4d86bdbfa1ddf39.ctex"]
+source_file="res://assets/sprites/items/expired_love_letter.png"
+dest_files=["res://.godot/imported/expired_love_letter.png-aba557bd7f6b52c1a81549f542f6583b.ctex"]
 
 [params]
 
