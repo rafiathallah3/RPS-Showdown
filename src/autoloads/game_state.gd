@@ -105,6 +105,7 @@ var notifKarakterBaru: Array[String] = []  # karakter yang baru terbuka, menungg
 
 
 func _ready() -> void:
+	randomize()
 	_muatKarakter()
 
 

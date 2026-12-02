@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b66amjy6j375r"
-path="res://.godot/imported/slider_grabber_x3.png-4e10c326799423b808e2dd47ce0a95e0.ctex"
+path="res://.godot/imported/slider_grabber_x3.png-8ddf7451e7fe2783053d22588a4ca5d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/main_menu/slider_grabber_x3.png"
-dest_files=["res://.godot/imported/slider_grabber_x3.png-4e10c326799423b808e2dd47ce0a95e0.ctex"]
+source_file="res://Assets/ui/main_menu/slider_grabber_x3.png"
+dest_files=["res://.godot/imported/slider_grabber_x3.png-8ddf7451e7fe2783053d22588a4ca5d9.ctex"]
 
 [params]
 

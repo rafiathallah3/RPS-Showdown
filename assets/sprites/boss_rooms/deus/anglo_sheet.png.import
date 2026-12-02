@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1npqorqolc10"
-path="res://.godot/imported/anglo_sheet.png-9eebdc23ea647914a1e27d6385b783f5.ctex"
+path="res://.godot/imported/anglo_sheet.png-babc3112c7e1bfc7964826ca7ef948c6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/boss_rooms/deus/anglo_sheet.png"
-dest_files=["res://.godot/imported/anglo_sheet.png-9eebdc23ea647914a1e27d6385b783f5.ctex"]
+source_file="res://Assets/sprites/boss_rooms/deus/anglo_sheet.png"
+dest_files=["res://.godot/imported/anglo_sheet.png-babc3112c7e1bfc7964826ca7ef948c6.ctex"]
 
 [params]
 

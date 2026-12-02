@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwapwjx7cya0e"
-path="res://.godot/imported/golden_goose_egg.png-d41523c8e282564ec19ad02d95c888d0.ctex"
+path="res://.godot/imported/golden_goose_egg.png-84638bff1c6c7f0231173868f03c0ad5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/golden_goose_egg.png"
-dest_files=["res://.godot/imported/golden_goose_egg.png-d41523c8e282564ec19ad02d95c888d0.ctex"]
+source_file="res://Assets/sprites/items/golden_goose_egg.png"
+dest_files=["res://.godot/imported/golden_goose_egg.png-84638bff1c6c7f0231173868f03c0ad5.ctex"]
 
 [params]
 

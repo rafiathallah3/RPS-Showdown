@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1s2b2xhdfb50"
-path="res://.godot/imported/valentine_idle_sheet.png-75d62693c14f37d9b4b082b4bb09a48a.ctex"
+path="res://.godot/imported/valentine_idle_sheet.png-56fe89270b275d9a2deeaef2e8522122.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/portraits/valentine_idle_sheet.png"
-dest_files=["res://.godot/imported/valentine_idle_sheet.png-75d62693c14f37d9b4b082b4bb09a48a.ctex"]
+source_file="res://Assets/sprites/characters/portraits/valentine_idle_sheet.png"
+dest_files=["res://.godot/imported/valentine_idle_sheet.png-56fe89270b275d9a2deeaef2e8522122.ctex"]
 
 [params]
 

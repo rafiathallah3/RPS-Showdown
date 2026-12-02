@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3vd24ttri7kk"
-path="res://.godot/imported/btn_quit_pressed_sheet.png-dc92b38a6afd418154231584ceb5150c.ctex"
+path="res://.godot/imported/btn_quit_pressed_sheet.png-bbc6c022ddfd030aec541e6e3a531b8b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/main_menu/btn_quit_pressed_sheet.png"
-dest_files=["res://.godot/imported/btn_quit_pressed_sheet.png-dc92b38a6afd418154231584ceb5150c.ctex"]
+source_file="res://Assets/ui/main_menu/btn_quit_pressed_sheet.png"
+dest_files=["res://.godot/imported/btn_quit_pressed_sheet.png-bbc6c022ddfd030aec541e6e3a531b8b.ctex"]
 
 [params]
 
