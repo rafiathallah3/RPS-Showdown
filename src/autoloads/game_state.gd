@@ -48,14 +48,6 @@ const PETA_BOBOT_TIPE: Dictionary = {
 	MapNodeData.Type.SAFEZONE: 25,
 }
 
-## Change these two paths to where you put your files.
-const PATH_SUARA_JUMPSCARE: String = "res://Assets/ui/placeHolder.ogg"
-const PATH_GAMBAR_JUMPSCARE: String = "res://Assets/PRABOWO.jpg"
-const DURASI_JUMPSCARE: float = 0.5  # seconds the face stays on screen
-
-## true = play the jumpscare on the next real scene (set from the main menu, cleared by Transisi).
-var jumpscareTertunda: bool = false
-
 var inventory: Array[ItemData] = []
 var opened_chests: Dictionary = {}
 var collected_items: Dictionary = {}
@@ -139,49 +131,6 @@ func enter_exploration_room(room_scene_path: String) -> void:
 func pindahDenganLoading(pathScene: String) -> void:
 	sceneTujuan = pathScene
 	Transisi.pindahKeFile(SCENE_LOADING)  # transisi kotak ke loading screen
-
-## Jumpscare: sound + fullscreen face (zoom, shake, fade out). Called by Transisi.cekJumpscare().
-## Files are loaded at runtime, so a wrong path only prints a warning instead of crashing the game.
-func mainkanJumpscare(tunda: float = 0.0) -> void:
-	if tunda > 0.0:
-		await get_tree().create_timer(tunda).timeout
-
-	# --- Sound (child of this autoload, so it survives scene changes) ---
-	if ResourceLoader.exists(PATH_SUARA_JUMPSCARE):
-		var pemutar := AudioStreamPlayer.new()
-		pemutar.stream = load(PATH_SUARA_JUMPSCARE)
-		add_child(pemutar)
-		pemutar.finished.connect(pemutar.queue_free)
-		pemutar.play()
-	else:
-		push_warning("Jumpscare: file suara tidak ditemukan: " + PATH_SUARA_JUMPSCARE)
-
-	# --- Face (own layer above the transition, which is layer 100) ---
-	if not ResourceLoader.exists(PATH_GAMBAR_JUMPSCARE):
-		push_warning("Jumpscare: gambar tidak ditemukan: " + PATH_GAMBAR_JUMPSCARE)
-		return
-
-	var lapisan := CanvasLayer.new()
-	lapisan.layer = 101
-	add_child(lapisan)
-
-	var wajah := TextureRect.new()
-	wajah.texture = load(PATH_GAMBAR_JUMPSCARE)
-	wajah.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	wajah.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED  # fills the whole screen
-	wajah.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wajah.set_anchors_preset(Control.PRESET_FULL_RECT)
-	wajah.pivot_offset = get_viewport().get_visible_rect().size / 2.0  # zoom from the center
-	lapisan.add_child(wajah)
-
-	# Zoom + shake at the same time, then fade out, then clean up
-	var goyang := func(_t: float) -> void: wajah.position = Vector2(randf_range(-10.0, 10.0), randf_range(-10.0, 10.0))
-	var tween := create_tween()
-	tween.set_parallel(true)
-	tween.tween_property(wajah, "scale", Vector2(1.3, 1.3), DURASI_JUMPSCARE).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tween.tween_method(goyang, 0.0, 1.0, DURASI_JUMPSCARE)
-	tween.chain().tween_property(wajah, "modulate:a", 0.0, 0.2)
-	tween.finished.connect(lapisan.queue_free)
 
 func buatPeta() -> void:
 	petaNode.clear()
