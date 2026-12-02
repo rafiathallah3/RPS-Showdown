@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gramiioqds1p"
-path="res://.godot/imported/btn_yes_normal.png-fb02fd3f7ce37ddc73825fbc504b2f4f.ctex"
+path="res://.godot/imported/btn_yes_normal.png-c11f7bb0184e9bb2faf37f777a15ff8a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/pause/btn_yes_normal.png"
-dest_files=["res://.godot/imported/btn_yes_normal.png-fb02fd3f7ce37ddc73825fbc504b2f4f.ctex"]
+source_file="res://Assets/ui/pause/btn_yes_normal.png"
+dest_files=["res://.godot/imported/btn_yes_normal.png-c11f7bb0184e9bb2faf37f777a15ff8a.ctex"]
 
 [params]
 

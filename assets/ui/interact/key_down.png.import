@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0bqu11m1w8dt"
-path="res://.godot/imported/key_down.png-1a2ab467f286fb1db321458b65d2f0e6.ctex"
+path="res://.godot/imported/key_down.png-ee20834491a82ce8a582e5e4187113f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/interact/key_down.png"
-dest_files=["res://.godot/imported/key_down.png-1a2ab467f286fb1db321458b65d2f0e6.ctex"]
+source_file="res://Assets/ui/interact/key_down.png"
+dest_files=["res://.godot/imported/key_down.png-ee20834491a82ce8a582e5e4187113f6.ctex"]
 
 [params]
 

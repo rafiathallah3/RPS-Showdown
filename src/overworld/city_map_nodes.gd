@@ -4,6 +4,14 @@ extends Control
 @onready var lineContainer: Node2D = $lineContainer
 @onready var quitButton: AnimatedMenuButton = $quit
 
+## Space kept free around the map (so nodes never touch the screen edge).
+const MARGIN_PETA: Vector2 = Vector2(30, 30)
+const UKURAN_NODE: float = 80.0
+
+# Set by hitungSkalaPeta(): 1.0 = normal size, smaller = map is shrunk to fit the screen.
+var skalaPeta: float = 1.0
+var jangkarPeta: Vector2 = Vector2.ZERO
+
 func _ready() -> void:
 	quitButton.activated.connect(_onQuitButtonPressed)  # setelah animasi klik selesai
 	if GameState.petaNode.is_empty():
@@ -13,7 +21,33 @@ func _ready() -> void:
 func _onQuitButtonPressed() -> void:
 	GameState.keluarKeMenu()
 
+## Works out how much the map must shrink so that EVERY node fits on screen.
+## The map is scaled around the Start node, so Start stays where it is.
+func hitungSkalaPeta() -> void:
+	skalaPeta = 1.0
+	if GameState.petaNode.is_empty():
+		return
+	jangkarPeta = GameState.petaNode[0].position
+	var area: Vector2 = get_viewport_rect().size
+	var r: float = UKURAN_NODE * 0.5
+	var s: float = 1.0
+	for mapNode in GameState.petaNode:
+		var d: Vector2 = mapNode.position - jangkarPeta
+		if d.x + r > 0.0:
+			s = minf(s, (area.x - MARGIN_PETA.x - jangkarPeta.x) / (d.x + r))
+		if d.x - r < 0.0:
+			s = minf(s, (jangkarPeta.x - MARGIN_PETA.x) / (r - d.x))
+		if d.y + r > 0.0:
+			s = minf(s, (area.y - MARGIN_PETA.y - jangkarPeta.y) / (d.y + r))
+		if d.y - r < 0.0:
+			s = minf(s, (jangkarPeta.y - MARGIN_PETA.y) / (r - d.y))
+	skalaPeta = maxf(s, 0.2)
+
+func posisiLayar(posisiAsli: Vector2) -> Vector2:
+	return jangkarPeta + (posisiAsli - jangkarPeta) * skalaPeta
+
 func drawMap() -> void:
+	hitungSkalaPeta()
 	for child in nodeContainer.get_children():
 		child.queue_free()
 	for child in lineContainer.get_children():
@@ -23,7 +57,7 @@ func drawMap() -> void:
 	for mapNode in GameState.petaNode:
 		for connectedId in mapNode.connections:
 			var connectedNode: MapNodeData = GameState.petaNode[connectedId]
-			drawConnectionLine(mapNode.position, connectedNode.position)
+			drawConnectionLine(posisiLayar(mapNode.position), posisiLayar(connectedNode.position))
 
 	# Draw ALL node buttons, regardless of reveal state
 	for mapNode in GameState.petaNode:
@@ -33,15 +67,16 @@ func drawConnectionLine(fromPos: Vector2, toPos: Vector2) -> void:
 	var line := Line2D.new()
 	line.add_point(fromPos)
 	line.add_point(toPos)
-	line.width = 3
+	line.width = maxf(1.5, 3.0 * skalaPeta)
 	line.default_color = Color.WHITE
 	lineContainer.add_child(line)
 
 func createNodeButton(mapNode: MapNodeData) -> void:
 	var button := Button.new()
-	var nodeSize := Vector2(80, 80)
-	button.position = mapNode.position - nodeSize * 0.5
+	var nodeSize := Vector2(UKURAN_NODE, UKURAN_NODE) * skalaPeta
+	button.position = posisiLayar(mapNode.position) - nodeSize * 0.5
 	button.size = nodeSize
+	button.add_theme_font_size_override("font_size", maxi(8, int(button.get_theme_font_size("font_size") * skalaPeta)))
 
 	var isCleared: bool = GameState.apakahLawanKalah("node_%d" % mapNode.id)
 
@@ -64,11 +99,12 @@ func createNodeButton(mapNode: MapNodeData) -> void:
 func applyNodeStyle(button: Button, color: Color) -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(40)
-	style.border_width_left = 3
-	style.border_width_right = 3
-	style.border_width_top = 3
-	style.border_width_bottom = 3
+	var borderTebal: int = maxi(1, roundi(3.0 * skalaPeta))
+	style.set_corner_radius_all(int(UKURAN_NODE * 0.5 * skalaPeta))
+	style.border_width_left = borderTebal
+	style.border_width_right = borderTebal
+	style.border_width_top = borderTebal
+	style.border_width_bottom = borderTebal
 	style.border_color = Color.WHITE
 
 	button.add_theme_stylebox_override("normal", style)
