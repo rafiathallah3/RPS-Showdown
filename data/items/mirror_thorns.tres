@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b82kkbbi64vfq"]
+
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_1yw07"]
+[ext_resource type="Texture2D" uid="uid://bdyb5niclvw4b" path="res://Assets/sprites/items/mirror_of_thorns.png" id="1_ckgn0"]
+[ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_e7373"]
+
+[resource]
+script = ExtResource("1_1yw07")
+id = "R05"
+display_name = "Mirror of Thorns"
+description = "The opponent receive same amount of damage after giving damage to the player. But does nothing if the player do damage to the opponent. 
+"
+icon = ExtResource("1_ckgn0")
+tier = ExtResource("3_e7373")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

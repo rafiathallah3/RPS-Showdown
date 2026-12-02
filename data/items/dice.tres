@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ckabu3co1bsc1"]
+
+[ext_resource type="Texture2D" uid="uid://ckbkyfiwptac6" path="res://Assets/sprites/items/the_unstable_dice.png" id="1_03t1u"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_4en01"]
+[ext_resource type="Resource" uid="uid://2rrkrnx4o14o" path="res://data/tiers/legendary.tres" id="3_2wx7d"]
+
+[resource]
+script = ExtResource("1_4en01")
+id = "L01"
+display_name = "The Unstable Dice"
+description = "Roll the die; the result is a random outcome from 1 to 6: heal, double damage, enemy stunned for 1 round, shield, nothing happens, or one card from your hand is chosen at random for 1 round
+"
+icon = ExtResource("1_03t1u")
+tier = ExtResource("3_2wx7d")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

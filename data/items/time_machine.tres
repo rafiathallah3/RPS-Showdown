@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bk7x2uvvxqd5a"]
+
+[ext_resource type="Texture2D" uid="uid://cst80fbgb62w" path="res://Assets/sprites/items/time_machine.png" id="1_5spy1"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_uqptt"]
+[ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_ysa5n"]
+
+[resource]
+script = ExtResource("1_uqptt")
+id = "E03"
+display_name = "Time Machine"
+description = "If you are dead then you have the ability to revive yourself (passive, current hp)"
+icon = ExtResource("1_5spy1")
+tier = ExtResource("3_ysa5n")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://brpnbqb4tdtu4"]
+
+[ext_resource type="Texture2D" uid="uid://brostplerkqjf" path="res://Assets/sprites/items/the_forbidden_indomie.png" id="1_a0cs0"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_r8hip"]
+[ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_16ymf"]
+
+[resource]
+script = ExtResource("1_r8hip")
+id = "R08"
+display_name = "The Forbidden Indomie"
+description = "Full heal and +50% damage until the battle ends, but Max HP is permanently reduced for the remainder of the run"
+icon = ExtResource("1_a0cs0")
+tier = ExtResource("3_16ymf")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

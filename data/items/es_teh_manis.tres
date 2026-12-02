@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bif7fqkucnxti"]
 
-[ext_resource type="Texture2D" uid="uid://b34b75wwb2g4b" path="res://assets/sprites/items/es_teh_manis.png" id="1_dt7oe"]
+[ext_resource type="Texture2D" uid="uid://b34b75wwb2g4b" path="res://Assets/sprites/items/es_teh_manis.png" id="1_dt7oe"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_ujajq"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_dt7oe"]
 
 [resource]
 script = ExtResource("1_ujajq")
-id = "004"
+id = "R01"
 display_name = "Es Teh Manis"
 description = "After drinking heal yourself for 50% max hp, if this ability is used when you have >50% hp, it will convert into shields with 25% efficiency."
 icon = ExtResource("1_dt7oe")

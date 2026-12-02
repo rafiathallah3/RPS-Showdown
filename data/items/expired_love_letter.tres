@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bcabyo1yk7din"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_56g5g"]
-[ext_resource type="Texture2D" uid="uid://dn3cap37tjiqg" path="res://assets/sprites/items/expired_love_letter.png" id="1_kf4fl"]
+[ext_resource type="Texture2D" uid="uid://dn3cap37tjiqg" path="res://Assets/sprites/items/expired_love_letter.png" id="1_kf4fl"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_ij8nm"]
 
 [resource]
 script = ExtResource("1_56g5g")
-id = "003"
+id = "R02"
 display_name = "Expire Love Letter"
 description = "Enemies will receive higher chance of getting critical attack"
 icon = ExtResource("1_kf4fl")

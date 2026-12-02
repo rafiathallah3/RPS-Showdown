@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://2p50p7akjnhe"]
+
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_43opd"]
+[ext_resource type="Texture2D" uid="uid://bgmkihk2knmyt" path="res://Assets/sprites/items/geometry_dash_cube.png" id="1_rb8ej"]
+[ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_otmtc"]
+
+[resource]
+script = ExtResource("1_43opd")
+id = "R03 "
+display_name = "Geometry Dash Cube"
+description = "Map Effect: you can jump over nodes beyond your own path. Battle Effect: The more you fail, the higher the damage for your next successful attack."
+icon = ExtResource("1_rb8ej")
+tier = ExtResource("3_otmtc")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

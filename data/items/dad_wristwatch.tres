@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://o3dd5qhc7j82"]
+
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_0vkv6"]
+[ext_resource type="Texture2D" uid="uid://7w2woik1wl2s" path="res://Assets/sprites/items/dads_old_wristwatch.png" id="1_456cy"]
+[ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_8lckd"]
+
+[resource]
+script = ExtResource("1_0vkv6")
+id = "C03"
+display_name = "Dad's Old Wristwatch"
+description = " For the next 3 rounds, Enemies will only deal 75% of their damage. Thanks to \"Father's Time,\" time is on your side
+"
+icon = ExtResource("1_456cy")
+tier = ExtResource("3_8lckd")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bb2vhbkpnvnnb"]
+
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_00t0q"]
+[ext_resource type="Texture2D" uid="uid://bwapwjx7cya0e" path="res://Assets/sprites/items/golden_goose_egg.png" id="1_naf5b"]
+[ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_yfspb"]
+
+[resource]
+script = ExtResource("1_00t0q")
+id = "C05"
+display_name = "Golden Goose Egg"
+description = "you deal 20% LESS damage while you're holding this item, however you receive 30% more rewards."
+icon = ExtResource("1_naf5b")
+tier = ExtResource("3_yfspb")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

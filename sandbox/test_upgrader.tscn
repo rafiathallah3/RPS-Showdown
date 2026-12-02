@@ -134,7 +134,7 @@ theme_override_constants/separation = 14
 [node name="PowerLabel" type="Label" parent="InfoPanel" unique_id=1208417646]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "Sacrificial Power: 0 / 160"
+text = "Scrap Items: 0 / 160"
 
 [node name="PoolLabel" type="Label" parent="InfoPanel" unique_id=1596259542]
 layout_mode = 2
@@ -171,7 +171,7 @@ offset_right = 1107.0
 offset_bottom = 462.0
 theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 17
-text = "INVENTORY (Click lower-tier items to sacrifice):"
+text = "INVENTORY (Click lower-tier items to scrap):"
 
 [node name="InventoryScroll" type="ScrollContainer" parent="." unique_id=43642955]
 layout_mode = 0
