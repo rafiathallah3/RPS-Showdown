@@ -25,42 +25,38 @@ var sceneTujuan: String = ""  # scene the loading screen should open next
 var petaNode: Array[MapNodeData] = []
 var nodeSaatIni: int = 0
 
-# ---------- Map generator settings ----------
+# ---------- Map generator settings (Landscape: Left -> Right) ----------
 ## Total nodes on the map, INCLUDING Start, the first Safe node and the Boss (minimum 3).
 var jumlahNode: int = 10
 
-const PETA_PUSAT_X: float = 380.0
-const PETA_START_Y: float = 540.0
-const PETA_SAFE_Y: float = 430.0
-const PETA_BOSS_Y: float = 60.0           # ideal Boss height (used to space the layers)
-const PETA_KOLOM: int = 5                 # how many horizontal slots a layer can use
-const PETA_JARAK_KOLOM: float = 150.0     # horizontal distance between slots
-const PETA_LEBAR_LAYER_MAX: int = 3       # max nodes side by side in one layer
-const PETA_JARAK_LAYER_MIN: float = 110.0 # min vertical gap between rows (buttons are 80px)
-const PETA_JARAK_LAYER_MAX: float = 130.0 # max vertical gap between rows
-const PETA_GOYANG_Y: float = 12.0         # random vertical wobble per node
-const PETA_PELUANG_CABANG: float = 0.35   # chance a node gets a 2nd path upward
+const PETA_PUSAT_Y: float = 320.0
+const PETA_START_X: float = 110.0
+const PETA_SAFE_X: float = 225.0
+const PETA_BOSS_X: float = 1020.0         # ideal Boss X position (used to space the layers)
+const PETA_BARIS: int = 5                 # how many vertical slots a layer can use
+const PETA_JARAK_BARIS: float = 110.0     # vertical distance between slots
+const PETA_LEBAR_LAYER_MAX: int = 3       # max nodes stacked vertically in one layer
+const PETA_JARAK_LAYER_MIN: float = 120.0 # min horizontal gap between columns (buttons are 80px)
+const PETA_JARAK_LAYER_MAX: float = 170.0 # max horizontal gap between columns
+const PETA_GOYANG_X: float = 14.0         # random horizontal wobble per node
+const PETA_PELUANG_CABANG: float = 0.35   # chance a node gets a 2nd path rightward
 
-## Peta tetap (bentuk dari screenshot versi teman). true = selalu pakai susunan ini,
-## false = pakai generator acak di bawah (buatPeta) seperti biasa. Tipe node tetap diacak.
-var pakaiPetaTetap: bool = true
-## [posisi, koneksi ke atas, isi (opsional)] per node. 0 = Start, 1 = Safe.
+
+## [posisi, koneksi ke kanan, isi (opsional)] per node. 0 = Start, 1 = Safe.
 ## Isi: "safe" = Safe zone, id di DATA_BOS = node boss. Tanpa isi = node acak (Battle / Chance / Safe).
-## Alur: Start -> Safe -> Valentine (mini-boss) -> 2 baris cabang -> Cataclysm (mini-boss)
-##       -> Safe (istirahat) -> Deus (boss). Final boss Malik W menyusul setelah Deus.
 const PETA_TETAP: Array = [
-	[Vector2(380, 540), [1]],                     # 0 Start
-	[Vector2(380, 430), [2]],                     # 1 Safe
-	[Vector2(530, 320), [3, 4, 5], "valentine"],  # 2 Mini-boss: Valentine (wajib)
-	[Vector2(230, 199), [6]],                     # 3
-	[Vector2(380, 215), [7]],                     # 4
-	[Vector2(680, 220), [8]],                     # 5
-	[Vector2(80, 99), [9]],                       # 6
-	[Vector2(380, 93), [9]],                      # 7
-	[Vector2(530, 95), [9]],                      # 8
-	[Vector2(380, -10), [10], "cataclysm"],       # 9 Mini-boss: Cataclysm (semua cabang bertemu di sini)
-	[Vector2(380, -120), [11], "safe"],           # 10 Safe sebelum boss
-	[Vector2(380, -235), [], "deus"],             # 11 Boss: Deus
+	[Vector2(110, 320), [1]],                     # 0 Start (kiri)
+	[Vector2(225, 320), [2]],                     # 1 Safe
+	[Vector2(345, 220), [3, 4, 5], "valentine"],  # 2 Mini-boss: Valentine
+	[Vector2(485, 130), [6]],                     # 3
+	[Vector2(485, 320), [7]],                     # 4
+	[Vector2(485, 500), [8]],                     # 5
+	[Vector2(635, 130), [9]],                     # 6
+	[Vector2(635, 320), [9]],                     # 7
+	[Vector2(635, 500), [9]],                     # 8
+	[Vector2(785, 320), [10], "cataclysm"],       # 9 Mini-boss: Cataclysm
+	[Vector2(905, 320), [11], "safe"],            # 10 Safe sebelum boss
+	[Vector2(1025, 320), [], "deus"],             # 11 Boss: Deus (kanan)
 ]
 ## Boss di peta. "mini" = mini-boss yang jadi karakter playable setelah dikalahkan.
 const DATA_BOS: Dictionary = {
@@ -165,7 +161,7 @@ func tandaiLawanKalah(idLawan: String) -> void:
 
 func apakahLawanKalah(idLawan: String) -> bool:
 	return daftarLawanKalah.get(idLawan, false)
-	
+
 func keluarKeMenu() -> void:
 	resetSemuaData()
 	Transisi.pindahKeFile(SCENE_MENU)
@@ -237,59 +233,85 @@ func pindahDenganLoading(pathScene: String) -> void:
 
 func buatPeta() -> void:
 	petaNode.clear()
-	if pakaiPetaTetap:
-		_buatPetaTetap()
-		return
 
 	var total: int = jumlahNode
 	if total < 3:
 		push_warning("jumlahNode minimal 3 (Start, Safe, Boss). Dipakai: 3")
 		total = 3
 
-	# 0: Start (fixed) and 1: Safe (fixed, always right after Start)
-	petaNode.append(MapNodeData.new(0, MapNodeData.Type.START, Vector2(PETA_PUSAT_X, PETA_START_Y)))
-	petaNode.append(MapNodeData.new(1, MapNodeData.Type.SAFEZONE, Vector2(PETA_PUSAT_X, PETA_SAFE_Y)))
+	# 0: Start (kiri) and 1: Safe (selalu tepat setelah Start)
+	petaNode.append(MapNodeData.new(0, MapNodeData.Type.START, Vector2(PETA_START_X, PETA_PUSAT_Y)))
+	petaNode.append(MapNodeData.new(1, MapNodeData.Type.SAFEZONE, Vector2(PETA_SAFE_X, PETA_PUSAT_Y)))
 	petaNode[0].connections.append(1)
 
-	# Split the remaining nodes (everything except Start, Safe, Boss) into random layers.
-	# The number of layers is capped to what fits on screen (as long as the node count allows it).
-	var layerMuat: int = maxi(1, int((PETA_SAFE_Y - PETA_BOSS_Y) / PETA_JARAK_LAYER_MIN) - 1)
+	# Bagi sisa node menjadi beberapa kolom/layer acak dari kiri ke kanan
+	var layerMuat: int = maxi(1, int((PETA_BOSS_X - PETA_SAFE_X) / PETA_JARAK_LAYER_MIN) - 1)
 	var sisa: int = total - 3
 	var lebarLayer: Array[int] = []
 	while sisa > 0:
 		var layerTersisa: int = maxi(layerMuat - lebarLayer.size(), 1)
 		var lebarMin: int = clampi(ceili(float(sisa) / float(layerTersisa)), 1, PETA_LEBAR_LAYER_MAX)
-		lebarMin = maxi(lebarMin, mini(2, sisa))  # prefer 2-3 wide layers
+		lebarMin = maxi(lebarMin, mini(2, sisa))
 		var lebar: int = randi_range(lebarMin, mini(PETA_LEBAR_LAYER_MAX, sisa))
 		lebarLayer.append(lebar)
 		sisa -= lebar
-	lebarLayer.shuffle()  # so the wide layer isn't always at the bottom
+	lebarLayer.shuffle()
 
 	var jumlahLayer: int = lebarLayer.size()
-	var jarakY: float = clampf(
-		(PETA_SAFE_Y - PETA_BOSS_Y) / float(jumlahLayer + 1),
+	var jarakX: float = clampf(
+		(PETA_BOSS_X - PETA_SAFE_X) / float(jumlahLayer + 1),
 		PETA_JARAK_LAYER_MIN,
 		PETA_JARAK_LAYER_MAX
 	)
 
-	# Build layer by layer, bottom -> top
+	# Tentukan checkpoint mini-boss di sepanjang jalur kiri -> kanan
+	var idMiniboss: Array = DATA_BOS.keys().filter(func(id): return DATA_BOS[id]["mini"])
+	var checkpoints: Dictionary = {}  # layer index -> miniboss id
+	if idMiniboss.size() > 0 and jumlahLayer >= 2:
+		var slot1: int = int(jumlahLayer / 3.0)
+		var slot2: int = int(jumlahLayer * 2.0 / 3.0)
+		if slot2 <= slot1:
+			slot2 = slot1 + 1
+		checkpoints[slot1] = idMiniboss[0]
+		if idMiniboss.size() > 1 and slot2 < jumlahLayer:
+			checkpoints[slot2] = idMiniboss[1]
+
+	# Bangun layer demi layer dari kiri ke kanan
 	var layerSebelumnya: Array[int] = [1]
+	var xDipakai: float = PETA_SAFE_X
 	for i in jumlahLayer:
-		var y: float = PETA_SAFE_Y - jarakY * float(i + 1)
+		xDipakai += jarakX
 		var layerIni: Array[int] = []
-		for kolom in _pilihKolom(lebarLayer[i]):
-			var x: float = PETA_PUSAT_X + (float(kolom) - (PETA_KOLOM - 1) / 2.0) * PETA_JARAK_KOLOM
-			var posisi := Vector2(x, y + randf_range(-PETA_GOYANG_Y, PETA_GOYANG_Y))
+		for baris in _pilihBaris(lebarLayer[i]):
+			var y: float = PETA_PUSAT_Y + (float(baris) - (PETA_BARIS - 1) / 2.0) * PETA_JARAK_BARIS
+			var posisi := Vector2(xDipakai + randf_range(-PETA_GOYANG_X, PETA_GOYANG_X), y)
 			var idBaru: int = petaNode.size()
 			petaNode.append(MapNodeData.new(idBaru, _acakTipeNode(), posisi))
 			layerIni.append(idBaru)
 		_hubungkanLayer(layerSebelumnya, layerIni)
 		layerSebelumnya = layerIni
 
-	# Boss (fixed, always last)
+		if checkpoints.has(i):
+			xDipakai += jarakX
+			var bosId: String = checkpoints[i]
+			var idBos: int = petaNode.size()
+			var dataBos := MapNodeData.new(idBos, MapNodeData.Type.MINIBOSS, Vector2(xDipakai, PETA_PUSAT_Y))
+			dataBos.bos = bosId
+			dataBos.revealed = true
+			petaNode.append(dataBos)
+			for idNode in layerSebelumnya:
+				_tambahKoneksi(idNode, idBos)
+			layerSebelumnya = [idBos]
+
+	# Main Boss (selalu paling kanan / terakhir)
+	xDipakai += jarakX
 	var idBoss: int = petaNode.size()
-	var posisiBoss := Vector2(PETA_PUSAT_X, PETA_SAFE_Y - jarakY * float(jumlahLayer + 1))
-	petaNode.append(MapNodeData.new(idBoss, MapNodeData.Type.BOSS, posisiBoss))
+	var dataBoss := MapNodeData.new(idBoss, MapNodeData.Type.BOSS, Vector2(xDipakai, PETA_PUSAT_Y))
+	var idBossUtama: Array = DATA_BOS.keys().filter(func(id): return not DATA_BOS[id]["mini"])
+	if idBossUtama.size() > 0:
+		dataBoss.bos = idBossUtama[0]
+		dataBoss.revealed = true
+	petaNode.append(dataBoss)
 	for idNode in layerSebelumnya:
 		_tambahKoneksi(idNode, idBoss)
 
@@ -309,21 +331,21 @@ func _buatPetaTetap() -> void:
 		var data := MapNodeData.new(i, tipe, PETA_TETAP[i][0])
 		if DATA_BOS.has(isi):
 			data.bos = isi
-			data.revealed = true   # boss selalu terlihat di peta supaya pemain tahu tujuannya
+			data.revealed = true
 		for ke in PETA_TETAP[i][1]:
 			data.connections.append(ke)
 		petaNode.append(data)
 	nodeSaatIni = 0
 	bukaNodeTerhubung()
 
-## Picks `lebar` different horizontal slots, sorted left -> right.
-func _pilihKolom(lebar: int) -> Array[int]:
+## Picks `lebar` different vertical slots, sorted top -> bottom.
+func _pilihBaris(lebar: int) -> Array[int]:
 	var semua: Array[int] = []
-	for k in PETA_KOLOM:
-		semua.append(k)
+	for b in PETA_BARIS:
+		semua.append(b)
 	semua.shuffle()
 	var terpilih: Array[int] = []
-	for i in mini(lebar, PETA_KOLOM):
+	for i in mini(lebar, PETA_BARIS):
 		terpilih.append(semua[i])
 	terpilih.sort()
 	return terpilih
@@ -340,33 +362,31 @@ func _acakTipeNode() -> MapNodeData.Type:
 			return tipe
 	return MapNodeData.Type.BATTLE
 
-## Connects two neighbouring layers so that:
-## - every node below has at least one path up
-## - every node above can be reached from below (no orphans / dead ends)
-func _hubungkanLayer(bawah: Array, atas: Array) -> void:
-	for idB in bawah:
-		var tujuan: int = _terdekatX(idB, atas)
-		_tambahKoneksi(idB, tujuan)
-		# Sometimes add a second path to the next-closest node for branching
-		if atas.size() > 1 and randf() < PETA_PELUANG_CABANG:
-			var kandidat: Array = atas.duplicate()
+## Connects two neighbouring columns so every node on the left has a path right,
+## and every node on the right is reachable from the left.
+func _hubungkanLayer(kiri: Array, kanan: Array) -> void:
+	for idK in kiri:
+		var tujuan: int = _terdekatY(idK, kanan)
+		_tambahKoneksi(idK, tujuan)
+		if kanan.size() > 1 and randf() < PETA_PELUANG_CABANG:
+			var kandidat: Array = kanan.duplicate()
 			kandidat.erase(tujuan)
-			_tambahKoneksi(idB, _terdekatX(idB, kandidat))
+			_tambahKoneksi(idK, _terdekatY(idK, kandidat))
 
-	for idA in atas:
+	for idKa in kanan:
 		var punyaMasuk: bool = false
-		for idB in bawah:
-			if idA in petaNode[idB].connections:
+		for idK in kiri:
+			if idKa in petaNode[idK].connections:
 				punyaMasuk = true
 				break
 		if not punyaMasuk:
-			_tambahKoneksi(_terdekatX(idA, bawah), idA)
+			_tambahKoneksi(_terdekatY(idKa, kiri), idKa)
 
-func _terdekatX(idAsal: int, daftarId: Array) -> int:
+func _terdekatY(idAsal: int, daftarId: Array) -> int:
 	var terbaik: int = daftarId[0]
 	var jarakTerbaik: float = INF
 	for idCalon in daftarId:
-		var jarak: float = absf(petaNode[idCalon].position.x - petaNode[idAsal].position.x)
+		var jarak: float = absf(petaNode[idCalon].position.y - petaNode[idAsal].position.y)
 		if jarak < jarakTerbaik:
 			jarakTerbaik = jarak
 			terbaik = idCalon
@@ -390,19 +410,17 @@ func mulaiPertarunganDariPeta(nodeId: int) -> void:
 	idLawanAktif = "node_%d" % nodeId
 	namaLawanAktif = "Encounter"
 	karakterLawanAktif = ""
-	# Node boss: lawan sesuai boss-nya. Mini-boss yang dikalahkan jadi karakter playable.
 	if petaNode.size() > nodeId and DATA_BOS.has(petaNode[nodeId].bos):
 		var bos: String = petaNode[nodeId].bos
 		namaLawanAktif = DATA_BOS[bos]["nama"]
 		if DATA_BOS[bos]["mini"] and DATA_KARAKTER.has(bos):
 			karakterLawanAktif = bos
 	Transisi.pindahKeFile(SCENE_BERTARUNG)
-	
+
 ## Node boss / mini-boss: masuk ruangan boss dulu (bicara), duel dimulai dari sana.
 func masukRuangBos(nodeId: int) -> void:
 	nodeBosAktif = nodeId
 	Transisi.pindahKeFile(SCENE_RUANG_BOS)
-
 
 ## Id boss di node ruangan boss yang sedang aktif ("" kalau bukan node boss).
 func bosAktif() -> String:
@@ -410,14 +428,12 @@ func bosAktif() -> String:
 		return ""
 	return petaNode[nodeBosAktif].bos
 
-
 ## Portrait karakter untuk dialog: sheet animasi idle kalau ada, kalau tidak gambar diam.
 func portraitKarakter(idKarakter: String) -> Texture2D:
 	for path in [DIR_PORTRAIT + idKarakter + "_idle_sheet.png", DIR_PORTRAIT + idKarakter + ".png"]:
 		if ResourceLoader.exists(path):
 			return load(path)
 	return null
-
 
 func mulaiKejadianDariPeta(nodeId: int) -> void:
 	idLawanAktif = "node_%d" % nodeId

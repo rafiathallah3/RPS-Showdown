@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://bqwhnn4uyxnn5"]
 
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://src/overworld/city_map_nodes.gd" id="1_r4x77"]
-[ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://assets/ui/WOMBAT.jpg" id="2_mhjck"]
+[ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://Assets/ui/WOMBAT.jpg" id="2_mhjck"]
 [ext_resource type="Script" uid="uid://dim6e4l7jbn8j" path="res://src/ui/animated_menu_button.gd" id="leave_btn"]
-[ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
-[ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://assets/ui/map/btn_leave_normal.png" id="leave_n"]
-[ext_resource type="Texture2D" uid="uid://baqrjbun31uob" path="res://assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
+[ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://Assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
+[ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://Assets/ui/map/btn_leave_normal.png" id="leave_n"]
+[ext_resource type="Texture2D" uid="uid://baqrjbun31uob" path="res://Assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
 
 [node name="CityMapNodes" type="Control" unique_id=1743106920]
 layout_mode = 3
@@ -30,10 +30,9 @@ offset_bottom = 40.0
 
 [node name="quit" type="TextureButton" parent="." unique_id=1800364065]
 layout_mode = 0
-offset_left = 818.0
-offset_top = 53.0
-offset_right = 1130.0
-offset_bottom = 161.0
+offset_left = 847.0
+offset_right = 1000.0
+offset_bottom = 48.0
 texture_normal = ExtResource("leave_n")
 ignore_texture_size = true
 stretch_mode = 0
