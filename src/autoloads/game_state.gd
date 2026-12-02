@@ -76,6 +76,9 @@ const PETA_BOBOT_TIPE: Dictionary = {
 	MapNodeData.Type.SAFEZONE: 25,
 }
 
+# ---------- Inventory & Reveal Item ----------
+const REVEAL_ITEM_ID: String = "recon_lens"
+
 var inventory: Array[ItemData] = []
 var opened_chests: Dictionary = {}
 var collected_items: Dictionary = {}
@@ -201,6 +204,66 @@ func add_item(item: ItemData) -> void:
 		return
 	inventory.append(item)
 	inventory_changed.emit(item)
+
+func buatItemPlaceholderReveal() -> ItemData:
+	var item := ItemData.new()
+	if "id" in item:
+		item.id = REVEAL_ITEM_ID
+	if "nama" in item:
+		item.nama = "Recon Lens"
+	elif "name" in item:
+		item.name = "Recon Lens"
+	if "deskripsi" in item:
+		item.deskripsi = "Right-click to pick one '?' node and reveal only that node."
+	elif "description" in item:
+		item.description = "Right-click to pick one '?' node and reveal only that node."
+	return item
+
+func is_reveal_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	if "id" in item and str(item.id) == REVEAL_ITEM_ID:
+		return true
+	if "effect_type" in item and str(item.effect_type) == "reveal_node":
+		return true
+	var label: String = get_item_name(item).to_lower()
+	return label.contains("recon") or label.contains("reveal") or label.contains("lens")
+
+func get_item_name(item: ItemData) -> String:
+	if item == null:
+		return ""
+	if "nama" in item and str(item.nama) != "":
+		return str(item.nama)
+	if "name" in item and str(item.name) != "":
+		return str(item.name)
+	return "Placeholder Item"
+
+func get_item_desc(item: ItemData) -> String:
+	if item == null:
+		return ""
+	if "deskripsi" in item and str(item.deskripsi) != "":
+		return str(item.deskripsi)
+	if "description" in item and str(item.description) != "":
+		return str(item.description)
+	return "Right-click to use."
+
+func remove_item_at(index: int) -> ItemData:
+	if index < 0 or index >= inventory.size():
+		return null
+	var removed: ItemData = inventory[index]
+	inventory.remove_at(index)
+	inventory_changed.emit(removed)
+	return removed
+
+## Reveals ONLY `nodeId` without changing nodeSaatIni or starting an encounter.
+func reveal_single_node(nodeId: int) -> bool:
+	if nodeId < 0 or nodeId >= petaNode.size():
+		return false
+	var target: MapNodeData = petaNode[nodeId]
+	if target.revealed:
+		return false
+	target.revealed = true
+	return true
 
 func mark_chest_opened(chest_key: String) -> void:
 	if chest_key != "":

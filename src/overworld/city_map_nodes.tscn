@@ -17,22 +17,50 @@ grow_vertical = 2
 script = ExtResource("1_r4x77")
 
 [node name="Wombat" type="Sprite2D" parent="." unique_id=464791878]
-position = Vector2(578.99994, 337)
+position = Vector2(631, 353)
 scale = Vector2(3.067633, 1.5074906)
 texture = ExtResource("2_mhjck")
 
-[node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
+[node name="uiLayer" type="Control" parent="." unique_id=1047834129]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="nodeContainer" type="Control" parent="." unique_id=681939502]
-anchors_preset = 0
+[node name="inventoryButton" type="Button" parent="uiLayer" unique_id=1463151111]
+layout_mode = 0
+offset_left = 762.0
+offset_top = 4.0
+offset_right = 845.0
+offset_bottom = 35.0
+text = "Inventory
+"
+
+[node name="inventoryPanel" type="PanelContainer" parent="uiLayer" unique_id=155811327]
+visible = false
+layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+
+[node name="margin" type="MarginContainer" parent="uiLayer/inventoryPanel" unique_id=305811836]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="inventoryGrid" type="GridContainer" parent="uiLayer/inventoryPanel/margin" unique_id=1711028548]
+layout_mode = 2
+columns = 4
 
 [node name="quit" type="TextureButton" parent="." unique_id=1800364065]
 layout_mode = 0
 offset_left = 847.0
-offset_right = 1000.0
-offset_bottom = 48.0
+offset_right = 951.0
+offset_bottom = 36.0
 texture_normal = ExtResource("leave_n")
 ignore_texture_size = true
 stretch_mode = 0
@@ -40,3 +68,10 @@ script = ExtResource("leave_btn")
 normal_texture = ExtResource("leave_n")
 hover_sheet = ExtResource("leave_h")
 pressed_sheet = ExtResource("leave_p")
+
+[node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
+
+[node name="nodeContainer" type="Control" parent="." unique_id=681939502]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
