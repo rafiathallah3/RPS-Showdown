@@ -23,13 +23,8 @@ var pending_chance: float = 0.0
 func _ready() -> void:
 	# Uses your existing .tres items automatically if All Items is left empty in the Inspector
 	if all_items.is_empty():
-		all_items = [
-			preload("res://data/items/baseball_bat.tres"),
-			preload("res://data/items/broken_hourglass.tres"),
-			preload("res://data/items/expired_love_letter.tres"),
-			preload("res://data/items/es_teh_manis.tres"),
-			preload("res://data/items/rusty_knife.tres"),
-		]
+		_load_items("res://data/items/")
+		
 	_setup_tiers()
 	_reset_inventory()
 	tier_option.item_selected.connect(_on_tier_selected)
@@ -39,6 +34,24 @@ func _ready() -> void:
 	add_rare_button.pressed.connect(_on_add_rare_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
 	_refresh_ui()
+	
+func _load_items(folder_path: String) -> void: 
+	var dir := DirAccess.open(folder_path)
+	if dir == null:
+		push_warning("Could not open folder: " + folder_path)
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "": 
+		if not dir.current_is_dir():
+			var clean_name := file_name.trim_suffix(".remap")
+			if clean_name.ends_with(".tres") or clean_name.ends_with(".res"): 
+				var res := load(folder_path.path_join(clean_name))
+				if res is ItemData: 
+					all_items.append(res)
+		file_name = dir.get_next()
+	dir.list_dir_end()	 
+	
 func _setup_tiers() -> void:
 	var seen: Dictionary = {}
 	var tiers: Array[TierData] = []

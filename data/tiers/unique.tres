@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TierData" format=3 uid="uid://dgaijrm60yr56"]
+
+[ext_resource type="Script" uid="uid://bw5lgnnxykuoj" path="res://src/upgrader/tier_data.gd" id="1_uka6m"]
+
+[resource]
+script = ExtResource("1_uka6m")
+id = "unique"
+display_name = "Unique"
+color = Color(0.9016093, 0.28881013, 0.29630676, 1)
+upgrade_cost = 0.0
+metadata/_custom_type_script = "uid://bw5lgnnxykuoj"
