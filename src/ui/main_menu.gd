@@ -54,6 +54,7 @@ func _onMain() -> void:
 	if Transisi.sedangTransisi:
 		return
 	GameState.resetSemuaData()
+	GameState.jumpscareTertunda = true  # MEME: arm the jumpscare, Transisi fires it once the loading screen is done
 	GameState.pindahDenganLoading(GameState.SCENE_DUNIA)
 
 

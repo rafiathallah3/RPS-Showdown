@@ -62,6 +62,20 @@ func _jalankanTransisi(tukarScene: Callable) -> void:
 	_tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sedangTransisi = false
 
+	cekJumpscare()  # transisi selesai & scene baru sudah terlihat
+
+
+## Mainkan jumpscare SEKALI, begitu scene tujuan (bukan loading screen) sudah terlihat.
+## Aktif hanya kalau GameState.jumpscareTertunda = true (di-set dari main menu).
+func cekJumpscare() -> void:
+	if not GameState.jumpscareTertunda:
+		return
+	var sceneSekarang: Node = get_tree().current_scene
+	if sceneSekarang == null or sceneSekarang.scene_file_path == GameState.SCENE_LOADING:
+		return  # masih di loading screen, tunggu scene aslinya
+	GameState.jumpscareTertunda = true
+	GameState.mainkanJumpscare()
+
 
 func _transisiKotak(tukarScene: Callable) -> void:
 	var bahan := ShaderMaterial.new()
