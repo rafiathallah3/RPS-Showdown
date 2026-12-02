@@ -142,8 +142,10 @@ func _onNodeButtonPressed(nodeId: int) -> void:
 	var nodeType: MapNodeData.Type = GameState.petaNode[nodeId].type
 
 	match nodeType:
-		MapNodeData.Type.BATTLE, MapNodeData.Type.BOSS, MapNodeData.Type.MINIBOSS:
+		MapNodeData.Type.BATTLE:
 			GameState.mulaiPertarunganDariPeta(nodeId)
+		MapNodeData.Type.BOSS, MapNodeData.Type.MINIBOSS:
+			GameState.masukRuangBos(nodeId)   # ruangan boss + dialog dulu, baru duel
 		MapNodeData.Type.SAFEZONE:
 			var room_idx := nodeId % GameState.ROOM_SCENES.size()
 			GameState.enter_exploration_room(GameState.ROOM_SCENES[room_idx])

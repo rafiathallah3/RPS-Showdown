@@ -56,13 +56,13 @@ func _bolehBukaMenu() -> bool:
 	if not _sceneBoleh() or get_tree().paused:
 		return false
 	var scene := get_tree().current_scene
-	if scene is SquareRoomBase and scene.get("_loreTerbuka"):
-		return false
+	if scene is SquareRoomBase and (scene.get("_loreTerbuka") or scene.get("_sedangBicara")):
+		return false   # sedang baca catatan / dialog boss
 	return true
 
 
 func _process(delta: float) -> void:
-	_hint.visible = _sceneBoleh() and not _menu.visible and not get_tree().paused
+	_hint.visible = _bolehBukaMenu() and not _menu.visible
 	if not _bannerJalan and not GameState.notifKarakterBaru.is_empty() and _sceneBoleh() and not _menu.visible:
 		_tampilkanBanner(GameState.notifKarakterBaru.pop_front())
 	if _menu.visible:

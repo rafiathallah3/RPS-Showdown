@@ -64,10 +64,14 @@ const PETA_TETAP: Array = [
 ]
 ## Boss di peta. "mini" = mini-boss yang jadi karakter playable setelah dikalahkan.
 const DATA_BOS: Dictionary = {
-	"valentine": {"nama": "Valentine", "mini": true},
-	"cataclysm": {"nama": "Cataclysm", "mini": true},
-	"deus": {"nama": "Deus", "mini": false},
+	"valentine": {"nama": "Valentine", "mini": true, "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png"},
+	"cataclysm": {"nama": "Cataclysm", "mini": true, "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png"},
+	"deus": {"nama": "Deus", "mini": false, "sheet": "res://assets/sprites/characters/overworld/deus_sheet.png"},
 }
+## Ruangan boss: node boss di peta membuka ruangan ini dulu (dialog), baru duel.
+const SCENE_RUANG_BOS: String = "res://src/overworld/rooms/room_boss.tscn"
+const DIR_PORTRAIT: String = "res://assets/sprites/characters/portraits/"
+var nodeBosAktif: int = -1
 
 ## Random weights for the nodes between Safe and Boss.
 const PETA_BOBOT_TIPE: Dictionary = {
@@ -394,6 +398,27 @@ func mulaiPertarunganDariPeta(nodeId: int) -> void:
 			karakterLawanAktif = bos
 	Transisi.pindahKeFile(SCENE_BERTARUNG)
 	
+## Node boss / mini-boss: masuk ruangan boss dulu (bicara), duel dimulai dari sana.
+func masukRuangBos(nodeId: int) -> void:
+	nodeBosAktif = nodeId
+	Transisi.pindahKeFile(SCENE_RUANG_BOS)
+
+
+## Id boss di node ruangan boss yang sedang aktif ("" kalau bukan node boss).
+func bosAktif() -> String:
+	if nodeBosAktif < 0 or nodeBosAktif >= petaNode.size():
+		return ""
+	return petaNode[nodeBosAktif].bos
+
+
+## Portrait karakter untuk dialog: sheet animasi idle kalau ada, kalau tidak gambar diam.
+func portraitKarakter(idKarakter: String) -> Texture2D:
+	for path in [DIR_PORTRAIT + idKarakter + "_idle_sheet.png", DIR_PORTRAIT + idKarakter + ".png"]:
+		if ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
 func mulaiKejadianDariPeta(nodeId: int) -> void:
 	idLawanAktif = "node_%d" % nodeId
 	namaLawanAktif = "Chance Event"
