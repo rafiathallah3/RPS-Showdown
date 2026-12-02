@@ -3,12 +3,12 @@
 importer="font_data_bmfont"
 type="FontFile"
 uid="uid://cru3d6a3rwi5x"
-path="res://.godot/imported/font_5x7.fnt-fd5d1037999776697797a6a68d854cc0.fontdata"
+path="res://.godot/imported/font_5x7.fnt-ea282db6fe7ce1ef41ec9c9595fc281a.fontdata"
 
 [deps]
 
-source_file="res://Assets/ui/interact/font_5x7.fnt"
-dest_files=["res://.godot/imported/font_5x7.fnt-fd5d1037999776697797a6a68d854cc0.fontdata"]
+source_file="res://assets/ui/interact/font_5x7.fnt"
+dest_files=["res://.godot/imported/font_5x7.fnt-ea282db6fe7ce1ef41ec9c9595fc281a.fontdata"]
 
 [params]
 

@@ -160,4 +160,4 @@ func _saatInventoryBerubah(_item: ItemData) -> void:
 
 
 func _perbaruiLabelTas() -> void:
-	_labelTas.text = "BAG: %d" % GameState.inventory.size()
+	_labelTas.text = tr("BAG: %d") % GameState.inventory.size()

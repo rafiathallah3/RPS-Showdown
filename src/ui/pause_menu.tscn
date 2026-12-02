@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://src/ui/animated_menu_button.gd" id="b"]
 [ext_resource type="FontFile" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="f"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause/panel_pause.png" id="panel_pause"]
-[ext_resource type="Texture2D" path="res://assets/ui/pause/panel_settings.png" id="panel_settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/i18n/en/pause/panel_settings.png" id="panel_settings"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause/panel_confirm.png" id="panel_confirm"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause/slider_track_x3.png" id="slider_track_x3"]
 [ext_resource type="Texture2D" path="res://assets/ui/pause/slider_fill_x3.png" id="slider_fill_x3"]
@@ -165,9 +165,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -288.0
-offset_top = -204.0
+offset_top = -240.0
 offset_right = 288.0
-offset_bottom = 204.0
+offset_bottom = 240.0
 texture = ExtResource("panel_settings")
 expand_mode = 1
 
@@ -204,12 +204,37 @@ offset_top = 171.0
 offset_right = 528.0
 offset_bottom = 213.0
 
+[node name="LanguageLabel" type="Label" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 258.0
+offset_right = 270.0
+offset_bottom = 288.0
+text = "LANGUAGE"
+
+[node name="LanguageButton" type="Button" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 276.0
+offset_top = 246.0
+offset_right = 528.0
+offset_bottom = 288.0
+auto_translate_mode = 2
+theme_override_colors/font_color = Color(0.769, 0.702, 0.573, 1)
+theme_override_colors/font_hover_color = Color(0.91, 0.87, 0.78, 1)
+theme_override_colors/font_focus_color = Color(0.91, 0.87, 0.78, 1)
+theme_override_colors/font_pressed_color = Color(0.91, 0.87, 0.78, 1)
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/focus = SubResource("focus")
+text = "(  ENGLISH  )"
+
 [node name="BackButton" type="TextureButton" parent="Root/SettingsPanel"]
 layout_mode = 0
 offset_left = 132.0
-offset_top = 252.0
+offset_top = 330.0
 offset_right = 444.0
-offset_bottom = 360.0
+offset_bottom = 438.0
 texture_normal = ExtResource("btn_back_normal")
 ignore_texture_size = true
 stretch_mode = 0

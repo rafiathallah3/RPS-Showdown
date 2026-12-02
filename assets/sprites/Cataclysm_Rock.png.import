@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnnby7c1wqi8p"
-path="res://.godot/imported/Cataclysm_Rock.png-4fc5720dbe9a06a4c3c91f722024ecc2.ctex"
+path="res://.godot/imported/Cataclysm_Rock.png-c558c2ee1721092cdd125fffd78f00f4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Cataclysm_Rock.png"
-dest_files=["res://.godot/imported/Cataclysm_Rock.png-4fc5720dbe9a06a4c3c91f722024ecc2.ctex"]
+source_file="res://assets/sprites/Cataclysm_Rock.png"
+dest_files=["res://.godot/imported/Cataclysm_Rock.png-c558c2ee1721092cdd125fffd78f00f4.ctex"]
 
 [params]
 

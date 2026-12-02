@@ -17,9 +17,15 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Bahasa="*res://src/autoloads/bahasa.gd"
 GameState="*res://src/autoloads/game_state.gd"
 Transisi="*res://src/autoloads/transisi.gd"
 PauseMenu="*res://src/ui/pause_menu.tscn"
+KarakterMenu="*res://src/ui/karakter_menu.gd"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/teks.en.translation", "res://localization/teks.id.translation")
 
 [display]
 

@@ -27,7 +27,7 @@ var nodeSaatIni: int = 0
 
 # ---------- Map generator settings ----------
 ## Total nodes on the map, INCLUDING Start, the first Safe node and the Boss (minimum 3).
-var jumlahNode: int = 8
+var jumlahNode: int = 10
 
 const PETA_PUSAT_X: float = 380.0
 const PETA_START_Y: float = 540.0
@@ -41,6 +41,34 @@ const PETA_JARAK_LAYER_MAX: float = 130.0 # max vertical gap between rows
 const PETA_GOYANG_Y: float = 12.0         # random vertical wobble per node
 const PETA_PELUANG_CABANG: float = 0.35   # chance a node gets a 2nd path upward
 
+## Peta tetap (bentuk dari screenshot versi teman). true = selalu pakai susunan ini,
+## false = pakai generator acak di bawah (buatPeta) seperti biasa. Tipe node tetap diacak.
+var pakaiPetaTetap: bool = true
+## [posisi, koneksi ke atas, isi (opsional)] per node. 0 = Start, 1 = Safe.
+## Isi: "safe" = Safe zone, id di DATA_BOS = node boss. Tanpa isi = node acak (Battle / Chance / Safe).
+## Alur: Start -> Safe -> Valentine (mini-boss) -> 2 baris cabang -> Cataclysm (mini-boss)
+##       -> Safe (istirahat) -> Deus (boss). Final boss Malik W menyusul setelah Deus.
+const PETA_TETAP: Array = [
+	[Vector2(380, 540), [1]],                     # 0 Start
+	[Vector2(380, 430), [2]],                     # 1 Safe
+	[Vector2(530, 320), [3, 4, 5], "valentine"],  # 2 Mini-boss: Valentine (wajib)
+	[Vector2(230, 199), [6]],                     # 3
+	[Vector2(380, 215), [7]],                     # 4
+	[Vector2(680, 220), [8]],                     # 5
+	[Vector2(80, 99), [9]],                       # 6
+	[Vector2(380, 93), [9]],                      # 7
+	[Vector2(530, 95), [9]],                      # 8
+	[Vector2(380, -10), [10], "cataclysm"],       # 9 Mini-boss: Cataclysm (semua cabang bertemu di sini)
+	[Vector2(380, -120), [11], "safe"],           # 10 Safe sebelum boss
+	[Vector2(380, -235), [], "deus"],             # 11 Boss: Deus
+]
+## Boss di peta. "mini" = mini-boss yang jadi karakter playable setelah dikalahkan.
+const DATA_BOS: Dictionary = {
+	"valentine": {"nama": "Valentine", "mini": true},
+	"cataclysm": {"nama": "Cataclysm", "mini": true},
+	"deus": {"nama": "Deus", "mini": false},
+}
+
 ## Random weights for the nodes between Safe and Boss.
 const PETA_BOBOT_TIPE: Dictionary = {
 	MapNodeData.Type.BATTLE: 50,
@@ -52,6 +80,73 @@ var inventory: Array[ItemData] = []
 var opened_chests: Dictionary = {}
 var collected_items: Dictionary = {}
 var read_lore: Dictionary = {}
+
+# ---------- Karakter playable ----------
+signal karakter_berganti(idKarakter: String)
+signal karakter_terbuka(idKarakter: String)
+
+const SCENE_CUTSCENE: String = "res://src/ui/opening_cutscene.tscn"
+const FILE_SIMPAN_KARAKTER: String = "user://karakter.cfg"
+## Urutan = urutan di menu pilih karakter. Iman terbuka dari awal, sisanya dibuka dengan mengalahkan mereka.
+const DATA_KARAKTER: Dictionary = {
+	"iman": {"nama": "Iman", "sheet": "res://assets/sprites/characters/overworld/iman_sheet.png"},
+	"valentine": {"nama": "Valentine", "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png"},
+	"cataclysm": {"nama": "Cataclysm", "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png"},
+}
+const KARAKTER_AWAL: String = "iman"
+
+var karakterTerbuka: Array[String] = [KARAKTER_AWAL]
+var karakterAktif: String = KARAKTER_AWAL
+var karakterLawanAktif: String = ""   # id karakter rival yang sedang dilawan ("" = lawan biasa)
+var notifKarakterBaru: Array[String] = []  # karakter yang baru terbuka, menunggu ditampilkan
+
+
+func _ready() -> void:
+	_muatKarakter()
+
+
+func apakahKarakterTerbuka(idKarakter: String) -> bool:
+	return idKarakter in karakterTerbuka
+
+
+func gantiKarakter(idKarakter: String) -> void:
+	if not apakahKarakterTerbuka(idKarakter) or idKarakter == karakterAktif:
+		return
+	karakterAktif = idKarakter
+	_simpanKarakter()
+	karakter_berganti.emit(idKarakter)
+
+
+## Membuka karakter. Mengembalikan true kalau karakter itu baru terbuka sekarang.
+func bukaKarakter(idKarakter: String) -> bool:
+	if not DATA_KARAKTER.has(idKarakter) or apakahKarakterTerbuka(idKarakter):
+		return false
+	karakterTerbuka.append(idKarakter)
+	notifKarakterBaru.append(idKarakter)
+	_simpanKarakter()
+	karakter_terbuka.emit(idKarakter)
+	return true
+
+
+func _simpanKarakter() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("karakter", "terbuka", karakterTerbuka)
+	cfg.set_value("karakter", "aktif", karakterAktif)
+	cfg.save(FILE_SIMPAN_KARAKTER)
+
+
+func _muatKarakter() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(FILE_SIMPAN_KARAKTER) != OK:
+		return
+	karakterTerbuka.clear()
+	for idKarakter in cfg.get_value("karakter", "terbuka", [KARAKTER_AWAL]):
+		if DATA_KARAKTER.has(idKarakter) and not idKarakter in karakterTerbuka:
+			karakterTerbuka.append(idKarakter)
+	if not KARAKTER_AWAL in karakterTerbuka:
+		karakterTerbuka.push_front(KARAKTER_AWAL)
+	var aktif: String = cfg.get_value("karakter", "aktif", KARAKTER_AWAL)
+	karakterAktif = aktif if aktif in karakterTerbuka else KARAKTER_AWAL
 
 func mulaiPertarungan(idLawan: String, namaLawan: String, posisiPemain: Vector2) -> void:
 	idLawanAktif = idLawan
@@ -76,6 +171,9 @@ func kembaliKeDunia(menang: bool) -> void:
 		tandaiLawanKalah(idLawanAktif)
 	else:
 		adaPosisiTersimpan = false
+	if menang and karakterLawanAktif != "":
+		bukaKarakter(karakterLawanAktif)
+	karakterLawanAktif = ""
 	idLawanAktif = ""
 	namaLawanAktif = ""
 	Transisi.pindahKeFile(SCENE_PETA)
@@ -85,6 +183,7 @@ func resetSemuaData() -> void:
 	adaPosisiTersimpan = false
 	idLawanAktif = ""
 	namaLawanAktif = ""
+	karakterLawanAktif = ""  # karakter yang sudah terbuka TIDAK direset
 	daftarLawanKalah.clear()
 	petaNode.clear()
 	nodeSaatIni = 0
@@ -134,6 +233,9 @@ func pindahDenganLoading(pathScene: String) -> void:
 
 func buatPeta() -> void:
 	petaNode.clear()
+	if pakaiPetaTetap:
+		_buatPetaTetap()
+		return
 
 	var total: int = jumlahNode
 	if total < 3:
@@ -187,6 +289,26 @@ func buatPeta() -> void:
 	for idNode in layerSebelumnya:
 		_tambahKoneksi(idNode, idBoss)
 
+	nodeSaatIni = 0
+	bukaNodeTerhubung()
+
+func _buatPetaTetap() -> void:
+	for i in PETA_TETAP.size():
+		var isi: String = PETA_TETAP[i][2] if PETA_TETAP[i].size() > 2 else ""
+		var tipe: MapNodeData.Type = _acakTipeNode()
+		if i == 0:
+			tipe = MapNodeData.Type.START
+		elif i == 1 or isi == "safe":
+			tipe = MapNodeData.Type.SAFEZONE
+		elif DATA_BOS.has(isi):
+			tipe = MapNodeData.Type.MINIBOSS if DATA_BOS[isi]["mini"] else MapNodeData.Type.BOSS
+		var data := MapNodeData.new(i, tipe, PETA_TETAP[i][0])
+		if DATA_BOS.has(isi):
+			data.bos = isi
+			data.revealed = true   # boss selalu terlihat di peta supaya pemain tahu tujuannya
+		for ke in PETA_TETAP[i][1]:
+			data.connections.append(ke)
+		petaNode.append(data)
 	nodeSaatIni = 0
 	bukaNodeTerhubung()
 
@@ -263,6 +385,13 @@ func pindahKeNode(nodeId: int) -> void:
 func mulaiPertarunganDariPeta(nodeId: int) -> void:
 	idLawanAktif = "node_%d" % nodeId
 	namaLawanAktif = "Encounter"
+	karakterLawanAktif = ""
+	# Node boss: lawan sesuai boss-nya. Mini-boss yang dikalahkan jadi karakter playable.
+	if petaNode.size() > nodeId and DATA_BOS.has(petaNode[nodeId].bos):
+		var bos: String = petaNode[nodeId].bos
+		namaLawanAktif = DATA_BOS[bos]["nama"]
+		if DATA_BOS[bos]["mini"] and DATA_KARAKTER.has(bos):
+			karakterLawanAktif = bos
 	Transisi.pindahKeFile(SCENE_BERTARUNG)
 	
 func mulaiKejadianDariPeta(nodeId: int) -> void:

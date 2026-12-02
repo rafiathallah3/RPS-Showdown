@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdufug3slm7oj"
-path="res://.godot/imported/intro_idle_grid.png-d7e9928e7a1398c4fa67848447636c4e.ctex"
+path="res://.godot/imported/intro_idle_grid.png-87f6f63c6bf56996ac3e8d00efd45eca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/intro/intro_idle_grid.png"
-dest_files=["res://.godot/imported/intro_idle_grid.png-d7e9928e7a1398c4fa67848447636c4e.ctex"]
+source_file="res://assets/ui/intro/intro_idle_grid.png"
+dest_files=["res://.godot/imported/intro_idle_grid.png-87f6f63c6bf56996ac3e8d00efd45eca.ctex"]
 
 [params]
 

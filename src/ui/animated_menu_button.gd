@@ -39,6 +39,13 @@ func _ready() -> void:
 	pressed.connect(_onDitekan)
 
 
+## Dipanggil autoload Bahasa setelah gambar tombol ditukar ke versi bahasa lain.
+func muatUlangSheet() -> void:
+	_framesHover = _potongSheet(hover_sheet, hover_frames)
+	_framesPressed = _potongSheet(pressed_sheet, pressed_frames)
+	_tampilkanFrame()
+
+
 func _potongSheet(sheet: Texture2D, jumlah: int) -> Array[Texture2D]:
 	var hasil: Array[Texture2D] = []
 	if sheet == null:

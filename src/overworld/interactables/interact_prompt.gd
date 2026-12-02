@@ -57,7 +57,7 @@ func _gambar(file: String) -> TextureRect:
 
 
 func tampilkan(teks: String) -> void:
-	_label.text = teks.to_upper()
+	_label.text = tr(teks).to_upper()
 	var lebarTeks: float = _label.get_theme_font("font").get_string_size(_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 7).x - 1.0
 	_lebar = 18.0 + lebarTeks + 5.0
 	_gelembung.size = Vector2(_lebar, 17)

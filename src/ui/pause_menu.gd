@@ -7,6 +7,7 @@ const TANPA_PAUSE: Array[String] = [
 	"res://src/ui/intro.tscn",
 	"res://src/ui/main_menu.tscn",
 	"res://src/ui/loading_screen.tscn",
+	"res://src/ui/opening_cutscene.tscn",
 ]
 
 @onready var isi: Control = $Root
@@ -21,6 +22,7 @@ const TANPA_PAUSE: Array[String] = [
 @onready var tombolTidak: AnimatedMenuButton = $Root/ConfirmPanel/NoButton
 @onready var sliderVolume: HSlider = $Root/SettingsPanel/VolumeSlider
 @onready var cekFullscreen: CheckButton = $Root/SettingsPanel/FullscreenCheck
+@onready var tombolBahasa: Button = $Root/SettingsPanel/LanguageButton
 
 var _fokusSebelumnya: Control = null   # fokus milik gameplay, dikembalikan saat lanjut
 var _keluarKeMenu: bool = false
@@ -36,6 +38,10 @@ func _ready() -> void:
 	tombolTidak.activated.connect(_jikaPanel.bind(panelYakin, _kePanelUtama.bind(tombolMenu)))
 	sliderVolume.value_changed.connect(_onVolumeBerubah)
 	cekFullscreen.toggled.connect(_onFullscreen)
+	tombolBahasa.pressed.connect(Bahasa.berikutnya)
+	tombolBahasa.gui_input.connect(_onInputBahasa)
+	Bahasa.bahasa_berganti.connect(_perbaruiBahasa)
+	_perbaruiBahasa()
 	get_tree().scene_changed.connect(_onSceneBerganti)
 
 
@@ -158,3 +164,17 @@ func _onVolumeBerubah(nilai: float) -> void:
 
 func _onFullscreen(aktif: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if aktif else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _perbaruiBahasa(_kode: String = "") -> void:
+	tombolBahasa.text = "(  %s  )" % Bahasa.namaBahasa()
+
+
+## Kiri / kanan di tombol bahasa langsung mengganti bahasa.
+func _onInputBahasa(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_left"):
+		Bahasa.berikutnya(-1)
+		tombolBahasa.accept_event()
+	elif event.is_action_pressed("ui_right"):
+		Bahasa.berikutnya(1)
+		tombolBahasa.accept_event()

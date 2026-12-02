@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 
 func _perbaruiVisual() -> void:
 	if item_data != null:
-		prompt_text = "Grab %s" % item_data.display_name
+		prompt_text = tr("Grab %s") % item_data.display_name
 		if item_data.icon != null:
 			_sprite.texture = item_data.icon
 			var ukuranTekstur := item_data.icon.get_size()
@@ -92,5 +92,5 @@ func interact(_player: Node2D, room: Node) -> void:
 		GameState.add_item(item_data)
 		if room != null and room.has_method("show_toast"):
 			var teksTier := " [%s]" % item_data.get_tier_name() if item_data.tier != null else ""
-			room.show_toast("Picked up %s%s" % [item_data.display_name, teksTier])
+			room.show_toast(tr("Picked up %s%s") % [item_data.display_name, teksTier])
 	queue_free()

@@ -10,6 +10,7 @@ extends Control
 @onready var panelKredit: TextureRect = $CreditsPanel
 @onready var sliderVolume: HSlider = $SettingsPanel/Margin/VBox/VolumeRow/VolumeSlider
 @onready var cekFullscreen: CheckButton = $SettingsPanel/Margin/VBox/FullscreenRow/FullscreenCheck
+@onready var tombolBahasa: Button = $SettingsPanel/Margin/VBox/LanguageRow/LanguageButton
 @onready var kembaliSetting: AnimatedMenuButton = $SettingsPanel/Margin/VBox/BackButton
 @onready var kembaliKredit: AnimatedMenuButton = $CreditsPanel/Margin/VBox/BackButton
 
@@ -28,6 +29,10 @@ func _ready() -> void:
 	sliderVolume.value_changed.connect(_onVolumeBerubah)
 	cekFullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 	cekFullscreen.toggled.connect(_onFullscreen)
+	tombolBahasa.pressed.connect(Bahasa.berikutnya)
+	tombolBahasa.gui_input.connect(_onInputBahasa)
+	Bahasa.bahasa_berganti.connect(_perbaruiBahasa)
+	_perbaruiBahasa()
 	panelSetting.hide()
 	panelKredit.hide()
 
@@ -54,7 +59,7 @@ func _onMain() -> void:
 	if Transisi.sedangTransisi:
 		return
 	GameState.resetSemuaData()
-	GameState.pindahDenganLoading(GameState.SCENE_DUNIA)
+	GameState.pindahDenganLoading(GameState.SCENE_CUTSCENE)  # loading -> cutscene lore -> peta
 
 
 func _onSetting() -> void:
@@ -96,3 +101,17 @@ func _onVolumeBerubah(nilai: float) -> void:
 
 func _onFullscreen(aktif: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if aktif else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _perbaruiBahasa(_kode: String = "") -> void:
+	tombolBahasa.text = "(  %s  )" % Bahasa.namaBahasa()
+
+
+## Kiri / kanan di tombol bahasa langsung mengganti bahasa.
+func _onInputBahasa(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_left"):
+		Bahasa.berikutnya(-1)
+		tombolBahasa.accept_event()
+	elif event.is_action_pressed("ui_right"):
+		Bahasa.berikutnya(1)
+		tombolBahasa.accept_event()

@@ -1,0 +1,118 @@
+keys,en,id
+VOLUME,VOLUME,VOLUME
+FULLSCREEN,FULLSCREEN,LAYAR PENUH
+LANGUAGE,LANGUAGE,BAHASA
+MADE BY TEAM FRAGZ,MADE BY TEAM FRAGZ,DIBUAT OLEH TIM FRAGZ
+"BACK TO THE MAIN MENU?
+THIS RUN WILL BE LOST.","BACK TO THE MAIN MENU?
+THIS RUN WILL BE LOST.","KEMBALI KE MENU UTAMA?
+PROGRES RUN INI AKAN HILANG."
+SPACE  NEXT      ESC  SKIP,SPACE  NEXT      ESC  SKIP,SPACE  LANJUT      ESC  LEWATI
+"Once, the world settled every quarrel with fire and steel.","Once, the world settled every quarrel with fire and steel.","Dulu, dunia menyelesaikan setiap pertikaian dengan api dan baja."
+"In the ashes, a child made one wish: let no one die fighting again.","In the ashes, a child made one wish: let no one die fighting again.","Di tengah abu, seorang anak mengucap satu doa: jangan ada lagi yang mati karena bertarung."
+Something far beyond the stars heard it.,Something far beyond the stars heard it.,Sesuatu yang jauh di luar bintang-bintang mendengarnya.
+And it answered. The world was rewritten.,And it answered. The world was rewritten.,Dan ia menjawab. Dunia pun ditulis ulang.
+"Guns, blades, bombs... they all still exist. None of them work.","Guns, blades, bombs... they all still exist. None of them work.","Senjata api, pedang, bom... semuanya masih ada. Tak satu pun bisa dipakai."
+"Now every feud, every fight, every war is decided by a single hand.","Now every feud, every fight, every war is decided by a single hand.","Kini setiap perseteruan, setiap perkelahian, setiap perang ditentukan oleh satu tangan."
+Start,Start,Mulai
+Battle,Battle,Duel
+Safe,Safe,Aman
+Chance,Chance,Peluang
+BOSS,BOSS,BOS
+WASD: MOVE   //   E / SPACE: INTERACT,WASD: MOVE   //   E / SPACE: INTERACT,WASD: GERAK   //   E / SPACE: INTERAKSI
+BAG: %d,BAG: %d,TAS: %d
+ABANDONED SHOP,ABANDONED SHOP,TOKO TERBENGKALAI
+BACK ALLEY,BACK ALLEY,GANG BELAKANG
+ROOFTOP COURTYARD,ROOFTOP COURTYARD,HALAMAN ATAP
+CHANCE ROOM,CHANCE ROOM,RUANG PELUANG
+SQUARE ROOM,SQUARE ROOM,RUANG KOTAK
+[ SALVAGE LOG // RECOVERED RECORD ],[ SALVAGE LOG // RECOVERED RECORD ],[ CATATAN RONGSOKAN // ARSIP DITEMUKAN ]
+[E / ESC] CLOSE FILE,[E / ESC] CLOSE FILE,[E / ESC] TUTUP BERKAS
+Press E to interact,Press E to interact,Tekan E untuk berinteraksi
+EXIT,EXIT,KELUAR
+Open Chest,Open Chest,Buka Peti
+Read Note,Read Note,Baca Catatan
+Leave Area,Leave Area,Tinggalkan Area
+Grab Item,Grab Item,Ambil Item
+Grab %s,Grab %s,Ambil %s
+Interact,Interact,Interaksi
+The chest is empty.,The chest is empty.,Petinya kosong.
+Picked up %s%s,Picked up %s%s,Mendapat %s%s
+TORN NOTE,TORN NOTE,CATATAN SOBEK
+Someone left this here in a hurry...,Someone left this here in a hurry...,Seseorang meninggalkan ini dengan terburu-buru...
+DUSTY SHOP LEDGER,DUSTY SHOP LEDGER,BUKU KAS TOKO BERDEBU
+Final Entry: Everyone traded their best relics for a shot at the Boss tower. Nobody came back to settle their tabs. Take whatever's left in the crates.,Final Entry: Everyone traded their best relics for a shot at the Boss tower. Nobody came back to settle their tabs. Take whatever's left in the crates.,Catatan Terakhir: Semua orang menukar relik terbaik mereka demi kesempatan menantang menara Boss. Tak satu pun kembali untuk melunasi utangnya. Ambil saja apa yang tersisa di peti-peti.
+FOLDED POSTSCRIPT,FOLDED POSTSCRIPT,CATATAN TAMBAHAN TERLIPAT
+The hourglass still ticks backwards when you hold it near the Upgrader wheel. Don't sell it cheap.,The hourglass still ticks backwards when you hold it near the Upgrader wheel. Don't sell it cheap.,Jam pasir itu masih berdetak mundur kalau kamu memegangnya di dekat roda Upgrader. Jangan dijual murah.
+CHALK-SMUDGED FLYER,CHALK-SMUDGED FLYER,SELEBARAN BERNODA KAPUR
+Rule #1 of the Back Alley: never throw Rock twice against the locals. They count your knuckles before you even raise your hand.,Rule #1 of the Back Alley: never throw Rock twice against the locals. They count your knuckles before you even raise your hand.,Aturan #1 di Gang Belakang: jangan pernah mengeluarkan Batu dua kali melawan warga sini. Mereka sudah menghitung buku jarimu sebelum kamu mengangkat tangan.
+COURIER'S RECEIPT,COURIER'S RECEIPT,STRUK KURIR
+"Dropped two crates by the north brick wall before the sirens rolled in. If you find the bat, keep it—you'll need the leverage at the Upgrader.","Dropped two crates by the north brick wall before the sirens rolled in. If you find the bat, keep it—you'll need the leverage at the Upgrader.","Kutaruh dua peti di dekat tembok bata utara sebelum sirene datang. Kalau kamu menemukan tongkat bisbolnya, simpan—kamu butuh itu sebagai modal di Upgrader."
+WEATHER-WORN FIELD LOG,WEATHER-WORN FIELD LOG,CATATAN LAPANGAN USANG
+From up here you can see every district node lit up like a circuit board. The tournament isn't just a game—it's how the city decides who gets to climb higher.,From up here you can see every district node lit up like a circuit board. The tournament isn't just a game—it's how the city decides who gets to climb higher.,Dari atas sini kamu bisa melihat setiap node distrik menyala seperti papan sirkuit. Turnamen ini bukan sekadar permainan—inilah cara kota memutuskan siapa yang boleh naik lebih tinggi.
+SCRATCHED NOTE,SCRATCHED NOTE,CATATAN TERGORES
+Open the center crate before you leave. Whoever stashed that loot wanted the next challenger to stand a fighting chance.,Open the center crate before you leave. Whoever stashed that loot wanted the next challenger to stand a fighting chance.,Buka peti yang di tengah sebelum kamu pergi. Siapa pun yang menyimpan loot itu ingin penantang berikutnya punya peluang untuk menang.
+CHOOSE YOUR FIGHTER,CHOOSE YOUR FIGHTER,PILIH PETARUNGMU
+A / D  SELECT     E  CONFIRM     C  CLOSE,A / D  SELECT     E  CONFIRM     C  CLOSE,A / D  PILIH     E  KONFIRMASI     C  TUTUP
+[C] CHARACTER,[C] CHARACTER,[C] KARAKTER
+PLAYING,PLAYING,DIMAINKAN
+READY,READY,SIAP
+"LOCKED
+BEAT THEM IN BATTLE","LOCKED
+BEAT THEM IN BATTLE","TERKUNCI
+KALAHKAN DIA DULU"
+NEW CHARACTER UNLOCKED,NEW CHARACTER UNLOCKED,KARAKTER BARU TERBUKA
+Press [C] to switch character,Press [C] to switch character,Tekan [C] untuk ganti karakter
+YOU,YOU,KAMU
+ENEMY,ENEMY,MUSUH
+ROUND %d,ROUND %d,RONDE %d
+CHOOSE YOUR HAND  (1 / 2 / 3),CHOOSE YOUR HAND  (1 / 2 / 3),PILIH TANGANMU  (1 / 2 / 3)
+ROCK,ROCK,BATU
+PAPER,PAPER,KERTAS
+SCISSORS,SCISSORS,GUNTING
+Rock (Hotkey: 1),Rock (Hotkey: 1),Batu (Tombol: 1)
+Paper (Hotkey: 2),Paper (Hotkey: 2),Kertas (Tombol: 2)
+Scissors (Hotkey: 3),Scissors (Hotkey: 3),Gunting (Tombol: 3)
+SCAVENGED GEAR (1X PER MATCH),SCAVENGED GEAR (1X PER MATCH),PERALATAN RONGSOKAN (1X PER DUEL)
+VICTORY,VICTORY,MENANG
+DEFEAT,DEFEAT,KALAH
+THE WASTELAND CLAIMS ANOTHER.,THE WASTELAND CLAIMS ANOTHER.,TANAH TANDUS MENELAN SATU KORBAN LAGI.
+YOUR BONES STAY IN THE ALLEY.,YOUR BONES STAY IN THE ALLEY.,TULANGMU TERTINGGAL DI GANG INI.
+PLAY AGAIN,PLAY AGAIN,MAIN LAGI
+RETURN TO WORLD,RETURN TO WORLD,KEMBALI KE DUNIA
+REMATCH,REMATCH,TANDING ULANG
+SPENT,SPENT,TERPAKAI
+BASEBALL BAT,BASEBALL BAT,TONGKAT BISBOL
+HOURGLASS,HOURGLASS,JAM PASIR
+LOVE LETTER,LOVE LETTER,SURAT CINTA
+RUSTY KNIFE,RUSTY KNIFE,PISAU BERKARAT
+RELIC,RELIC,RELIK
++%dS TIME,+%dS TIME,+%dD WAKTU
+PEEK,PEEK,INTIP
+BLEED +1,BLEED +1,BERDARAH +1
+Baseball Bat: Deal 2x damage if you win this round.,Baseball Bat: Deal 2x damage if you win this round.,Tongkat Bisbol: Beri 2x damage kalau kamu menang ronde ini.
+Broken Hourglass: Add +%d seconds to the round timer.,Broken Hourglass: Add +%d seconds to the round timer.,Jam Pasir Retak: Tambah +%d detik ke waktu ronde.
+Es Teh Manis: Heal +1 HP immediately.,Es Teh Manis: Heal +1 HP immediately.,Es Teh Manis: Pulihkan +1 HP seketika.
+Expired Love Letter: Distract the enemy to peek their move.,Expired Love Letter: Distract the enemy to peek their move.,Surat Cinta Kedaluwarsa: Alihkan perhatian musuh untuk mengintip gerakannya.
+Rusty Knife: Winning this round inflicts Bleed (-1 HP next round).,Rusty Knife: Winning this round inflicts Bleed (-1 HP next round).,Pisau Berkarat: Menang ronde ini membuat musuh Berdarah (-1 HP ronde berikutnya).
+Deal 2x damage if you win this round.,Deal 2x damage if you win this round.,Beri 2x damage kalau kamu menang ronde ini.
+BLEED TICKS! ENEMY -1 HP,BLEED TICKS! ENEMY -1 HP,PENDARAHAN! MUSUH -1 HP
+ARMED!,ARMED!,SIAGA!
+2X DAMAGE ARMED! WIN THIS CLASH!,2X DAMAGE ARMED! WIN THIS CLASH!,2X DAMAGE SIAGA! MENANGKAN BENTROKAN INI!
++%dS!,+%dS!,+%dD!
+TIME WARPED! +%d SECONDS,TIME WARPED! +%d SECONDS,WAKTU MELENGKUNG! +%d DETIK
+HP IS ALREADY FULL!,HP IS ALREADY FULL!,HP SUDAH PENUH!
+ES TEH MANIS! +1 HP RESTORED,ES TEH MANIS! +1 HP RESTORED,ES TEH MANIS! +1 HP PULIH
+PEEKED,PEEKED,TERINTIP
+PEEK: %s,PEEK: %s,INTIP: %s
+ENEMY DISTRACTED! LIKELY %s,ENEMY DISTRACTED! LIKELY %s,MUSUH TERALIHKAN! KEMUNGKINAN %s
+BLEED!,BLEED!,BERDARAH!
+RUSTY BLADE COATED! WIN TO INFLICT BLEED,RUSTY BLADE COATED! WIN TO INFLICT BLEED,PISAU KARATAN SIAP! MENANG UNTUK MEMBUAT BERDARAH
+TOO SLOW! -1 HP,TOO SLOW! -1 HP,TERLALU LAMBAT! -1 HP
+DRAW!,DRAW!,SERI!
+SMASH! -2 HP,SMASH! -2 HP,HANTAM! -2 HP
+SLASH! -1 HP + BLEED,SLASH! -1 HP + BLEED,TEBAS! -1 HP + BERDARAH
+HIT! -1 HP,HIT! -1 HP,KENA! -1 HP
+CRUSHED! -1 HP,CRUSHED! -1 HP,REMUK! -1 HP
+ENCOUNTER,ENCOUNTER,MUSUH
+CHANCE EVENT,CHANCE EVENT,KEJADIAN PELUANG

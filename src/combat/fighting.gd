@@ -351,8 +351,8 @@ func _get_combat_item_defs() -> Array[Dictionary]:
 			{
 				"kind": "hourglass",
 				"name": "HOURGLASS",
-				"short": "+%dS TIME" % hourglass_bonus_time,
-				"tooltip": "Broken Hourglass: Add +%d seconds to the round timer." % hourglass_bonus_time,
+				"short": tr("+%dS TIME") % hourglass_bonus_time,
+				"tooltip": tr("Broken Hourglass: Add +%d seconds to the round timer.") % hourglass_bonus_time,
 				"icon": TEX_HOURGLASS,
 				"sheet": SHEET_HOURGLASS,
 				"frames": 8,
@@ -396,8 +396,8 @@ func _item_data_to_def(item: ItemData) -> Dictionary:
 		return {
 			"kind": "hourglass",
 			"name": "HOURGLASS",
-			"short": "+%dS TIME" % hourglass_bonus_time,
-			"tooltip": "Broken Hourglass: Add +%d seconds to the round timer." % hourglass_bonus_time,
+			"short": tr("+%dS TIME") % hourglass_bonus_time,
+			"tooltip": tr("Broken Hourglass: Add +%d seconds to the round timer.") % hourglass_bonus_time,
 			"icon": item.icon if item.icon != null else TEX_HOURGLASS,
 			"sheet": SHEET_HOURGLASS,
 			"frames": 8,
@@ -601,7 +601,7 @@ func start_round(play_intro: bool = false) -> void:
 	player_outline.visible = false
 	enemy_outline.visible = false
 
-	round_label.text = "ROUND %d" % round_number
+	round_label.text = tr("ROUND %d") % round_number
 	player_reveal_icon.texture = ICON_UNKNOWN
 	player_reveal_label.text = "READY"
 	enemy_reveal_icon.texture = ICON_UNKNOWN
@@ -685,9 +685,9 @@ func _on_item_slot_pressed(idx: int) -> void:
 			slot["used"] = true
 			slot["button"].disabled = true
 			round_timer.start(round_timer.time_left + hourglass_bonus_time)
-			slot["label"].text = "+%dS!" % hourglass_bonus_time
+			slot["label"].text = tr("+%dS!") % hourglass_bonus_time
 			slot["label"].add_theme_color_override("font_color", COL_TEXT_AMBER)
-			item_status_label.text = "TIME WARPED! +%d SECONDS" % hourglass_bonus_time
+			item_status_label.text = tr("TIME WARPED! +%d SECONDS") % hourglass_bonus_time
 			item_status_label.add_theme_color_override("font_color", COL_TEXT_AMBER)
 			_pop_control(countdown_panel)
 		"esteh":
@@ -708,15 +708,15 @@ func _on_item_slot_pressed(idx: int) -> void:
 			slot["used"] = true
 			slot["button"].disabled = true
 			var pct: int = randi_range(65, 95)
-			var hint: String = "%s (%d%%)" % [_choice_to_name(enemy_choice), pct]
+			var hint: String = "%s (%d%%)" % [tr(_choice_to_name(enemy_choice)), pct]
 			slot["label"].text = "PEEKED"
 			slot["label"].add_theme_color_override("font_color", COL_TEXT_AMBER)
-			peek_badge.text = "PEEK: %s" % hint
+			peek_badge.text = tr("PEEK: %s") % hint
 			peek_badge.visible = true
 			enemy_outline.texture = _choice_to_arm_texture(enemy_choice)
 			enemy_outline.visible = true
 			_pop_control(peek_badge)
-			item_status_label.text = "ENEMY DISTRACTED! LIKELY %s" % hint
+			item_status_label.text = tr("ENEMY DISTRACTED! LIKELY %s") % hint
 			item_status_label.add_theme_color_override("font_color", COL_TEXT_AMBER)
 		"knife":
 			slot["used"] = true
@@ -852,7 +852,7 @@ func _play_round_reset_transition() -> void:
 		enemy_arm.self_modulate = COL_ARM_ENEMY
 		player_outline.visible = false
 		enemy_outline.visible = false
-		round_label.text = "ROUND %d" % round_number
+		round_label.text = tr("ROUND %d") % round_number
 		countdown_label.text = str(round_time)
 		countdown_label.add_theme_color_override("font_color", COL_TEXT_BONE)
 		player_reveal_icon.texture = ICON_UNKNOWN

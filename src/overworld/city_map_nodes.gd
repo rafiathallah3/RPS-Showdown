@@ -7,6 +7,7 @@ extends Control
 ## Space kept free around the map (so nodes never touch the screen edge).
 const MARGIN_PETA: Vector2 = Vector2(30, 30)
 const UKURAN_NODE: float = 80.0
+const SKALA_NODE_BOS: float = 1.4
 
 # Set by hitungSkalaPeta(): 1.0 = normal size, smaller = map is shrunk to fit the screen.
 var skalaPeta: float = 1.0
@@ -74,13 +75,18 @@ func drawConnectionLine(fromPos: Vector2, toPos: Vector2) -> void:
 func createNodeButton(mapNode: MapNodeData) -> void:
 	var button := Button.new()
 	var nodeSize := Vector2(UKURAN_NODE, UKURAN_NODE) * skalaPeta
+	if GameState.DATA_BOS.has(mapNode.bos):
+		nodeSize *= SKALA_NODE_BOS   # node boss lebih besar supaya menonjol
 	button.position = posisiLayar(mapNode.position) - nodeSize * 0.5
 	button.size = nodeSize
 	button.add_theme_font_size_override("font_size", maxi(8, int(button.get_theme_font_size("font_size") * skalaPeta)))
 
 	var isCleared: bool = GameState.apakahLawanKalah("node_%d" % mapNode.id)
 
-	if mapNode.revealed:
+	if mapNode.revealed and GameState.DATA_BOS.has(mapNode.bos):
+		button.text = GameState.DATA_BOS[mapNode.bos]["nama"].to_upper()   # nama boss di node-nya
+		applyNodeStyle(button, getColorForType(mapNode.type))
+	elif mapNode.revealed:
 		button.text = getLabelForType(mapNode.type)
 		applyNodeStyle(button, getColorForType(mapNode.type))
 	else:
@@ -100,7 +106,7 @@ func applyNodeStyle(button: Button, color: Color) -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
 	var borderTebal: int = maxi(1, roundi(3.0 * skalaPeta))
-	style.set_corner_radius_all(int(UKURAN_NODE * 0.5 * skalaPeta))
+	style.set_corner_radius_all(int(UKURAN_NODE * SKALA_NODE_BOS * skalaPeta))
 	style.border_width_left = borderTebal
 	style.border_width_right = borderTebal
 	style.border_width_top = borderTebal
@@ -128,6 +134,7 @@ func getColorForType(type: MapNodeData.Type) -> Color:
 		MapNodeData.Type.SAFEZONE: return Color(0.2, 0.75, 0.3)
 		MapNodeData.Type.CHANCE: return Color(0.9, 0.8, 0.2)
 		MapNodeData.Type.BOSS: return Color(0.5, 0.05, 0.05)
+		MapNodeData.Type.MINIBOSS: return Color(0.45, 0.12, 0.35)
 	return Color.GRAY
 
 func _onNodeButtonPressed(nodeId: int) -> void:
@@ -135,7 +142,7 @@ func _onNodeButtonPressed(nodeId: int) -> void:
 	var nodeType: MapNodeData.Type = GameState.petaNode[nodeId].type
 
 	match nodeType:
-		MapNodeData.Type.BATTLE, MapNodeData.Type.BOSS:
+		MapNodeData.Type.BATTLE, MapNodeData.Type.BOSS, MapNodeData.Type.MINIBOSS:
 			GameState.mulaiPertarunganDariPeta(nodeId)
 		MapNodeData.Type.SAFEZONE:
 			var room_idx := nodeId % GameState.ROOM_SCENES.size()

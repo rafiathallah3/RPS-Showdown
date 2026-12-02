@@ -12,15 +12,23 @@ const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables
 var _sudahTerbuka: bool = false
 var _kunciLengkap: String = ""
 
-@onready var _tutupTertutup: ColorRect = $Body/LidClosed
-@onready var _tutupTerbuka: ColorRect = $Body/LidOpen
-@onready var _pengait: ColorRect = $Body/Latch
+## Sprite pixel art peti (26x28 per frame): "idle" = goyang + bercahaya, "open" = tutup terbuka.
+const SHEET_IDLE: Texture2D = preload("res://assets/sprites/chest/chest_idle_sheet.png")
+const SHEET_BUKA: Texture2D = preload("res://assets/sprites/chest/chest_open_sheet.png")
+const UKURAN_FRAME_PETI := Vector2(26, 28)
+const DURASI_IDLE: Array[float] = [0.26, 0.22, 0.22, 0.22, 0.08, 0.08, 0.09, 0.22, 0.11, 0.11, 0.4]
+const DURASI_BUKA: Array[float] = [0.07, 0.12, 0.1]
+
 @onready var _badan: Node2D = $Body
+@onready var _sprite: AnimatedSprite2D = $Body/Sprite
 
 
 func _ready() -> void:
 	prompt_text = "Open Chest"
 	super._ready()
+	_sprite.sprite_frames = _buatFrames()
+	_sprite.play("idle")
+	_sprite.frame = randi() % DURASI_IDLE.size()   # supaya peti-peti di satu ruangan tidak goyang bersamaan
 	var idRuang := _ambilIdRuang()
 	_kunciLengkap = "%s:%s" % [idRuang, chest_id]
 
@@ -38,13 +46,31 @@ func _ambilIdRuang() -> String:
 	return "default_room"
 
 
-func _aturVisualTerbuka() -> void:
+func _buatFrames() -> SpriteFrames:
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	for data in [["idle", SHEET_IDLE, DURASI_IDLE, true], ["open", SHEET_BUKA, DURASI_BUKA, false]]:
+		var nama: String = data[0]
+		sf.add_animation(nama)
+		sf.set_animation_speed(nama, 10.0)   # durasi frame = detik * 10
+		sf.set_animation_loop(nama, data[3])
+		var durasi: Array[float] = data[2]
+		for i in durasi.size():
+			var atlas := AtlasTexture.new()
+			atlas.atlas = data[1]
+			atlas.region = Rect2(Vector2(i * UKURAN_FRAME_PETI.x, 0), UKURAN_FRAME_PETI)
+			sf.add_frame(nama, atlas, durasi[i] * 10.0)
+	return sf
+
+
+## animasi = true saat dibuka sekarang; false saat peti sudah terbuka dari sebelumnya.
+func _aturVisualTerbuka(animasi: bool = false) -> void:
 	_sudahTerbuka = true
 	is_interactable = false
 	set_highlighted(false)
-	_tutupTertutup.visible = false
-	_pengait.visible = false
-	_tutupTerbuka.visible = true
+	_sprite.play("open")
+	if not animasi:
+		_sprite.frame = DURASI_BUKA.size() - 1
 
 
 func _pulihkanLootBelumDiambil() -> void:
@@ -70,7 +96,7 @@ func interact(_player: Node2D, room: Node) -> void:
 	if _sudahTerbuka or not is_interactable:
 		return
 
-	_aturVisualTerbuka()
+	_aturVisualTerbuka(true)
 	GameState.mark_chest_opened(_kunciLengkap)
 
 	# Animasi pop singkat pada badan peti saat dibuka

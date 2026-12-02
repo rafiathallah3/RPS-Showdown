@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dmwscgrb6ruyv"
+
+[deps]
+
+files=["res://localization/teks.en.translation", "res://localization/teks.id.translation"]
+
+source_file="res://localization/teks.csv"
+dest_files=["res://localization/teks.en.translation", "res://localization/teks.id.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
