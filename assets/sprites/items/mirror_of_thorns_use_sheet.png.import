@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bslkddlpeg645"
-path="res://.godot/imported/mirror_of_thorns_use_sheet.png-c1063ecba85af0b7ac5de90589092590.ctex"
+path="res://.godot/imported/mirror_of_thorns_use_sheet.png-858e2e083524ab05daad609f39d7677d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/mirror_of_thorns_use_sheet.png"
-dest_files=["res://.godot/imported/mirror_of_thorns_use_sheet.png-c1063ecba85af0b7ac5de90589092590.ctex"]
+source_file="res://Assets/sprites/items/mirror_of_thorns_use_sheet.png"
+dest_files=["res://.godot/imported/mirror_of_thorns_use_sheet.png-858e2e083524ab05daad609f39d7677d.ctex"]
 
 [params]
 

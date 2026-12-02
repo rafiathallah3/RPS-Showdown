@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://yrodrg411pdr"
-path="res://.godot/imported/the_forbidden_indomie_use_sheet.png-9da5e73028bf754804d1acddaebe2f19.ctex"
+path="res://.godot/imported/the_forbidden_indomie_use_sheet.png-730ba87a8cff514ca78a800bf5e50ffc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/the_forbidden_indomie_use_sheet.png"
-dest_files=["res://.godot/imported/the_forbidden_indomie_use_sheet.png-9da5e73028bf754804d1acddaebe2f19.ctex"]
+source_file="res://Assets/sprites/items/the_forbidden_indomie_use_sheet.png"
+dest_files=["res://.godot/imported/the_forbidden_indomie_use_sheet.png-730ba87a8cff514ca78a800bf5e50ffc.ctex"]
 
 [params]
 

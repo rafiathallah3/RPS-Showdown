@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0gw4cbqel2xq"
-path="res://.godot/imported/Iman_Shoot.png-e05a8f6cbbf96948ad508c4ef471a446.ctex"
+uid="uid://cagtjqkku1njb"
+path="res://.godot/imported/Iman_Shoot.png-7cc7f583904c428d5856524d38ed75ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Iman_Shoot.png"
-dest_files=["res://.godot/imported/Iman_Shoot.png-e05a8f6cbbf96948ad508c4ef471a446.ctex"]
+source_file="res://Assets/sprites/Iman_Shoot.png"
+dest_files=["res://.godot/imported/Iman_Shoot.png-7cc7f583904c428d5856524d38ed75ae.ctex"]
 
 [params]
 

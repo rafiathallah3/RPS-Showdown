@@ -25,19 +25,19 @@ func _get_events() -> Array[Dictionary]:
 			"id": "kick",
 			"label": "KICKED FROM THE GAME!",
 			# PERCENTAGE: ~33.3% (33.4 out of 100.0 total chance)
-			"chance": 0,
+			"chance": 33.3,
 		},
 		{
 			"id": "back_to_map",
 			"label": "Returned to the world map.",
 			# PERCENTAGE: ~33.3% (33.3 out of 100.0 total chance)
-			"chance": 0,
+			"chance": 33.3,
 		},
 		{
 			"id": "battle",
 			"label": "AMBUSH! Turns into a battle!",
 			# PERCENTAGE: ~33.3% (33.3 out of 100.0 total chance)
-			"chance": 100,
+			"chance": 33.3,
 		},
 
 		# --- ADD MORE EVENTS HERE LATER ---
