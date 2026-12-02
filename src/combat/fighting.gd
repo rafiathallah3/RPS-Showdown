@@ -27,6 +27,8 @@ const SHEET_BAT: Texture2D = preload("res://assets/sprites/items/baseball_bat_id
 const SHEET_HOURGLASS: Texture2D = preload("res://assets/sprites/items/broken_hourglass_idle_sheet.png")
 const SHEET_KNIFE: Texture2D = preload("res://assets/sprites/items/rusted_knife_sheet.png")
 
+const ItemUseFx := preload("res://src/combat/item_use_fx.gd")
+
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
 
 # Palette (Isaac / Mewgenics dark post-apocalyptic wasteland)
@@ -725,6 +727,22 @@ func _on_item_slot_pressed(idx: int) -> void:
 			item_status_label.text = "RUSTY BLADE COATED! WIN TO INFLICT BLEED"
 			item_status_label.add_theme_color_override("font_color", COL_TEXT_BLOOD)
 			player_arm.self_modulate = Color(1.15, 0.82, 0.72, 1.0)
+
+	if slot["used"]:
+		_play_item_use_fx(slot["def"]["name"])
+
+
+func _play_item_use_fx(item_name: String) -> void:
+	var sheet: Texture2D = ItemUseFx.cari_sheet(item_name)
+	if sheet == null:
+		return
+	var previous: Node = arena_stage.get_node_or_null(ItemUseFx.NAMA_NODE)
+	if previous != null:
+		arena_stage.remove_child(previous)
+		previous.queue_free()
+	var fx := ItemUseFx.new()
+	arena_stage.add_child(fx)
+	fx.putar(sheet, arena_stage.size * Vector2(0.5, 0.64))
 
 
 func _on_round_timer_timeout() -> void:

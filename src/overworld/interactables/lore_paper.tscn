@@ -1,9 +1,47 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/overworld/interactables/lore_paper.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/ui/lore/paper_floor.png" id="2_page"]
+[ext_resource type="Texture2D" path="res://assets/ui/lore/unread_sheet.png" id="3_unread"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lore"]
 radius = 28.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u0"]
+atlas = ExtResource("3_unread")
+region = Rect2(0, 0, 9, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u1"]
+atlas = ExtResource("3_unread")
+region = Rect2(9, 0, 9, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u2"]
+atlas = ExtResource("3_unread")
+region = Rect2(18, 0, 9, 11)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u3"]
+atlas = ExtResource("3_unread")
+region = Rect2(27, 0, 9, 11)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_unread"]
+animations = [{
+"frames": [{
+"duration": 1.1,
+"texture": SubResource("AtlasTexture_u0")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_u1")
+}, {
+"duration": 1.1,
+"texture": SubResource("AtlasTexture_u2")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_u3")
+}],
+"loop": true,
+"name": &"bob",
+"speed": 5.0
+}]
 
 [node name="LorePaper" type="Area2D"]
 collision_layer = 4
@@ -14,44 +52,13 @@ script = ExtResource("1_script")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_lore")
 
-[node name="Shadow" type="ColorRect" parent="."]
-offset_left = -9.0
-offset_top = 8.0
-offset_right = 11.0
-offset_bottom = 12.0
-color = Color(0, 0, 0, 0.3)
+[node name="Page" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("2_page")
 
-[node name="Page" type="ColorRect" parent="."]
-offset_left = -10.0
-offset_top = -12.0
-offset_right = 10.0
-offset_bottom = 10.0
-color = Color(0.95, 0.9, 0.76, 1)
-
-[node name="Line1" type="ColorRect" parent="."]
-offset_left = -7.0
-offset_top = -8.0
-offset_right = 7.0
-offset_bottom = -6.0
-color = Color(0.35, 0.28, 0.22, 0.8)
-
-[node name="Line2" type="ColorRect" parent="."]
-offset_left = -7.0
-offset_top = -3.0
-offset_right = 5.0
-offset_bottom = -1.0
-color = Color(0.35, 0.28, 0.22, 0.8)
-
-[node name="Line3" type="ColorRect" parent="."]
-offset_left = -7.0
-offset_top = 2.0
-offset_right = 6.0
-offset_bottom = 4.0
-color = Color(0.35, 0.28, 0.22, 0.8)
-
-[node name="UnreadDot" type="ColorRect" parent="."]
-offset_left = 5.0
-offset_top = -15.0
-offset_right = 11.0
-offset_bottom = -9.0
-color = Color(1, 0.82, 0.2, 1)
+[node name="UnreadDot" type="AnimatedSprite2D" parent="."]
+position = Vector2(11, -25)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_unread")
+animation = &"bob"
+autoplay = "bob"

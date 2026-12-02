@@ -24,7 +24,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.051, 0.043, 0.078, 1)
+color = Color(0.043, 0.039, 0.039, 1)
 
 [node name="Stage" type="Control" parent="."]
 texture_filter = 1

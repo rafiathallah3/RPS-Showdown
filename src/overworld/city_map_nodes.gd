@@ -2,10 +2,10 @@ extends Control
 
 @onready var nodeContainer: Control = $nodeContainer
 @onready var lineContainer: Node2D = $lineContainer
-@onready var quitButton: Button = $quit
+@onready var quitButton: AnimatedMenuButton = $quit
 
 func _ready() -> void:
-	quitButton.pressed.connect(_onQuitButtonPressed)
+	quitButton.activated.connect(_onQuitButtonPressed)  # setelah animasi klik selesai
 	if GameState.petaNode.is_empty():
 		GameState.buatPeta()
 	drawMap()

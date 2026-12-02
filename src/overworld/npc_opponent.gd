@@ -41,5 +41,5 @@ func _onEncounterZoneBodyEntered(badan: Node) -> void:
 		badan.bolehBergerak = false
 
 	labelTandaSeru.visible = true
-	await get_tree().create_timer(waktuTandaSeru).timeout
+	await get_tree().create_timer(waktuTandaSeru, false).timeout
 	GameState.mulaiPertarungan(idLawan, namaLawan, badan.global_position)

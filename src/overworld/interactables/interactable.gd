@@ -6,7 +6,7 @@ extends Area2D
 @export var is_interactable: bool = true
 
 var _sedangDisorot: bool = false
-var _labelPrompt: Label = null
+var _labelPrompt: InteractPrompt = null
 
 
 func _ready() -> void:
@@ -19,21 +19,10 @@ func _ready() -> void:
 
 
 func _siapkanLabelPrompt() -> void:
-	if has_node("PromptLabel"):
-		_labelPrompt = $PromptLabel
-	else:
-		_labelPrompt = Label.new()
-		_labelPrompt.name = "PromptLabel"
-		_labelPrompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_labelPrompt.position = Vector2(-90, -48)
-		_labelPrompt.size = Vector2(180, 22)
-		_labelPrompt.z_index = 20
-		_labelPrompt.add_theme_font_size_override("font_size", 12)
-		_labelPrompt.add_theme_color_override("font_color", Color(1.0, 0.96, 0.78))
-		_labelPrompt.add_theme_color_override("font_outline_color", Color(0.08, 0.08, 0.1, 0.95))
-		_labelPrompt.add_theme_constant_override("outline_size", 3)
-		add_child(_labelPrompt)
-	_labelPrompt.visible = false
+	_labelPrompt = InteractPrompt.new()
+	_labelPrompt.name = "PromptLabel"
+	_labelPrompt.target = self
+	add_child(_labelPrompt)
 
 
 func get_prompt() -> String:
@@ -43,8 +32,10 @@ func get_prompt() -> String:
 func set_highlighted(highlighted: bool) -> void:
 	_sedangDisorot = highlighted and is_interactable
 	if _labelPrompt != null:
-		_labelPrompt.text = get_prompt()
-		_labelPrompt.visible = _sedangDisorot
+		if _sedangDisorot:
+			_labelPrompt.tampilkan(prompt_text)
+		else:
+			_labelPrompt.sembunyikan()
 	modulate = Color(1.18, 1.18, 1.18, 1.0) if _sedangDisorot else Color.WHITE
 
 

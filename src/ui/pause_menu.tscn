@@ -1,0 +1,270 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/pause_menu.gd" id="s"]
+[ext_resource type="Script" path="res://src/ui/animated_menu_button.gd" id="b"]
+[ext_resource type="FontFile" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="f"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/panel_pause.png" id="panel_pause"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/panel_settings.png" id="panel_settings"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/panel_confirm.png" id="panel_confirm"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/slider_track_x3.png" id="slider_track_x3"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/slider_fill_x3.png" id="slider_fill_x3"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/slider_grabber_x3.png" id="slider_grabber_x3"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/slider_grabber_hi_x3.png" id="slider_grabber_hi_x3"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/toggle_on_x3.png" id="toggle_on_x3"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/toggle_off_x3.png" id="toggle_off_x3"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_resume_normal.png" id="btn_resume_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_resume_hover_sheet.png" id="btn_resume_hover_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_resume_pressed_sheet.png" id="btn_resume_pressed_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_settings_normal.png" id="btn_settings_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_settings_hover_sheet.png" id="btn_settings_hover_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_settings_pressed_sheet.png" id="btn_settings_pressed_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_menu_normal.png" id="btn_menu_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_menu_hover_sheet.png" id="btn_menu_hover_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_menu_pressed_sheet.png" id="btn_menu_pressed_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_back_normal.png" id="btn_back_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_back_hover_sheet.png" id="btn_back_hover_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_back_pressed_sheet.png" id="btn_back_pressed_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_yes_normal.png" id="btn_yes_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_yes_hover_sheet.png" id="btn_yes_hover_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_yes_pressed_sheet.png" id="btn_yes_pressed_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_no_normal.png" id="btn_no_normal"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_no_hover_sheet.png" id="btn_no_hover_sheet"]
+[ext_resource type="Texture2D" path="res://assets/ui/pause/btn_no_pressed_sheet.png" id="btn_no_pressed_sheet"]
+
+[sub_resource type="StyleBoxTexture" id="track"]
+texture = ExtResource("slider_track_x3")
+texture_margin_left = 9.0
+texture_margin_top = 12.0
+texture_margin_right = 9.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="fill"]
+texture = ExtResource("slider_fill_x3")
+texture_margin_left = 9.0
+texture_margin_top = 12.0
+texture_margin_right = 9.0
+texture_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="StyleBoxFlat" id="focus"]
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.651, 0.227, 0.173, 1)
+expand_margin_left = 6.0
+expand_margin_top = 6.0
+expand_margin_right = 6.0
+expand_margin_bottom = 6.0
+
+[sub_resource type="Theme" id="theme"]
+default_font = ExtResource("f")
+default_font_size = 21
+Label/colors/font_color = Color(0.769, 0.702, 0.573, 1)
+Label/colors/font_shadow_color = Color(0.059, 0.051, 0.047, 1)
+Label/constants/shadow_offset_x = 3
+Label/constants/shadow_offset_y = 3
+HSlider/icons/grabber = ExtResource("slider_grabber_x3")
+HSlider/icons/grabber_highlight = ExtResource("slider_grabber_hi_x3")
+HSlider/styles/slider = SubResource("track")
+HSlider/styles/grabber_area = SubResource("fill")
+HSlider/styles/grabber_area_highlight = SubResource("fill")
+HSlider/styles/focus = SubResource("focus")
+CheckButton/icons/checked = ExtResource("toggle_on_x3")
+CheckButton/icons/unchecked = ExtResource("toggle_off_x3")
+CheckButton/styles/normal = SubResource("empty")
+CheckButton/styles/hover = SubResource("empty")
+CheckButton/styles/pressed = SubResource("empty")
+CheckButton/styles/hover_pressed = SubResource("empty")
+CheckButton/styles/focus = SubResource("focus")
+
+[node name="PauseMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 90
+script = ExtResource("s")
+
+[node name="Root" type="Control" parent="."]
+visible = false
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = SubResource("theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.059, 0.051, 0.047, 0.8)
+
+[node name="PausePanel" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -216.0
+offset_top = -228.0
+offset_right = 216.0
+offset_bottom = 228.0
+texture = ExtResource("panel_pause")
+expand_mode = 1
+
+[node name="ResumeButton" type="TextureButton" parent="Root/PausePanel"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 84.0
+offset_right = 372.0
+offset_bottom = 192.0
+texture_normal = ExtResource("btn_resume_normal")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("b")
+normal_texture = ExtResource("btn_resume_normal")
+hover_sheet = ExtResource("btn_resume_hover_sheet")
+pressed_sheet = ExtResource("btn_resume_pressed_sheet")
+
+[node name="SettingsButton" type="TextureButton" parent="Root/PausePanel"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 195.0
+offset_right = 372.0
+offset_bottom = 303.0
+texture_normal = ExtResource("btn_settings_normal")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("b")
+normal_texture = ExtResource("btn_settings_normal")
+hover_sheet = ExtResource("btn_settings_hover_sheet")
+pressed_sheet = ExtResource("btn_settings_pressed_sheet")
+
+[node name="MenuButton" type="TextureButton" parent="Root/PausePanel"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 306.0
+offset_right = 372.0
+offset_bottom = 414.0
+texture_normal = ExtResource("btn_menu_normal")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("b")
+normal_texture = ExtResource("btn_menu_normal")
+hover_sheet = ExtResource("btn_menu_hover_sheet")
+pressed_sheet = ExtResource("btn_menu_pressed_sheet")
+
+[node name="SettingsPanel" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -288.0
+offset_top = -204.0
+offset_right = 288.0
+offset_bottom = 204.0
+texture = ExtResource("panel_settings")
+expand_mode = 1
+
+[node name="VolumeLabel" type="Label" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 108.0
+offset_right = 258.0
+offset_bottom = 138.0
+text = "VOLUME"
+
+[node name="VolumeSlider" type="HSlider" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 276.0
+offset_top = 96.0
+offset_right = 528.0
+offset_bottom = 138.0
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="FullscreenLabel" type="Label" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 183.0
+offset_right = 288.0
+offset_bottom = 213.0
+text = "FULLSCREEN"
+
+[node name="FullscreenCheck" type="CheckButton" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 450.0
+offset_top = 171.0
+offset_right = 528.0
+offset_bottom = 213.0
+
+[node name="BackButton" type="TextureButton" parent="Root/SettingsPanel"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 252.0
+offset_right = 444.0
+offset_bottom = 360.0
+texture_normal = ExtResource("btn_back_normal")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("b")
+normal_texture = ExtResource("btn_back_normal")
+hover_sheet = ExtResource("btn_back_hover_sheet")
+pressed_sheet = ExtResource("btn_back_pressed_sheet")
+
+[node name="ConfirmPanel" type="TextureRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -348.0
+offset_top = -177.0
+offset_right = 348.0
+offset_bottom = 177.0
+texture = ExtResource("panel_confirm")
+expand_mode = 1
+
+[node name="Text" type="Label" parent="Root/ConfirmPanel"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 108.0
+offset_right = 672.0
+offset_bottom = 180.0
+text = "BACK TO THE MAIN MENU?\nTHIS RUN WILL BE LOST."
+horizontal_alignment = 1
+
+[node name="YesButton" type="TextureButton" parent="Root/ConfirmPanel"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 204.0
+offset_right = 342.0
+offset_bottom = 312.0
+texture_normal = ExtResource("btn_yes_normal")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("b")
+normal_texture = ExtResource("btn_yes_normal")
+hover_sheet = ExtResource("btn_yes_hover_sheet")
+pressed_sheet = ExtResource("btn_yes_pressed_sheet")
+
+[node name="NoButton" type="TextureButton" parent="Root/ConfirmPanel"]
+layout_mode = 0
+offset_left = 354.0
+offset_top = 204.0
+offset_right = 666.0
+offset_bottom = 312.0
+texture_normal = ExtResource("btn_no_normal")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("b")
+normal_texture = ExtResource("btn_no_normal")
+hover_sheet = ExtResource("btn_no_hover_sheet")
+pressed_sheet = ExtResource("btn_no_pressed_sheet")

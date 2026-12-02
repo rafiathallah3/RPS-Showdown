@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bvlyuj0teyx1" path="res://src/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Script" uid="uid://dim6e4l7jbn8j" path="res://src/ui/animated_menu_button.gd" id="2_btn"]
 [ext_resource type="Texture2D" uid="uid://dg83kdoh2m8cn" path="res://assets/ui/main_menu/title.png" id="3_title"]
-[ext_resource type="Texture2D" uid="uid://ctkew072e50g0" path="res://assets/ui/main_menu/bg_pattern.png" id="4_pattern"]
+[ext_resource type="Texture2D" path="res://assets/ui/main_menu/bg.png" id="4_pattern"]
 [ext_resource type="Texture2D" uid="uid://bou5781ita2gr" path="res://assets/ui/main_menu/btn_play_normal.png" id="5_play_n"]
 [ext_resource type="Texture2D" uid="uid://bh16giwjaadm7" path="res://assets/ui/main_menu/btn_play_hover_sheet.png" id="6_play_h"]
 [ext_resource type="Texture2D" uid="uid://ch3615bfj1fox" path="res://assets/ui/main_menu/btn_play_pressed_sheet.png" id="7_play_p"]
@@ -28,7 +28,6 @@
 [ext_resource type="Texture2D" uid="uid://j1mx3kpn6db1" path="res://assets/ui/main_menu/slider_grabber_hi_x3.png" id="26_grab_hi"]
 [ext_resource type="Texture2D" uid="uid://c1rxdm5ymhqw4" path="res://assets/ui/main_menu/toggle_on_x3.png" id="27_on"]
 [ext_resource type="Texture2D" uid="uid://ct2eran61w3gk" path="res://assets/ui/main_menu/toggle_off_x3.png" id="28_off"]
-[ext_resource type="Texture2D" uid="uid://cl4iyncf4j6rb" path="res://Assets/PRABOWO.jpg" id="29_vmxns"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_empty"]
 
@@ -38,7 +37,7 @@ border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(1, 0.878, 0.541, 1)
+border_color = Color(0.651, 0.227, 0.173, 1)
 expand_margin_left = 6.0
 expand_margin_top = 6.0
 expand_margin_right = 6.0
@@ -77,8 +76,8 @@ HSlider/styles/focus = SubResource("Style_focus")
 HSlider/styles/grabber_area = SubResource("Style_fill")
 HSlider/styles/grabber_area_highlight = SubResource("Style_fill")
 HSlider/styles/slider = SubResource("Style_track")
-Label/colors/font_color = Color(1, 1, 1, 1)
-Label/colors/font_shadow_color = Color(0.043, 0.039, 0.071, 1)
+Label/colors/font_color = Color(0.769, 0.702, 0.573, 1)
+Label/colors/font_shadow_color = Color(0.059, 0.051, 0.047, 1)
 Label/constants/line_spacing = 0
 Label/constants/shadow_offset_x = 3
 Label/constants/shadow_offset_y = 3
@@ -100,17 +99,19 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.102, 0.086, 0.149, 1)
+color = Color(0.141, 0.122, 0.11, 1)
 
-[node name="Pattern" type="TextureRect" parent="." unique_id=1090817171]
-texture_repeat = 2
-layout_mode = 0
-offset_right = 480.0
-offset_bottom = 312.0
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1090817171]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("4_pattern")
 expand_mode = 1
-stretch_mode = 1
+stretch_mode = 6
 
 [node name="Center" type="CenterContainer" parent="." unique_id=183892693]
 layout_mode = 1
@@ -309,7 +310,7 @@ horizontal_alignment = 1
 
 [node name="TeamHeader" type="Label" parent="CreditsPanel/Margin/VBox" unique_id=1802301523]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.784, 0.29, 1)
+theme_override_colors/font_color = Color(0.627, 0.549, 0.439, 1)
 text = "DIBUAT OLEH TIM"
 horizontal_alignment = 1
 
@@ -339,7 +340,3 @@ normal_texture = ExtResource("19_back_n")
 hover_sheet = ExtResource("20_back_h")
 pressed_sheet = ExtResource("21_back_p")
 
-[node name="Prabowo" type="Sprite2D" parent="." unique_id=44751033]
-position = Vector2(215, 378.99997)
-scale = Vector2(1.6130953, 1.2333333)
-texture = ExtResource("29_vmxns")

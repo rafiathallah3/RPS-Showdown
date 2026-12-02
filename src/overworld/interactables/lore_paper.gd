@@ -8,7 +8,7 @@ extends Interactable
 
 var _kunciLengkap: String = ""
 
-@onready var _titikBelumDibaca: ColorRect = $UnreadDot
+@onready var _titikBelumDibaca: CanvasItem = $UnreadDot
 
 
 func _ready() -> void:

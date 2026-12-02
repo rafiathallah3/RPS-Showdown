@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://src/overworld/city_map_nodes.gd" id="1_r4x77"]
 [ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://Assets/ui/WOMBAT.jpg" id="2_mhjck"]
 [ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://Assets/ui/main_menu/pixel_font_x3.fnt" id="2_yry7m"]
+[ext_resource type="Script" path="res://src/ui/animated_menu_button.gd" id="leave_btn"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/btn_leave_normal.png" id="leave_n"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
 
 [node name="CityMapNodes" type="Control" unique_id=1743106920]
 layout_mode = 3
@@ -25,13 +29,16 @@ anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="quit" type="Button" parent="." unique_id=1800364065]
+[node name="quit" type="TextureButton" parent="." unique_id=1800364065]
 layout_mode = 0
 offset_left = 818.0
 offset_top = 53.0
-offset_right = 1019.0
-offset_bottom = 116.0
-theme_override_colors/font_color = Color(0.5664838, 0.9495174, 0.97405154, 1)
-theme_override_fonts/font = ExtResource("2_yry7m")
-theme_override_font_sizes/font_size = 20
-text = "Leave Game"
+offset_right = 1130.0
+offset_bottom = 161.0
+texture_normal = ExtResource("leave_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("leave_btn")
+normal_texture = ExtResource("leave_n")
+hover_sheet = ExtResource("leave_h")
+pressed_sheet = ExtResource("leave_p")

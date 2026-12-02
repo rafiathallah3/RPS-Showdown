@@ -1,11 +1,6 @@
 extends Control
 ## Main menu: PLAY -> overworld, SETTINGS / CREDITS -> panels, QUIT -> close the game.
 
-const SKALA_POLA: float = 3.0
-const UKURAN_POLA: float = 48.0
-const KECEPATAN_POLA: float = 14.0
-
-@onready var pola: TextureRect = $Pattern
 @onready var judul: TextureRect = $Center/Menu/TitleHolder/Title
 @onready var tombolMain: AnimatedMenuButton = $Center/Menu/Buttons/PlayButton
 @onready var tombolSetting: AnimatedMenuButton = $Center/Menu/Buttons/SettingsButton
@@ -35,20 +30,10 @@ func _ready() -> void:
 	cekFullscreen.toggled.connect(_onFullscreen)
 	panelSetting.hide()
 	panelKredit.hide()
-	pola.scale = Vector2(SKALA_POLA, SKALA_POLA)
-	_aturUkuranPola()
-	get_viewport().size_changed.connect(_aturUkuranPola)
-
-
-func _aturUkuranPola() -> void:
-	pola.size = get_viewport_rect().size / SKALA_POLA + Vector2(UKURAN_POLA, UKURAN_POLA) * 2.0
 
 
 func _process(delta: float) -> void:
 	_waktu += delta
-	# background pattern drifts diagonally, wrapping every tile so it never runs out
-	var geser := fposmod(_waktu * KECEPATAN_POLA, UKURAN_POLA * SKALA_POLA)
-	pola.position = Vector2(-geser, -geser)
 	# title bobs gently, snapped to whole pixels
 	judul.position.y = round(sin(_waktu * 2.0) * 3.0)
 
