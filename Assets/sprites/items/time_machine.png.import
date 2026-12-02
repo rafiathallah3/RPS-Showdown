@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cst80fbgb62w"
-path="res://.godot/imported/time_machine.png-083b2ebc1a4d1bbdba07bd7b3b010a02.ctex"
+path="res://.godot/imported/time_machine.png-14ca56d1b7b2f6796c804a3d3694ef92.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/time_machine.png"
-dest_files=["res://.godot/imported/time_machine.png-083b2ebc1a4d1bbdba07bd7b3b010a02.ctex"]
+source_file="res://assets/sprites/items/time_machine.png"
+dest_files=["res://.godot/imported/time_machine.png-14ca56d1b7b2f6796c804a3d3694ef92.ctex"]
 
 [params]
 

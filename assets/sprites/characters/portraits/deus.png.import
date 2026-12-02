@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://m5l2q43jk7u2"
-path="res://.godot/imported/deus.png-d44196f6fbcef936efd67bcd69a229be.ctex"
+path="res://.godot/imported/deus.png-9ede9d0dd92eeb683d257d7c2114a704.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/deus.png"
-dest_files=["res://.godot/imported/deus.png-d44196f6fbcef936efd67bcd69a229be.ctex"]
+source_file="res://assets/sprites/characters/portraits/deus.png"
+dest_files=["res://.godot/imported/deus.png-9ede9d0dd92eeb683d257d7c2114a704.ctex"]
 
 [params]
 

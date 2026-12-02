@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwgrv7l62qhny"
-path="res://.godot/imported/quantum_fried_rice.png-676087ad32d244f869e69e389f2741ab.ctex"
+path="res://.godot/imported/quantum_fried_rice.png-daa380d1adb6b49371e006361d000984.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/quantum_fried_rice.png"
-dest_files=["res://.godot/imported/quantum_fried_rice.png-676087ad32d244f869e69e389f2741ab.ctex"]
+source_file="res://assets/sprites/items/quantum_fried_rice.png"
+dest_files=["res://.godot/imported/quantum_fried_rice.png-daa380d1adb6b49371e006361d000984.ctex"]
 
 [params]
 
