@@ -174,7 +174,7 @@ func _animasikanPortrait(delta: float) -> void:
 	if _sheetPortrait == null:
 		return
 	_waktuPortrait += delta
-	var jumlah := int(_sheetPortrait.get_width() / _sheetPortrait.get_height())
+	var jumlah: int = floori(float(_sheetPortrait.get_width()) / _sheetPortrait.get_height())
 	var durasi: float = DURASI_PORTRAIT[_framePortrait % DURASI_PORTRAIT.size()]
 	if _waktuPortrait >= durasi:
 		_waktuPortrait -= durasi

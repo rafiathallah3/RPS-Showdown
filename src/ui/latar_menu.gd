@@ -1,0 +1,417 @@
+extends Node
+## Autoload "LatarMenu": animasi kecil di background main menu.
+## - asap naik perlahan dari balik reruntuhan (+ api kecil & bara)
+## - lampu jendela gedung menyala / berkedip, lampu merah di puncak menara
+## - debu melayang, kabut tipis di tanah, percikan listrik di tiang, burung gagak sesekali lewat
+## Lapisan ini disisipkan otomatis:
+## - main menu: tepat di atas node "Backdrop"
+## - intro: di atas layar intro, hanya saat judul + PRESS ANY BUTTON (fase idle).
+##   Pixel judul & tulisan tidak ditimpa animasi, jadi tetap di depan.
+## main_menu / intro (.tscn & .gd) tidak diubah sama sekali.
+
+const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
+const SCENE_INTRO: String = "res://src/ui/intro.tscn"
+const BG_KOTA: Texture2D = preload("res://assets/ui/main_menu/bg.png")
+
+
+func _ready() -> void:
+	get_tree().node_added.connect(_cekNode)
+	# scene pertama (intro) bisa sudah dimuat sebelum autoload ini siap -> cek juga scene yang sedang terbuka
+	_cekSceneSekarang.call_deferred()
+
+
+func _cekSceneSekarang() -> void:
+	var s := get_tree().current_scene
+	if s:
+		_cekNode(s)
+
+
+func _cekNode(n: Node) -> void:
+	if n.scene_file_path == SCENE_MENU:
+		_pasang.call_deferred(n)
+	elif n.scene_file_path == SCENE_INTRO:
+		_pasangIntro.call_deferred(n)
+
+
+func _pasang(menu: Node) -> void:
+	if not is_instance_valid(menu) or menu.has_node("LatarAnimasi"):
+		return
+	var backdrop := menu.get_node_or_null("Backdrop") as TextureRect
+	if backdrop == null or backdrop.texture == null:
+		return
+	var lapisan := LapisanLatar.new()
+	lapisan.name = "LatarAnimasi"
+	lapisan.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lapisan.expand_mode = backdrop.expand_mode
+	lapisan.stretch_mode = backdrop.stretch_mode
+	lapisan.siapkan(backdrop.texture)
+	menu.add_child(lapisan)
+	menu.move_child(lapisan, backdrop.get_index() + 1)
+
+
+## Intro: frame idle (judul + PRESS ANY BUTTON) memakai kota yang sama dengan bg.png.
+## Lapisan ditaruh di dalam "Stage" (ikut skala intro) dan baru muncul setelah animasi intro selesai.
+func _pasangIntro(intro: Node) -> void:
+	if not is_instance_valid(intro) or intro.has_node("Stage/LatarAnimasi"):
+		return
+	var panggung := intro.get_node_or_null("Stage") as Control
+	var sheetIdle = intro.get("sheetIdle")
+	if panggung == null or not (sheetIdle is Texture2D):
+		return
+	var lapisan := LapisanLatar.new()
+	lapisan.name = "LatarAnimasi"
+	lapisan.size = Vector2(BG_KOTA.get_width(), BG_KOTA.get_height())
+	var durasiIdle = intro.get("DURASI_IDLE")
+	var jumlahFrame: int = durasiIdle.size() if durasiIdle is Array else 0
+	lapisan.siapkan(BG_KOTA, _topengJudul(sheetIdle, BG_KOTA, jumlahFrame))
+	lapisan.visible = false
+	lapisan.syaratTampil = func() -> bool: return is_instance_valid(intro) and intro.get("_fase") != "intro"
+	panggung.add_child(lapisan)
+
+
+## Pixel yang berbeda dari bg.png di salah satu frame idle = judul / tulisan -> jangan ditimpa.
+func _topengJudul(sheet: Texture2D, latar: Texture2D, jumlahFrame: int = 0) -> PackedByteArray:
+	var img := sheet.get_image()
+	var bg := latar.get_image()
+	if img.is_compressed(): img.decompress()
+	if bg.is_compressed(): bg.decompress()
+	var w := bg.get_width()
+	var h := bg.get_height()
+	var hasil := PackedByteArray()
+	hasil.resize(w * h)
+	var kolom: int = floori(float(img.get_width()) / w)
+	var maks: int = kolom * floori(float(img.get_height()) / h)
+	if jumlahFrame <= 0 or jumlahFrame > maks:
+		jumlahFrame = maks
+	for i in jumlahFrame:                  # slot kosong di sheet (transparan) tidak ikut dihitung
+		var fx: int = i % kolom
+		var fy: int = floori(float(i) / kolom)
+		if img.get_pixel(fx * w, fy * h).a < 0.5:
+			continue
+		for y in h:
+			for x in w:
+				if hasil[y * w + x] == 0 and not img.get_pixel(fx * w + x, fy * h + y).is_equal_approx(bg.get_pixel(x, y)):
+					hasil[y * w + x] = 1
+	return hasil
+
+
+## Lapisan animasi: digambar per pixel di resolusi asli background (384x216),
+## lalu diperbesar dengan cara yang sama persis seperti Backdrop supaya pixel-nya sejajar.
+class LapisanLatar extends TextureRect:
+	const FPS_ANIMASI: float = 12.0            # sengaja patah-patah ala pixel art
+
+	# warna (palet muted, aksen merah darah)
+	const C_ASAP := Color8(58, 50, 45)
+	const C_ASAP_TERANG := Color8(72, 62, 54)
+	const C_KABUT := Color(0.29, 0.255, 0.23, 0.35)
+	const C_KABUT_TEBAL := Color(0.31, 0.27, 0.245, 0.6)
+	const C_DEBU := Color8(128, 112, 96)
+	const C_DEBU_REDUP := Color8(92, 80, 70)
+	const C_JENDELA := Color8(118, 80, 40)
+	const C_JENDELA_TERANG := Color8(156, 108, 52)
+	const C_JENDELA_REDUP := Color8(78, 56, 34)
+	const C_MERAH := Color8(176, 36, 32)
+	const C_MERAH_HALO := Color8(84, 30, 27)
+	const C_ANTENA := Color8(30, 26, 24)
+	const C_API := [Color8(210, 120, 44), Color8(176, 70, 36), Color8(120, 44, 32)]
+	const C_BARA := [Color8(226, 150, 70), Color8(190, 84, 40), Color8(130, 48, 34)]
+	const C_PERCIK := [Color8(250, 232, 170), Color8(230, 170, 80), Color8(170, 90, 40)]
+	const C_GAGAK := Color8(20, 18, 17)
+
+	## Matriks Bayer 4x4 untuk dither (asap & kabut terlihat "digambar", bukan blur halus).
+	const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+	## Jendela gedung di bg.png (x, y), semuanya 4x6 pixel.
+	const JENDELA := [Vector2i(62, 110), Vector2i(72, 110), Vector2i(72, 122), Vector2i(22, 126),
+		Vector2i(8, 134), Vector2i(290, 108), Vector2i(298, 120), Vector2i(290, 132),
+		Vector2i(334, 130), Vector2i(334, 142), Vector2i(344, 142), Vector2i(242, 148)]
+	const SUMBER_ASAP := [Vector2(160, 166), Vector2(316, 158)]
+	const PUNCAK_MENARA := Vector2i(292, 92)
+	const UJUNG_KABEL := [Vector2i(93, 121), Vector2i(114, 123)]
+
+	var _w: int
+	var _h: int
+	var _gambar: Image
+	var _tekstur: ImageTexture
+	var _langit: PackedByteArray        # 1 = pixel langit / latar jauh (asap & api boleh tampil)
+	var _rng := RandomNumberGenerator.new()
+	var _waktu: float = 0.0
+	var _tik: int = 0
+
+	var _asap: Array = []               # {pos, r, umur, hidup}
+	var _bara: Array = []
+	var _debu: Array = []
+	var _percik: Array = []
+	var _gagak: Array = []
+	var _jendela: Array = []            # {pos, mode, nyala, timer}
+	var _tungguPercik: int = 0
+	var _tungguGagak: int = 0
+	var _kabutGeser: float = 0.0
+	var _kabutNoise: PackedFloat32Array
+	var _tutup: PackedByteArray         # 1 = pixel judul/tulisan di depan, jangan digambar (intro)
+	var syaratTampil: Callable          # opsional: lapisan hanya tampil kalau ini true
+
+
+	func siapkan(latar: Texture2D, tutup: PackedByteArray = PackedByteArray()) -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_tutup = tutup
+
+		var src := latar.get_image()
+		if src.is_compressed():
+			src.decompress()
+		_w = src.get_width()
+		_h = src.get_height()
+		_langit.resize(_w * _h)
+		var c1 := Color8(36, 31, 28)
+		var c2 := Color8(42, 36, 32)
+		for y in _h:
+			for x in _w:
+				var c := src.get_pixel(x, y)
+				_langit[y * _w + x] = 1 if (c.is_equal_approx(c1) or c.is_equal_approx(c2)) else 0
+
+		_gambar = Image.create_empty(_w, _h, false, Image.FORMAT_RGBA8)
+		_tekstur = ImageTexture.create_from_image(_gambar)
+		texture = _tekstur
+
+		_rng.randomize()
+		_kabutNoise.resize(_w)
+		var a := _rng.randf()
+		var b := _rng.randf()
+		for x in _w:                      # noise 1D halus, bisa diulang (wrap)
+			var t := float(x) / _w * TAU
+			_kabutNoise[x] = 0.5 + 0.3 * sin(t * 3.0 + a * 6.0) + 0.2 * sin(t * 7.0 + b * 6.0)
+		for i in 46:
+			_debu.append(_debuBaru(true))
+		for j in JENDELA.size():          # sebagian jendela menyala, satu rusak (kedip cepat)
+			var mode := "mati"
+			if j in [0, 3, 6, 9]: mode = "nyala"
+			elif j == 7: mode = "rusak"
+			elif j in [2, 11]: mode = "kadang"
+			_jendela.append({"pos": JENDELA[j], "mode": mode, "nyala": mode != "mati" and mode != "kadang",
+				"timer": _rng.randi_range(20, 140)})
+		for i in 220:                      # asap sudah setengah jalan saat menu dibuka
+			_langkah()
+		_tungguGagak = _rng.randi_range(40, 120)
+		_tungguPercik = _rng.randi_range(60, 140)
+		_gambarUlang()
+
+
+	func _process(delta: float) -> void:
+		if _gambar == null:
+			return
+		if syaratTampil.is_valid():
+			var boleh: bool = syaratTampil.call()
+			if boleh and not visible:          # muncul pelan saat judul intro tampil
+				visible = true
+				modulate.a = 0.0
+				create_tween().tween_property(self, "modulate:a", 1.0, 0.6)
+			elif not boleh:
+				visible = false
+				return
+		_waktu += delta
+		var langkah := 1.0 / FPS_ANIMASI
+		if _waktu < langkah:
+			return
+		_waktu = fmod(_waktu, langkah)
+		_langkah()
+		_gambarUlang()
+
+
+	# ------------------------------------------------------------------ simulasi
+	func _langkah() -> void:
+		_tik += 1
+		# asap: tiap sumber mengeluarkan gumpalan baru secara berkala
+		for s in SUMBER_ASAP.size():
+			if (_tik + s * 7) % 8 == 0:
+				var p: Vector2 = SUMBER_ASAP[s] + Vector2(_rng.randf_range(-3, 3), 0)
+				_asap.append({"pos": p, "r": _rng.randf_range(2.0, 3.5), "umur": 0, "hidup": _rng.randi_range(240, 320),
+					"vx": _rng.randf_range(0.10, 0.20)})
+			if _rng.randf() < 0.35:
+				var q: Vector2 = SUMBER_ASAP[s] + Vector2(_rng.randf_range(-3, 3), -2)
+				_bara.append({"pos": q, "umur": 0, "hidup": _rng.randi_range(14, 30), "vx": _rng.randf_range(-0.2, 0.35)})
+		for g in _asap:
+			g["umur"] += 1
+			var t: float = float(g["umur"]) / g["hidup"]
+			g["pos"] += Vector2(g["vx"] + 0.06 * sin(g["umur"] * 0.05), -0.42 * (1.0 - t * 0.55))
+			g["r"] = min(g["r"] + 0.045, 14.0)
+		_asap = _asap.filter(func(g: Dictionary) -> bool: return g["umur"] < g["hidup"])
+		for e in _bara:
+			e["umur"] += 1
+			e["pos"] += Vector2(e["vx"] + _rng.randf_range(-0.3, 0.3), -0.55)
+		_bara = _bara.filter(func(e: Dictionary) -> bool: return e["umur"] < e["hidup"])
+
+		# debu melayang
+		for d in _debu:
+			d["pos"] += d["v"] + Vector2(0, 0.12 * sin(_tik * 0.07 + d["fase"]))
+			if d["pos"].x > _w + 2 or d["pos"].x < -2 or d["pos"].y > _h + 2 or d["pos"].y < -2:
+				d.merge(_debuBaru(false), true)
+
+		# jendela
+		for j in _jendela:
+			j["timer"] -= 1
+			match j["mode"]:
+				"nyala":                   # sesekali padam sebentar (listrik tidak stabil)
+					if j["timer"] <= 0:
+						j["nyala"] = not j["nyala"]
+						j["timer"] = _rng.randi_range(1, 3) if not j["nyala"] else _rng.randi_range(60, 220)
+				"rusak":                   # kedip cepat beruntun lalu tenang
+					if j["timer"] <= 0:
+						j["nyala"] = not j["nyala"]
+						j["timer"] = _rng.randi_range(1, 2) if _rng.randf() < 0.7 else _rng.randi_range(20, 70)
+				"kadang":                  # menyala / mati pelan-pelan, ada yang tinggal di gedung itu
+					if j["timer"] <= 0:
+						j["nyala"] = not j["nyala"]
+						j["timer"] = _rng.randi_range(120, 360)
+
+		# percikan listrik di tiang
+		_tungguPercik -= 1
+		if _tungguPercik <= 0:
+			var u: Vector2i = UJUNG_KABEL[_rng.randi() % UJUNG_KABEL.size()]
+			for i in _rng.randi_range(4, 7):
+				_percik.append({"pos": Vector2(u), "v": Vector2(_rng.randf_range(-0.8, 0.8), _rng.randf_range(-1.0, 0.1)),
+					"umur": 0, "hidup": _rng.randi_range(6, 12)})
+			_tungguPercik = _rng.randi_range(70, 200) if _rng.randf() < 0.8 else 4   # kadang dua kali beruntun
+		for p in _percik:
+			p["umur"] += 1
+			p["v"].y += 0.15
+			p["pos"] += p["v"]
+		_percik = _percik.filter(func(p: Dictionary) -> bool: return p["umur"] < p["hidup"])
+
+		# gagak
+		_tungguGagak -= 1
+		if _tungguGagak <= 0:
+			var dariKiri := _rng.randf() < 0.6
+			var y0 := _rng.randf_range(24, 70)
+			for i in _rng.randi_range(1, 3):
+				_gagak.append({"pos": Vector2(-8 - i * 9 if dariKiri else _w + 8 + i * 9, y0 + _rng.randf_range(-5, 5)),
+					"vx": (0.9 if dariKiri else -0.9) * _rng.randf_range(0.85, 1.15), "fase": _rng.randi() % 4})
+			_tungguGagak = _rng.randi_range(240, 480)
+		for k in _gagak:
+			k["pos"].x += k["vx"]
+			k["pos"].y += 0.15 * sin((_tik + k["fase"] * 5) * 0.2)
+		_gagak = _gagak.filter(func(k: Dictionary) -> bool: return k["pos"].x > -40 and k["pos"].x < _w + 40)
+
+		_kabutGeser += 0.18
+
+
+	func _debuBaru(diMana: bool) -> Dictionary:
+		var p := Vector2(_rng.randf_range(0, _w), _rng.randf_range(0, _h)) if diMana \
+			else Vector2(-1, _rng.randf_range(0, _h))
+		return {"pos": p, "v": Vector2(_rng.randf_range(0.08, 0.3), _rng.randf_range(-0.05, 0.06)),
+			"fase": _rng.randf() * TAU, "terang": _rng.randf() < 0.35}
+
+
+	# ------------------------------------------------------------------ gambar
+	func _px(x: int, y: int, c: Color) -> void:
+		if x >= 0 and y >= 0 and x < _w and y < _h:
+			if not _tutup.is_empty() and _tutup[y * _w + x] == 1:
+				return
+			_gambar.set_pixel(x, y, c)
+
+
+	func _bayer(x: int, y: int) -> float:
+		return (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16.0
+
+
+	func _gambarUlang() -> void:
+		_gambar.fill(Color(0, 0, 0, 0))
+
+		# api kecil di dasar asap (hanya terlihat di celah antar gedung)
+		for s in SUMBER_ASAP:
+			for i in 7:
+				var x := int(s.x) + _rng.randi_range(-3, 3)
+				var y := int(s.y) - _rng.randi_range(0, 3)
+				if x >= 0 and x < _w and y >= 0 and y < _h and _langit[y * _w + x] == 1:
+					_px(x, y, C_API[mini(int(s.y) - y, 2)])
+
+		# asap: kepadatan dihitung per pixel lalu di-dither, hanya di atas langit (di balik gedung)
+		var padat := {}
+		for g in _asap:
+			var t: float = float(g["umur"]) / g["hidup"]
+			var pudar: float = clamp(t * 8.0, 0.0, 1.0) * (1.0 - t * t)
+			var r: float = g["r"]
+			var cx: float = g["pos"].x
+			var cy: float = g["pos"].y
+			for y in range(int(cy - r), int(cy + r) + 1):
+				for x in range(int(cx - r), int(cx + r) + 1):
+					var dd := Vector2(x - cx, (y - cy) * 1.2).length() / r
+					if dd >= 1.0:
+						continue
+					var k := y * _w + x
+					padat[k] = padat.get(k, 0.0) + (1.0 - dd) * pudar
+		for k in padat:
+			var x: int = k % _w
+			var y: int = k / _w
+			if x < 0 or y < 0 or y >= _h or _langit[k] == 0:
+				continue
+			# 3 tingkat seperti asap yang digambar tangan: inti terang, badan, tepi dither 50%
+			var d: float = padat[k] * 1.5
+			if d > 0.95:
+				_px(x, y, C_ASAP_TERANG)
+			elif d > 0.45:
+				_px(x, y, C_ASAP)
+			elif d > 0.2 and (x + y) % 2 == 0:
+				_px(x, y, C_ASAP)
+
+		for e in _bara:
+			var t: float = float(e["umur"]) / e["hidup"]
+			_px(int(e["pos"].x), int(e["pos"].y), C_BARA[mini(int(t * 3.0), 2)])
+
+		# jendela
+		for j in _jendela:
+			if not j["nyala"]:
+				continue
+			var p: Vector2i = j["pos"]
+			var redup: bool = j["mode"] == "rusak" and _tik % 3 == 0
+			for y in 6:
+				for x in 4:
+					var c := C_JENDELA_REDUP if redup else (C_JENDELA_TERANG if (y >= 3 and x <= 1) else C_JENDELA)
+					if y == 0:
+						c = C_JENDELA_REDUP           # bayangan kusen atas
+					_px(p.x + x, p.y + y, c)
+
+		# antena + lampu merah di puncak menara
+		var a := PUNCAK_MENARA
+		for y in range(1, 4):
+			_px(a.x, a.y - y, C_ANTENA)
+		if _tik % 24 < 6:
+			_px(a.x, a.y - 4, C_MERAH)
+			for o in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
+				_px(a.x + o.x, a.y - 4 + o.y, C_MERAH_HALO)
+		else:
+			_px(a.x, a.y - 4, C_MERAH_HALO)
+
+		# percikan listrik
+		for p in _percik:
+			var t: float = float(p["umur"]) / p["hidup"]
+			_px(int(p["pos"].x), int(p["pos"].y), C_PERCIK[mini(int(t * 3.0), 2)])
+
+		# gagak (2 frame kepak sayap)
+		for k in _gagak:
+			var x := int(k["pos"].x)
+			var y := int(k["pos"].y)
+			if (floori(_tik / 3.0) + int(k["fase"])) % 2 == 0:
+				for o in [Vector2i(-2, -1), Vector2i(2, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+					_px(x + o.x, y + o.y, C_GAGAK)
+			else:
+				for o in [Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(-2, 1), Vector2i(2, 1), Vector2i(0, 1)]:
+					_px(x + o.x, y + o.y, C_GAGAK)
+
+		# kabut tipis di tanah: pita bergelombang semi-transparan, bergeser pelan ke kiri
+		for y in range(170, _h):
+			var tinggi: float = 1.0 - abs(float(y - 192)) / 22.0
+			for x in _w:
+				var n: float = _kabutNoise[int(x + _kabutGeser + floori(y / 3.0) * 5) % _w]
+				var d: float = tinggi * n
+				if d > 0.62:
+					_px(x, y, C_KABUT_TEBAL)
+				elif d > 0.42:
+					_px(x, y, C_KABUT)
+
+		# debu
+		for d in _debu:
+			var terang: bool = d["terang"] and sin(_tik * 0.3 + d["fase"]) > -0.3
+			_px(int(d["pos"].x), int(d["pos"].y), C_DEBU if terang else C_DEBU_REDUP)
+
+		_tekstur.update(_gambar)
