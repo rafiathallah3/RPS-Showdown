@@ -78,11 +78,19 @@ const PETA_BOBOT_TIPE: Dictionary = {
 
 # ---------- Inventory & Reveal Item ----------
 const REVEAL_ITEM_ID: String = "recon_lens"
+const STASH_SIZE: int = 16
+const EQUIPPED_SIZE: int = 4
+const PASSIVE_SIZE: int = 4
 
 var inventory: Array[ItemData] = []
+var stash_slots: Array[ItemData] = []
+var equipped_slots: Array[ItemData] = []
+var passive_slots: Array[ItemData] = []
 var opened_chests: Dictionary = {}
+var chest_rolled_loot: Dictionary = {}
 var collected_items: Dictionary = {}
 var read_lore: Dictionary = {}
+var _all_items_cache: Array[ItemData] = []
 
 # ---------- Karakter playable ----------
 signal karakter_berganti(idKarakter: String)
@@ -106,6 +114,8 @@ var notifKarakterBaru: Array[String] = []  # karakter yang baru terbuka, menungg
 
 func _ready() -> void:
 	randomize()
+	_init_inventory_slots()
+	add_item(buatItemPlaceholderReveal())
 	_muatKarakter()
 
 
@@ -191,8 +201,10 @@ func resetSemuaData() -> void:
 	daftarLawanKalah.clear()
 	petaNode.clear()
 	nodeSaatIni = 0
-	inventory.clear()
+	_init_inventory_slots()
+	add_item(buatItemPlaceholderReveal())
 	opened_chests.clear()
+	chest_rolled_loot.clear()
 	collected_items.clear()
 	read_lore.clear()
 
@@ -200,25 +212,221 @@ func kalahTotal() -> void:
 	resetSemuaData()
 	Transisi.pindahKeFile(SCENE_DUNIA)
 
-func add_item(item: ItemData) -> void:
+func _init_inventory_slots() -> void:
+	stash_slots.resize(STASH_SIZE)
+	stash_slots.fill(null)
+	equipped_slots.resize(EQUIPPED_SIZE)
+	equipped_slots.fill(null)
+	passive_slots.resize(PASSIVE_SIZE)
+	passive_slots.fill(null)
+	inventory.clear()
+
+
+func _sync_inventory_list() -> void:
+	inventory.clear()
+	for item in equipped_slots:
+		if item != null:
+			inventory.append(item)
+	for item in stash_slots:
+		if item != null:
+			inventory.append(item)
+	for item in passive_slots:
+		if item != null:
+			inventory.append(item)
+
+
+func get_slot_array(section: String) -> Array[ItemData]:
+	match section:
+		"stash":
+			return stash_slots
+		"equipped":
+			return equipped_slots
+		"passive":
+			return passive_slots
+	return []
+
+
+func get_slot_item(section: String, index: int) -> ItemData:
+	var arr := get_slot_array(section)
+	if index < 0 or index >= arr.size():
+		return null
+	return arr[index]
+
+
+func can_place_in_section(item: ItemData, section: String) -> bool:
 	if item == null:
-		return
-	inventory.append(item)
+		return true
+	if item.is_map_only() or is_reveal_item(item):
+		return section == "stash"
+	if item.is_passive():
+		return section == "passive" or section == "stash"
+	return section == "stash" or section == "equipped"
+
+
+func add_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	if item.is_map_only() or is_reveal_item(item):
+		var st_idx := stash_slots.find(null)
+		if st_idx == -1:
+			return false
+		stash_slots[st_idx] = item
+	elif item.is_passive():
+		var p_idx := passive_slots.find(null)
+		if p_idx != -1:
+			passive_slots[p_idx] = item
+		else:
+			var st_idx := stash_slots.find(null)
+			if st_idx == -1:
+				return false
+			stash_slots[st_idx] = item
+	else:
+		var eq_idx := equipped_slots.find(null)
+		if eq_idx != -1:
+			equipped_slots[eq_idx] = item
+		else:
+			var st_idx := stash_slots.find(null)
+			if st_idx == -1:
+				return false
+			stash_slots[st_idx] = item
+	_sync_inventory_list()
 	inventory_changed.emit(item)
+	return true
+
+
+func swap_slots(from_sec: String, from_idx: int, to_sec: String, to_idx: int) -> bool:
+	var from_arr := get_slot_array(from_sec)
+	var to_arr := get_slot_array(to_sec)
+	if from_idx < 0 or from_idx >= from_arr.size() or to_idx < 0 or to_idx >= to_arr.size():
+		return false
+	if from_sec == to_sec and from_idx == to_idx:
+		return true
+	var from_item: ItemData = from_arr[from_idx]
+	var to_item: ItemData = to_arr[to_idx]
+	if not can_place_in_section(from_item, to_sec) or not can_place_in_section(to_item, from_sec):
+		return false
+	from_arr[from_idx] = to_item
+	to_arr[to_idx] = from_item
+	_sync_inventory_list()
+	inventory_changed.emit(from_item)
+	return true
+
+
+func quick_toggle_equip(section: String, index: int) -> bool:
+	var item := get_slot_item(section, index)
+	if item == null:
+		return false
+	if item.is_map_only() or is_reveal_item(item):
+		return false
+	if item.is_passive():
+		if section == "stash":
+			var p_idx := passive_slots.find(null)
+			if p_idx == -1:
+				return false
+			return swap_slots("stash", index, "passive", p_idx)
+		elif section == "passive":
+			var st_idx := stash_slots.find(null)
+			if st_idx == -1:
+				return false
+			return swap_slots("passive", index, "stash", st_idx)
+		return false
+	if section == "stash":
+		var eq_idx := equipped_slots.find(null)
+		if eq_idx == -1:
+			return false
+		return swap_slots("stash", index, "equipped", eq_idx)
+	elif section == "equipped":
+		var st_idx := stash_slots.find(null)
+		if st_idx == -1:
+			return false
+		return swap_slots("equipped", index, "stash", st_idx)
+	return false
+
+
+func remove_slot_item(section: String, index: int) -> ItemData:
+	var arr := get_slot_array(section)
+	if index < 0 or index >= arr.size():
+		return null
+	var removed: ItemData = arr[index]
+	if removed == null:
+		return null
+	arr[index] = null
+	_sync_inventory_list()
+	inventory_changed.emit(removed)
+	return removed
+
+
+func consume_equipped_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	var idx := equipped_slots.find(item)
+	if idx == -1:
+		return false
+	equipped_slots[idx] = null
+	_sync_inventory_list()
+	inventory_changed.emit(item)
+	return true
+
+
+func get_equipped_items() -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for item in equipped_slots:
+		if item != null:
+			result.append(item)
+	return result
+
+
+func get_passive_items() -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	for item in passive_slots:
+		if item != null:
+			result.append(item)
+	return result
+
+
+func get_total_item_count() -> int:
+	return inventory.size()
 
 func buatItemPlaceholderReveal() -> ItemData:
 	var item := ItemData.new()
-	if "id" in item:
-		item.id = REVEAL_ITEM_ID
-	if "nama" in item:
-		item.nama = "Recon Lens"
-	elif "name" in item:
-		item.name = "Recon Lens"
-	if "deskripsi" in item:
-		item.deskripsi = "Right-click to pick one '?' node and reveal only that node."
-	elif "description" in item:
-		item.description = "Right-click to pick one '?' node and reveal only that node."
+	item.id = REVEAL_ITEM_ID
+	item.display_name = "Recon Lens"
+	item.description = "Use from Inventory on the map to pick one '?' node and reveal only that node."
+	item.item_type = ItemData.ItemType.MAP
+	item.icon = _buatIkonPlaceholderReveal()
 	return item
+
+func _buatIkonPlaceholderReveal() -> ImageTexture:
+	const PATTERN: Array[String] = [
+		"................",
+		"....OOOOOO......",
+		"...OLLLLLLO.....",
+		"..OLGGGGGGLO....",
+		"..OLGWWGGGLO....",
+		"..OLGWGGGGLO....",
+		"..OLGGGGGGLO....",
+		"...OLLLLLLO.....",
+		"....OOOOOOHO....",
+		"........OHHHO...",
+		".........OHHHO..",
+		"..........OHHHO.",
+		"...........OHHO.",
+		"............OO..",
+		"................",
+		"................",
+	]
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(16):
+		var row: String = PATTERN[y]
+		for x in range(16):
+			match row[x]:
+				"O": img.set_pixel(x, y, Color("#0f0d0c"))
+				"L": img.set_pixel(x, y, Color("#c4b392"))
+				"G": img.set_pixel(x, y, Color("#4ea8de"))
+				"W": img.set_pixel(x, y, Color("#e0f4ff"))
+				"H": img.set_pixel(x, y, Color("#8b5a2b"))
+	return ImageTexture.create_from_image(img)
 
 func is_reveal_item(item: ItemData) -> bool:
 	if item == null:
@@ -233,10 +441,8 @@ func is_reveal_item(item: ItemData) -> bool:
 func get_item_name(item: ItemData) -> String:
 	if item == null:
 		return ""
-	if "nama" in item and str(item.nama) != "":
-		return str(item.nama)
-	if "name" in item and str(item.name) != "":
-		return str(item.name)
+	if item.display_name != "":
+		return item.display_name
 	return "Placeholder Item"
 
 func get_item_desc(item: ItemData) -> String:
@@ -252,7 +458,18 @@ func remove_item_at(index: int) -> ItemData:
 	if index < 0 or index >= inventory.size():
 		return null
 	var removed: ItemData = inventory[index]
-	inventory.remove_at(index)
+	var eq_idx := equipped_slots.find(removed)
+	if eq_idx != -1:
+		equipped_slots[eq_idx] = null
+	else:
+		var st_idx := stash_slots.find(removed)
+		if st_idx != -1:
+			stash_slots[st_idx] = null
+		else:
+			var p_idx := passive_slots.find(removed)
+			if p_idx != -1:
+				passive_slots[p_idx] = null
+	_sync_inventory_list()
 	inventory_changed.emit(removed)
 	return removed
 
@@ -272,6 +489,78 @@ func mark_chest_opened(chest_key: String) -> void:
 
 func is_chest_opened(chest_key: String) -> bool:
 	return opened_chests.get(chest_key, false)
+
+
+func set_chest_rolled_loot(chest_key: String, items: Array[ItemData]) -> void:
+	if chest_key != "":
+		chest_rolled_loot[chest_key] = items.duplicate()
+
+
+func get_chest_rolled_loot(chest_key: String) -> Array[ItemData]:
+	var result: Array[ItemData] = []
+	if chest_rolled_loot.has(chest_key):
+		for item in chest_rolled_loot[chest_key]:
+			if item is ItemData:
+				result.append(item)
+	return result
+
+
+func get_all_items() -> Array[ItemData]:
+	if not _all_items_cache.is_empty():
+		return _all_items_cache
+	var dir := DirAccess.open("res://data/items")
+	if dir == null:
+		return _all_items_cache
+	dir.list_dir_begin()
+	var fname := dir.get_next()
+	while fname != "":
+		if not dir.current_is_dir():
+			var clean := fname.trim_suffix(".remap")
+			if clean.ends_with(".tres"):
+				var res := load("res://data/items/" + clean)
+				if res is ItemData:
+					_all_items_cache.append(res)
+		fname = dir.get_next()
+	dir.list_dir_end()
+	return _all_items_cache
+
+
+func roll_rarity_loot(count: int) -> Array[ItemData]:
+	var pool := get_all_items().duplicate()
+	var picked: Array[ItemData] = []
+	if pool.is_empty() or count <= 0:
+		return picked
+
+	for _i in range(mini(count, pool.size())):
+		# Group remaining items by tier so each tier's drop_weight is respected cleanly
+		var by_tier: Dictionary = {}
+		var tier_weights: Dictionary = {}
+		for item in pool:
+			var tid: String = item.tier.id if item.tier != null else "common"
+			var w: float = item.tier.drop_weight if item.tier != null else 55.0
+			if not by_tier.has(tid):
+				by_tier[tid] = []
+				tier_weights[tid] = maxf(w, 0.1)
+			by_tier[tid].append(item)
+
+		var total_w: float = 0.0
+		for w in tier_weights.values():
+			total_w += w
+
+		var roll := randf() * total_w
+		var chosen_tid: String = by_tier.keys()[0]
+		for tid in tier_weights.keys():
+			roll -= tier_weights[tid]
+			if roll <= 0.0:
+				chosen_tid = tid
+				break
+
+		var candidates: Array = by_tier[chosen_tid]
+		var chosen: ItemData = candidates[randi() % candidates.size()]
+		picked.append(chosen)
+		pool.erase(chosen)
+
+	return picked
 
 func mark_item_collected(item_key: String) -> void:
 	if item_key != "":

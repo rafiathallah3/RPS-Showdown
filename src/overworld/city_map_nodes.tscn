@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://src/overworld/city_map_nodes.gd" id="1_r4x77"]
 [ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://Assets/ui/WOMBAT.jpg" id="2_mhjck"]
 [ext_resource type="Script" uid="uid://dim6e4l7jbn8j" path="res://src/ui/animated_menu_button.gd" id="leave_btn"]
-[ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://Assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
-[ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://Assets/ui/map/btn_leave_normal.png" id="leave_n"]
-[ext_resource type="Texture2D" uid="uid://baqrjbun31uob" path="res://Assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
+[ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
+[ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://assets/ui/map/btn_leave_normal.png" id="leave_n"]
+[ext_resource type="Texture2D" uid="uid://baqrjbun31uob" path="res://assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
 
 [node name="CityMapNodes" type="Control" unique_id=1743106920]
 layout_mode = 3
@@ -21,6 +21,32 @@ position = Vector2(631, 353)
 scale = Vector2(3.067633, 1.5074906)
 texture = ExtResource("2_mhjck")
 
+[node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
+
+[node name="nodeContainer" type="Control" parent="." unique_id=681939502]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="quit" type="TextureButton" parent="." unique_id=1800364065]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 86.0
+grow_horizontal = 0
+texture_normal = ExtResource("leave_n")
+ignore_texture_size = true
+stretch_mode = 0
+script = ExtResource("leave_btn")
+normal_texture = ExtResource("leave_n")
+hover_sheet = ExtResource("leave_h")
+pressed_sheet = ExtResource("leave_p")
+pixel_scale = 2
+
 [node name="uiLayer" type="Control" parent="." unique_id=1047834129]
 layout_mode = 1
 anchors_preset = 15
@@ -32,12 +58,11 @@ mouse_filter = 2
 
 [node name="inventoryButton" type="Button" parent="uiLayer" unique_id=1463151111]
 layout_mode = 0
-offset_left = 762.0
-offset_top = 4.0
-offset_right = 845.0
-offset_bottom = 35.0
-text = "Inventory
-"
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 216.0
+offset_bottom = 76.0
+text = "BAG"
 
 [node name="inventoryPanel" type="PanelContainer" parent="uiLayer" unique_id=155811327]
 visible = false
@@ -55,23 +80,3 @@ theme_override_constants/margin_bottom = 16
 [node name="inventoryGrid" type="GridContainer" parent="uiLayer/inventoryPanel/margin" unique_id=1711028548]
 layout_mode = 2
 columns = 4
-
-[node name="quit" type="TextureButton" parent="." unique_id=1800364065]
-layout_mode = 0
-offset_left = 847.0
-offset_right = 951.0
-offset_bottom = 36.0
-texture_normal = ExtResource("leave_n")
-ignore_texture_size = true
-stretch_mode = 0
-script = ExtResource("leave_btn")
-normal_texture = ExtResource("leave_n")
-hover_sheet = ExtResource("leave_h")
-pressed_sheet = ExtResource("leave_p")
-
-[node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
-
-[node name="nodeContainer" type="Control" parent="." unique_id=681939502]
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnl6sm0oyd4xs"
-path="res://.godot/imported/adrenaline_shot.png-f1cddd8baa4e9d4701c39f0cb6fc57d9.ctex"
+uid="uid://dksbchw8osnmb"
+path="res://.godot/imported/Iman_Beast.png-e22e41bc633594e7c6a4bf0adbdd6f3e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/adrenaline_shot.png"
-dest_files=["res://.godot/imported/adrenaline_shot.png-f1cddd8baa4e9d4701c39f0cb6fc57d9.ctex"]
+source_file="res://assets/sprites/Iman_Beast.png"
+dest_files=["res://.godot/imported/Iman_Beast.png-e22e41bc633594e7c6a4bf0adbdd6f3e.ctex"]
 
 [params]
 

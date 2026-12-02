@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwapwjx7cya0e"
-path="res://.godot/imported/golden_goose_egg.png-84638bff1c6c7f0231173868f03c0ad5.ctex"
+uid="uid://dhh5dwtmt6tk1"
+path="res://.godot/imported/adrenaline_shot.png-865e3e7466ce612542041e316190a396.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/golden_goose_egg.png"
-dest_files=["res://.godot/imported/golden_goose_egg.png-84638bff1c6c7f0231173868f03c0ad5.ctex"]
+source_file="res://assets/sprites/items/adrenaline_shot.png"
+dest_files=["res://.godot/imported/adrenaline_shot.png-865e3e7466ce612542041e316190a396.ctex"]
 
 [params]
 

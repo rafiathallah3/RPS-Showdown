@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cf5bjgyl6b1w"
-path="res://.godot/imported/maliks_necklace.png-34b60ffbee3389f576e0b1ceb4d27a3f.ctex"
+uid="uid://8otnk3mxbako"
+path="res://.godot/imported/sphere_energy.png-b4e7d0b17b053e302d6f402fef02e4d1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/maliks_necklace.png"
-dest_files=["res://.godot/imported/maliks_necklace.png-34b60ffbee3389f576e0b1ceb4d27a3f.ctex"]
+source_file="res://assets/sprites/items/sphere_energy.png"
+dest_files=["res://.godot/imported/sphere_energy.png-b4e7d0b17b053e302d6f402fef02e4d1.ctex"]
 
 [params]
 

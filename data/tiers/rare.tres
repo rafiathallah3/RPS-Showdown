@@ -9,4 +9,5 @@ display_name = "Rare"
 rank = 20
 color = Color(0, 0.011764706, 0.7607843, 1)
 default_sacrifice_price = 50.0
+drop_weight = 30.0
 metadata/_custom_type_script = "uid://bw5lgnnxykuoj"

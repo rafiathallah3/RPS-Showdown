@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7w2woik1wl2s"
-path="res://.godot/imported/dads_old_wristwatch.png-59f48c73137f9595cc7e68b82fb3f2f1.ctex"
+uid="uid://b2a7kold1hmfi"
+path="res://.godot/imported/geometry_dash_cube.png-ce32ef34c19589d6edb3fbb00a1c4858.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/dads_old_wristwatch.png"
-dest_files=["res://.godot/imported/dads_old_wristwatch.png-59f48c73137f9595cc7e68b82fb3f2f1.ctex"]
+source_file="res://assets/sprites/items/geometry_dash_cube.png"
+dest_files=["res://.godot/imported/geometry_dash_cube.png-ce32ef34c19589d6edb3fbb00a1c4858.ctex"]
 
 [params]
 

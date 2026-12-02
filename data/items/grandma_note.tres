@@ -12,4 +12,5 @@ description = "Used at the start of a battle. If your HP reaches zero during thi
 "
 icon = ExtResource("1_guc4p")
 tier = ExtResource("3_qer64")
+item_type = 1
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

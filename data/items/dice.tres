@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_4en01"]
 [ext_resource type="Resource" uid="uid://2rrkrnx4o14o" path="res://data/tiers/legendary.tres" id="3_2wx7d"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/items/the_unstable_dice_idle_sheet.png" id="idle_sheet_tex"]
+
 [resource]
 script = ExtResource("1_4en01")
 id = "L01"
@@ -12,4 +14,7 @@ description = "Roll the die; the result is a random outcome from 1 to 6: heal, d
 "
 icon = ExtResource("1_03t1u")
 tier = ExtResource("3_2wx7d")
+idle_sheet = ExtResource("idle_sheet_tex")
+idle_frames = 8
+idle_fps = 8.0
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

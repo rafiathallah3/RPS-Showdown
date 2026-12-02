@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d3ne2lxvxdase"
-path="res://.godot/imported/isekai_harem_manga.png-06c9d4cb784df62270a65b0a145f0f7d.ctex"
+uid="uid://baeysknooktj5"
+path="res://.godot/imported/quantum_fried_rice.png-daa380d1adb6b49371e006361d000984.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/isekai_harem_manga.png"
-dest_files=["res://.godot/imported/isekai_harem_manga.png-06c9d4cb784df62270a65b0a145f0f7d.ctex"]
+source_file="res://assets/sprites/items/quantum_fried_rice.png"
+dest_files=["res://.godot/imported/quantum_fried_rice.png-daa380d1adb6b49371e006361d000984.ctex"]
 
 [params]
 

@@ -12,4 +12,5 @@ description = "The opponent receive same amount of damage after giving damage to
 "
 icon = ExtResource("1_ckgn0")
 tier = ExtResource("3_e7373")
+item_type = 1
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

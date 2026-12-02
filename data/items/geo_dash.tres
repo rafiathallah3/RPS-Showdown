@@ -11,4 +11,5 @@ display_name = "Geometry Dash Cube"
 description = "Map Effect: you can jump over nodes beyond your own path. Battle Effect: The more you fail, the higher the damage for your next successful attack."
 icon = ExtResource("1_rb8ej")
 tier = ExtResource("3_otmtc")
+item_type = 1
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

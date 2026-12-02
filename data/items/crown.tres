@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_u6846"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_ka8d8"]
 
+[ext_resource type="Texture2D" path="res://assets/sprites/items/the_hollow_crown_idle_sheet.png" id="idle_sheet_tex"]
+
 [resource]
 script = ExtResource("1_u6846")
 id = "E02"
@@ -12,4 +14,8 @@ description = " Until the battle ends, each consecutive win grants +1 damage (th
 "
 icon = ExtResource("1_oo4ko")
 tier = ExtResource("3_ka8d8")
+item_type = 1
+idle_sheet = ExtResource("idle_sheet_tex")
+idle_frames = 8
+idle_fps = 8.0
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

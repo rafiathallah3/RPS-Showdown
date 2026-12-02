@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dyvh4qbvyd12v"
-path="res://.godot/imported/ordals_phones.png-09308118b3bc70ec14314a4dbb3f2f2d.ctex"
+uid="uid://e4nfpej5p6jd"
+path="res://.godot/imported/time_machine.png-14ca56d1b7b2f6796c804a3d3694ef92.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/ordals_phones.png"
-dest_files=["res://.godot/imported/ordals_phones.png-09308118b3bc70ec14314a4dbb3f2f2d.ctex"]
+source_file="res://assets/sprites/items/time_machine.png"
+dest_files=["res://.godot/imported/time_machine.png-14ca56d1b7b2f6796c804a3d3694ef92.ctex"]
 
 [params]
 

@@ -5,12 +5,16 @@ extends Interactable
 const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
 
 @export var chest_id: String = "chest_1"
+@export var use_random_rarity_loot: bool = true
+@export var drop_count_min: int = 2
+@export var drop_count_max: int = 3
 @export var loot: Array[ItemData] = []
 @export var scatter_radius_min: float = 42.0
 @export var scatter_radius_max: float = 74.0
 
 var _sudahTerbuka: bool = false
 var _kunciLengkap: String = ""
+var _lampuPeti: PointLight2D = null
 
 ## Sprite pixel art peti (26x28 per frame): "idle" = goyang + bercahaya, "open" = tutup terbuka.
 const SHEET_IDLE: Texture2D = preload("res://assets/sprites/chest/chest_idle_sheet.png")
@@ -35,6 +39,19 @@ func _ready() -> void:
 	if GameState.is_chest_opened(_kunciLengkap):
 		_aturVisualTerbuka()
 		call_deferred("_pulihkanLootBelumDiambil")
+	else:
+		_tambahLampuPeti()
+
+
+func _tambahLampuPeti() -> void:
+	_lampuPeti = PointLight2D.new()
+	_lampuPeti.name = "ChestGlint"
+	_lampuPeti.texture = SquareRoomBase._buatTeksturCahayaRadial(112)
+	_lampuPeti.color = Color(0.95, 0.74, 0.32, 1.0)
+	_lampuPeti.energy = 0.55
+	_lampuPeti.texture_scale = 0.75
+	_lampuPeti.blend_mode = Light2D.BLEND_MODE_ADD
+	add_child(_lampuPeti)
 
 
 func _ambilIdRuang() -> String:
@@ -71,10 +88,21 @@ func _aturVisualTerbuka(animasi: bool = false) -> void:
 	_sprite.play("open")
 	if not animasi:
 		_sprite.frame = DURASI_BUKA.size() - 1
+	if _lampuPeti != null and is_instance_valid(_lampuPeti):
+		if animasi:
+			var tw := create_tween()
+			tw.tween_property(_lampuPeti, "energy", 0.0, 0.35)
+			tw.tween_callback(_lampuPeti.queue_free)
+		else:
+			_lampuPeti.queue_free()
+		_lampuPeti = null
 
 
 func _pulihkanLootBelumDiambil() -> void:
-	var jumlah := loot.size()
+	var daftarLoot: Array[ItemData] = GameState.get_chest_rolled_loot(_kunciLengkap)
+	if daftarLoot.is_empty():
+		daftarLoot = loot
+	var jumlah := daftarLoot.size()
 	if jumlah == 0:
 		return
 	var wadahInduk := get_parent()
@@ -86,7 +114,7 @@ func _pulihkanLootBelumDiambil() -> void:
 		var jarak := (scatter_radius_min + scatter_radius_max) * 0.5
 		var posisiTarget := _batasiDalamRuang(global_position + Vector2.from_angle(sudut) * jarak)
 		var itemDunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
-		itemDunia.item_data = loot[i]
+		itemDunia.item_data = daftarLoot[i]
 		itemDunia.persistence_key = kunciItem
 		wadahInduk.add_child(itemDunia)
 		itemDunia.global_position = posisiTarget
@@ -105,12 +133,20 @@ func interact(_player: Node2D, room: Node) -> void:
 	tweenPop.tween_property(_badan, "scale", Vector2(0.95, 1.08), 0.08)
 	tweenPop.tween_property(_badan, "scale", Vector2.ONE, 0.08)
 
-	if loot.is_empty():
+	var daftarLoot: Array[ItemData] = []
+	if use_random_rarity_loot:
+		var jumlahAcak := randi_range(mini(drop_count_min, drop_count_max), maxi(drop_count_min, drop_count_max))
+		daftarLoot = GameState.roll_rarity_loot(jumlahAcak)
+		GameState.set_chest_rolled_loot(_kunciLengkap, daftarLoot)
+	else:
+		daftarLoot = loot
+
+	if daftarLoot.is_empty():
 		if room != null and room.has_method("show_toast"):
 			room.show_toast("The chest is empty.")
 		return
 
-	var jumlah := loot.size()
+	var jumlah := daftarLoot.size()
 	var sudutAwal := randf_range(0.0, TAU)
 	var wadahInduk := get_parent()
 
@@ -125,7 +161,7 @@ func interact(_player: Node2D, room: Node) -> void:
 		var durasi := randf_range(0.36, 0.48)
 
 		var itemDunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
-		itemDunia.item_data = loot[i]
+		itemDunia.item_data = daftarLoot[i]
 		itemDunia.persistence_key = kunciItem
 		wadahInduk.add_child(itemDunia)
 		itemDunia.launch_from_chest(global_position + Vector2(0, -6), posisiTarget, tinggiLengkung, durasi)

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bif7fqkucnxti"]
 
-[ext_resource type="Texture2D" uid="uid://b34b75wwb2g4b" path="res://Assets/sprites/items/es_teh_manis.png" id="1_dt7oe"]
+[ext_resource type="Texture2D" uid="uid://b34b75wwb2g4b" path="res://assets/sprites/items/es_teh_manis.png" id="1_dt7oe"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_ujajq"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_dt7oe"]
 

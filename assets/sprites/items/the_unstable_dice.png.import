@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cf8it8qklpu02"
-path="res://.godot/imported/WOMBAT.jpg-0c294bead5c9d417231970a4466d3aa2.ctex"
+uid="uid://6br42dp4ti7x"
+path="res://.godot/imported/the_unstable_dice.png-95b048fabaff68c6583f2f136fac633b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/WOMBAT.jpg"
-dest_files=["res://.godot/imported/WOMBAT.jpg-0c294bead5c9d417231970a4466d3aa2.ctex"]
+source_file="res://assets/sprites/items/the_unstable_dice.png"
+dest_files=["res://.godot/imported/the_unstable_dice.png-95b048fabaff68c6583f2f136fac633b.ctex"]
 
 [params]
 

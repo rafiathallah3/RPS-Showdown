@@ -10,4 +10,5 @@ rank = 30
 color = Color(0.9137255, 0.0627451, 0.79607844, 1)
 upgrade_cost = 300.0
 default_sacrifice_price = 250.0
+drop_weight = 12.0
 metadata/_custom_type_script = "uid://bw5lgnnxykuoj"

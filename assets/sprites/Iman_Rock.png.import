@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgmkihk2knmyt"
-path="res://.godot/imported/geometry_dash_cube.png-6de8779b5f6ed08be40ac7e6f9dc9987.ctex"
+uid="uid://bitsj7ojhb85r"
+path="res://.godot/imported/Iman_Rock.png-5105899e3979b39ca514e767cf419234.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/geometry_dash_cube.png"
-dest_files=["res://.godot/imported/geometry_dash_cube.png-6de8779b5f6ed08be40ac7e6f9dc9987.ctex"]
+source_file="res://assets/sprites/Iman_Rock.png"
+dest_files=["res://.godot/imported/Iman_Rock.png-5105899e3979b39ca514e767cf419234.ctex"]
 
 [params]
 

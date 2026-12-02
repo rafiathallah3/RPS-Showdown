@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bu2hwxo8y70dg"
-path="res://.godot/imported/sphere_energy.png-252bc665c72a26f5687ce55ee9d6fb5b.ctex"
+uid="uid://dgbuhflyar2c1"
+path="res://.godot/imported/Iman_Scissor.png-3214996789131dcccead55a562664b9a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/sphere_energy.png"
-dest_files=["res://.godot/imported/sphere_energy.png-252bc665c72a26f5687ce55ee9d6fb5b.ctex"]
+source_file="res://assets/sprites/Iman_Scissor.png"
+dest_files=["res://.godot/imported/Iman_Scissor.png-3214996789131dcccead55a562664b9a.ctex"]
 
 [params]
 

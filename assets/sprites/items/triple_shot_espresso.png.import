@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bh6g2uvhs0e5a"
-path="res://.godot/imported/suspicious_lunchbox.png-750139ce327b5be3d657784806ac2cdb.ctex"
+uid="uid://bxowc6adw0twr"
+path="res://.godot/imported/triple_shot_espresso.png-e9d3f6375103f19fd758f75e7de9ca81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/suspicious_lunchbox.png"
-dest_files=["res://.godot/imported/suspicious_lunchbox.png-750139ce327b5be3d657784806ac2cdb.ctex"]
+source_file="res://assets/sprites/items/triple_shot_espresso.png"
+dest_files=["res://.godot/imported/triple_shot_espresso.png-e9d3f6375103f19fd758f75e7de9ca81.ctex"]
 
 [params]
 

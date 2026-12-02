@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckbkyfiwptac6"
-path="res://.godot/imported/the_unstable_dice.png-52a5a7bd25bc372629c9b3a27f19b3b9.ctex"
+uid="uid://calevkp1a02qn"
+path="res://.godot/imported/ordals_phones.png-fa39cd745b9f0a7aec6f42d90c443e93.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/the_unstable_dice.png"
-dest_files=["res://.godot/imported/the_unstable_dice.png-52a5a7bd25bc372629c9b3a27f19b3b9.ctex"]
+source_file="res://assets/sprites/items/ordals_phones.png"
+dest_files=["res://.godot/imported/ordals_phones.png-fa39cd745b9f0a7aec6f42d90c443e93.ctex"]
 
 [params]
 

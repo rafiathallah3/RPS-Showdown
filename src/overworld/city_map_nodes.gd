@@ -1,37 +1,42 @@
 extends Control
 
+const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
+
 @onready var nodeContainer: Control = $nodeContainer
 @onready var lineContainer: Node2D = $lineContainer
 @onready var quitButton: AnimatedMenuButton = $quit
 
+@onready var uiLayer: Control = get_node_or_null("uiLayer")
 @onready var inventoryButton: Button = get_node_or_null("uiLayer/inventoryButton")
 @onready var inventoryPanel: Control = get_node_or_null("uiLayer/inventoryPanel")
-@onready var inventoryGrid: GridContainer = get_node_or_null("uiLayer/inventoryPanel/margin/inventoryGrid")
 @onready var statusLabel: Label = get_node_or_null("uiLayer/statusLabel")
 
 ## Space kept free around the map (so nodes never touch the screen edge).
 const MARGIN_PETA: Vector2 = Vector2(30, 30)
 const UKURAN_NODE: float = 80.0
 const SKALA_NODE_BOS: float = 1.4
-const GRID_SLOTS: int = 16 # 4 x 4
 
 # Set by hitungSkalaPeta(): 1.0 = normal size, smaller = map is shrunk to fit the screen.
 var skalaPeta: float = 1.0
 var jangkarPeta: Vector2 = Vector2.ZERO
 
-# Inventory & single-node reveal state
-var armedInventoryIndex: int = -1
+# Shared Inventory UI & single-node reveal state
+var inventory_layer: CanvasLayer = null
+var inventory_ui: InventoryUI = null
+var _status_banner: PanelContainer = null
+var armed_section: String = ""
+var armed_index: int = -1
 var isTargetingHiddenNode: bool = false
 
 func _ready() -> void:
 	quitButton.activated.connect(_onQuitButtonPressed)  # setelah animasi klik selesai
 
-	if inventoryButton != null:
-		inventoryButton.pressed.connect(_onToggleInventoryPressed)
 	if inventoryPanel != null:
 		inventoryPanel.visible = false
-	if inventoryGrid != null:
-		inventoryGrid.columns = 4
+
+	_setup_inventory_ui()
+	_style_inventory_button()
+	_setup_status_banner()
 
 	if not GameState.inventory_changed.is_connected(_onInventoryChanged):
 		GameState.inventory_changed.connect(_onInventoryChanged)
@@ -44,91 +49,120 @@ func _ready() -> void:
 		GameState.buatPeta()
 
 	drawMap()
-	refreshInventoryGrid()
-	_setStatus("Left-click a connected node to travel, or open Inventory.")
+	_update_inventory_button_label()
+	_setStatus("Left-click a connected node to travel, or press TAB / I to open Bag.")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_I:
-			_onToggleInventoryPressed()
-			get_viewport().set_input_as_handled()
+		if event.keycode in [KEY_TAB, KEY_I]:
+			if inventory_ui != null and not inventory_ui.is_open:
+				_onToggleInventoryPressed()
+				get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE and isTargetingHiddenNode:
 			_cancelNodeTargeting()
 			get_viewport().set_input_as_handled()
+
+func _setup_inventory_ui() -> void:
+	inventory_layer = CanvasLayer.new()
+	inventory_layer.name = "InventoryLayer"
+	inventory_layer.layer = 30
+	add_child(inventory_layer)
+
+	inventory_ui = InventoryUI.new()
+	inventory_ui.allow_drop = false
+	inventory_ui.map_mode = true
+	inventory_ui.use_item_requested.connect(_onUseItemRequested)
+	inventory_ui.status_message.connect(_setStatus)
+	inventory_layer.add_child(inventory_ui)
+
+func _setup_status_banner() -> void:
+	if uiLayer == null:
+		return
+	_status_banner = PanelContainer.new()
+	_status_banner.name = "StatusBanner"
+	_status_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_status_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_status_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_status_banner.offset_top = -54.0
+	_status_banner.offset_bottom = -16.0
+
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#322a25")
+	sb.border_color = Color("#0f0d0c")
+	sb.set_border_width_all(2)
+	sb.shadow_color = Color(0.059, 0.051, 0.047, 0.75)
+	sb.shadow_offset = Vector2(2, 2)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	_status_banner.add_theme_stylebox_override("panel", sb)
+
+	statusLabel = Label.new()
+	statusLabel.add_theme_font_override("font", PIXEL_FONT)
+	statusLabel.add_theme_font_size_override("font_size", 14)
+	statusLabel.add_theme_color_override("font_color", Color("#c4b392"))
+	statusLabel.add_theme_color_override("font_shadow_color", Color("#0f0d0c"))
+	statusLabel.add_theme_constant_override("shadow_offset_x", 2)
+	statusLabel.add_theme_constant_override("shadow_offset_y", 2)
+	statusLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	statusLabel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_banner.add_child(statusLabel)
+	uiLayer.add_child(_status_banner)
+
+func _style_inventory_button() -> void:
+	if inventoryButton == null:
+		return
+	if not inventoryButton.pressed.is_connected(_onToggleInventoryPressed):
+		inventoryButton.pressed.connect(_onToggleInventoryPressed)
+
+func _update_inventory_button_label() -> void:
+	if inventoryButton == null:
+		return
+	var total := GameState.get_total_item_count()
+	inventoryButton.text = "%s (%d)" % [tr("BAG"), total] if total > 0 else tr("BAG")
 
 func _onQuitButtonPressed() -> void:
 	GameState.keluarKeMenu()
 
 func _onToggleInventoryPressed() -> void:
-	if inventoryPanel == null:
+	if inventory_ui == null:
 		return
-	inventoryPanel.visible = not inventoryPanel.visible
-	if inventoryPanel.visible:
-		refreshInventoryGrid()
+	if inventory_ui.is_open:
+		inventory_ui.close_inventory()
+	else:
+		if isTargetingHiddenNode:
+			_cancelNodeTargeting()
+		inventory_ui.open_inventory()
 
 func _onInventoryChanged(_item: ItemData) -> void:
-	refreshInventoryGrid()
+	_update_inventory_button_label()
 
 func _setStatus(text: String) -> void:
 	if statusLabel != null:
-		statusLabel.text = text
+		statusLabel.text = text.to_upper()
+		if isTargetingHiddenNode:
+			statusLabel.add_theme_color_override("font_color", Color(0.95, 0.78, 0.28, 1.0))
+		else:
+			statusLabel.add_theme_color_override("font_color", Color(0.91, 0.85, 0.71, 1.0))
 
 func _cancelNodeTargeting() -> void:
 	isTargetingHiddenNode = false
-	armedInventoryIndex = -1
+	armed_section = ""
+	armed_index = -1
 	_setStatus("Cancelled node reveal.")
 	drawMap()
 
-func refreshInventoryGrid() -> void:
-	if inventoryGrid == null:
-		return
-	inventoryGrid.columns = 4
-
-	for child in inventoryGrid.get_children():
-		child.queue_free()
-
-	for slotIdx in range(GRID_SLOTS):
-		var slotBtn := Button.new()
-		slotBtn.custom_minimum_size = Vector2(68, 68)
-
-		if slotIdx < GameState.inventory.size():
-			var item: ItemData = GameState.inventory[slotIdx]
-			slotBtn.text = GameState.get_item_name(item)
-			slotBtn.tooltip_text = "%s\n%s\n[Right-Click to Use]" % [
-				GameState.get_item_name(item),
-				GameState.get_item_desc(item)
-			]
-			slotBtn.gui_input.connect(_onSlotGuiInput.bind(slotIdx))
-		else:
-			slotBtn.text = ""
-			slotBtn.disabled = true
-			slotBtn.tooltip_text = "Empty Slot"
-
-		inventoryGrid.add_child(slotBtn)
-
-func _onSlotGuiInput(event: InputEvent, slotIdx: int) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		if slotIdx < 0 or slotIdx >= GameState.inventory.size():
-			return
-		var item: ItemData = GameState.inventory[slotIdx]
-		_useInventoryItem(slotIdx, item)
-		get_viewport().set_input_as_handled()
-
-func _useInventoryItem(slotIdx: int, item: ItemData) -> void:
+func _onUseItemRequested(section: String, index: int, item: ItemData) -> void:
 	if item == null:
 		return
-
 	if GameState.is_reveal_item(item):
-		armedInventoryIndex = slotIdx
+		armed_section = section
+		armed_index = index
 		isTargetingHiddenNode = true
-		if inventoryPanel != null:
-			inventoryPanel.visible = false
 		_setStatus("Click a hidden '?' node to reveal ONLY that node (Esc to cancel).")
 		drawMap()
-	else:
-		GameState.remove_item_at(slotIdx)
-		_setStatus("Used %s." % GameState.get_item_name(item))
-		refreshInventoryGrid()
 
 ## Works out how much the map must shrink so that EVERY node fits on screen.
 ## The map is scaled around the Start node, so Start stays where it is.
@@ -222,15 +256,16 @@ func _onRevealTargetNodePressed(nodeId: int) -> void:
 		return
 
 	if GameState.reveal_single_node(nodeId):
-		if armedInventoryIndex >= 0 and armedInventoryIndex < GameState.inventory.size():
-			GameState.remove_item_at(armedInventoryIndex)
+		if armed_section != "" and armed_index >= 0:
+			GameState.remove_slot_item(armed_section, armed_index)
 		_setStatus("Revealed node #%d!" % nodeId)
 	else:
 		_setStatus("That node is already revealed.")
 
 	isTargetingHiddenNode = false
-	armedInventoryIndex = -1
-	refreshInventoryGrid()
+	armed_section = ""
+	armed_index = -1
+	_update_inventory_button_label()
 	drawMap()
 
 func applyNodeStyle(button: Button, color: Color) -> void:

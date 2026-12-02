@@ -11,4 +11,5 @@ display_name = "Golden Goose Egg"
 description = "you deal 20% LESS damage while you're holding this item, however you receive 30% more rewards."
 icon = ExtResource("1_naf5b")
 tier = ExtResource("3_yfspb")
+item_type = 1
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

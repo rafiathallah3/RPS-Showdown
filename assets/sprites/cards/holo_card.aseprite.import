@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://bultyg1n1qhtb"
-path="res://.godot/imported/holo_card.aseprite-7bdb709590a41596725a6e9c58d36974.res"
+path="res://.godot/imported/holo_card.aseprite-605938f4729df7b647152daee8d9204a.res"
 
 [deps]
 
-source_file="res://Assets/sprites/cards/holo_card.aseprite"
-dest_files=["res://.godot/imported/holo_card.aseprite-7bdb709590a41596725a6e9c58d36974.res"]
+source_file="res://assets/sprites/cards/holo_card.aseprite"
+dest_files=["res://.godot/imported/holo_card.aseprite-605938f4729df7b647152daee8d9204a.res"]
 
 [params]
 

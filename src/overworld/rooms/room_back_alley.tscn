@@ -16,6 +16,8 @@ room_title = "Back Alley"
 floor_color = Color(0.15, 0.16, 0.19, 1)
 wall_color = Color(0.085, 0.085, 0.11, 1)
 accent_color = Color(0.74, 0.56, 0.16, 1)
+is_dark_room = true
+ambient_darkness = Color(0.13, 0.13, 0.17, 1)
 
 [node name="AsphaltPatch1" type="ColorRect" parent="Decor" index="0" unique_id=1311221542]
 offset_left = 56.0

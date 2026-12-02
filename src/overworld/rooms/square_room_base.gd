@@ -8,11 +8,20 @@ extends Node2D
 @export var floor_color: Color = Color(0.18, 0.2, 0.24, 1.0)
 @export var wall_color: Color = Color(0.1, 0.11, 0.14, 1.0)
 @export var accent_color: Color = Color(0.79, 0.48, 0.17, 1.0)
+@export var is_dark_room: bool = false
+@export var ambient_darkness: Color = Color(0.14, 0.13, 0.16, 1.0)
+@export var player_light_energy: float = 1.18
+@export var player_light_scale: float = 1.85
 
 var _targetAktif: Interactable = null
 var _loreTerbuka: bool = false
+var _inventoryTerbuka: bool = false
+var _inventoryUI: InventoryUI = null
 var _tweenToast: Tween = null
+var _lampuPemain: PointLight2D = null
+var _waktuFlicker: float = 0.0
 
+const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
 const UKURAN_RUANG: float = 480.0
 const MARGIN_ATAS_HUD: float = 44.0
 
@@ -22,6 +31,8 @@ const MARGIN_ATAS_HUD: float = 44.0
 @onready var _lantaiRect: ColorRect = $Floor
 @onready var _visualDinding: Node2D = $WallVisuals
 @onready var _labelJudul: Label = $HUD/TopBar/TitleLabel
+@onready var _hintKontrol: Label = $HUD/TopBar/ControlsHint
+@onready var _badgeTas: PanelContainer = $HUD/TopBar/BagBadge
 @onready var _labelTas: Label = $HUD/TopBar/BagBadge/BagLabel
 @onready var _panelToast: PanelContainer = $HUD/ToastPanel
 @onready var _labelToast: Label = $HUD/ToastPanel/ToastLabel
@@ -33,6 +44,14 @@ const MARGIN_ATAS_HUD: float = 44.0
 func _ready() -> void:
 	_terapkanWarnaTema()
 	_labelJudul.text = room_title.to_upper()
+	if _hintKontrol != null:
+		_hintKontrol.text = tr("WASD: MOVE   //   E / SPACE: INTERACT   //   TAB / I: BAG")
+	if _badgeTas != null:
+		_badgeTas.mouse_filter = Control.MOUSE_FILTER_STOP
+		_badgeTas.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_badgeTas.gui_input.connect(_saatBadgeTasDiklik)
+	_siapkanInventoryUI()
+	_siapkanPencahayaan()
 	_panelToast.modulate.a = 0.0
 	_overlayLore.visible = false
 	_perbaruiLabelTas()
@@ -82,8 +101,16 @@ func _terapkanWarnaTema() -> void:
 		stripAksen.color = accent_color
 
 
+func _process(delta: float) -> void:
+	if _lampuPemain != null and is_instance_valid(_lampuPemain):
+		_waktuFlicker += delta
+		var flicker := sin(_waktuFlicker * 7.3) * 0.045 + sin(_waktuFlicker * 13.7) * 0.025
+		_lampuPemain.energy = player_light_energy + flicker
+		_lampuPemain.texture_scale = player_light_scale + flicker * 0.35
+
+
 func _physics_process(_delta: float) -> void:
-	if _loreTerbuka:
+	if _loreTerbuka or _inventoryTerbuka:
 		_aturTargetAktif(null)
 		return
 	_cariInteractableTerdekat()
@@ -98,6 +125,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if tombol.keycode in [KEY_E, KEY_SPACE, KEY_ESCAPE]:
 			close_lore_modal()
 			get_viewport().set_input_as_handled()
+		return
+
+	if _inventoryTerbuka:
+		if tombol.keycode in [KEY_TAB, KEY_I, KEY_ESCAPE]:
+			close_inventory_modal()
+			get_viewport().set_input_as_handled()
+		return
+
+	if tombol.keycode in [KEY_TAB, KEY_I]:
+		open_inventory_modal()
+		get_viewport().set_input_as_handled()
 		return
 
 	if tombol.keycode in [KEY_E, KEY_SPACE]:
@@ -160,4 +198,101 @@ func _saatInventoryBerubah(_item: ItemData) -> void:
 
 
 func _perbaruiLabelTas() -> void:
-	_labelTas.text = tr("BAG: %d") % GameState.inventory.size()
+	_labelTas.text = tr("BAG: %d") % GameState.get_total_item_count()
+
+
+func _siapkanInventoryUI() -> void:
+	_inventoryUI = InventoryUI.new()
+	_inventoryUI.name = "InventoryOverlay"
+	$HUD.add_child(_inventoryUI)
+	_inventoryUI.closed.connect(_saatInventoryTutup)
+	_inventoryUI.item_dropped.connect(_jatuhkanItemKeLantai)
+	_inventoryUI.status_message.connect(show_toast)
+
+
+func _siapkanPencahayaan() -> void:
+	if not is_dark_room:
+		return
+	var gelap := CanvasModulate.new()
+	gelap.name = "RoomDarkness"
+	gelap.color = ambient_darkness
+	add_child(gelap)
+
+	if _pemain != null:
+		_lampuPemain = PointLight2D.new()
+		_lampuPemain.name = "PlayerLantern"
+		_lampuPemain.texture = _buatTeksturCahayaRadial(192)
+		_lampuPemain.color = Color(1.0, 0.84, 0.56, 1.0)
+		_lampuPemain.energy = player_light_energy
+		_lampuPemain.texture_scale = player_light_scale
+		_lampuPemain.blend_mode = Light2D.BLEND_MODE_ADD
+		_pemain.add_child(_lampuPemain)
+
+
+static func _buatTeksturCahayaRadial(ukuran: int = 160) -> GradientTexture2D:
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.38, 0.72, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 1.0, 1.0, 1.0),
+		Color(1.0, 1.0, 1.0, 0.72),
+		Color(1.0, 1.0, 1.0, 0.22),
+		Color(1.0, 1.0, 1.0, 0.0),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(0.5, 0.0)
+	tex.width = ukuran
+	tex.height = ukuran
+	return tex
+
+
+func _saatBadgeTasDiklik(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		if _loreTerbuka:
+			return
+		if _inventoryTerbuka:
+			close_inventory_modal()
+		else:
+			open_inventory_modal()
+		get_viewport().set_input_as_handled()
+
+
+func open_inventory_modal() -> void:
+	if _inventoryTerbuka or _loreTerbuka or _inventoryUI == null:
+		return
+	_inventoryTerbuka = true
+	_pemain.bolehBergerak = false
+	_inventoryUI.open_inventory()
+
+
+func close_inventory_modal() -> void:
+	if not _inventoryTerbuka or _inventoryUI == null:
+		return
+	_inventoryUI.close_inventory()
+
+
+func _saatInventoryTutup() -> void:
+	_inventoryTerbuka = false
+	_pemain.bolehBergerak = true
+
+
+func _jatuhkanItemKeLantai(item: ItemData) -> void:
+	if item == null:
+		return
+	var wadah := get_node_or_null("Interactables")
+	if wadah == null:
+		wadah = self
+	var sudut := randf_range(0.0, TAU)
+	var offset := Vector2.from_angle(sudut) * randf_range(28.0, 44.0)
+	var target_pos := Vector2(
+		clampf(_pemain.global_position.x + offset.x, 44.0, 436.0),
+		clampf(_pemain.global_position.y + offset.y, 44.0, 436.0)
+	)
+	var itemDunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
+	itemDunia.item_data = item
+	itemDunia.persistence_key = ""
+	wadah.add_child(itemDunia)
+	itemDunia.launch_from_chest(_pemain.global_position + Vector2(0, -6), target_pos, 26.0, 0.28)
+	show_toast(tr("Dropped %s") % item.display_name)

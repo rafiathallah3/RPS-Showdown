@@ -13,9 +13,23 @@ const ICON_PAPER: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
 const ICON_SCISSORS: Texture2D = preload("res://assets/ui/combat/icon_scissors.png")
 const ICON_UNKNOWN: Texture2D = preload("res://assets/ui/combat/icon_unknown.png")
 
-const ARM_ROCK: Texture2D = preload("res://assets/sprites/Cataclysm_Rock.png")
-const ARM_PAPER: Texture2D = preload("res://assets/sprites/Cataclysm_Paper.png")
-const ARM_SCISSORS: Texture2D = preload("res://assets/sprites/Cataclysm_Scissors.png")
+const ARM_SETS: Dictionary = {
+	"iman": {
+		Choice.ROCK: preload("res://assets/sprites/Iman_Rock.png"),
+		Choice.PAPER: preload("res://assets/sprites/Iman_Paper.png"),
+		Choice.SCISSORS: preload("res://assets/sprites/Iman_Scissor.png"),
+	},
+	"valentine": {
+		Choice.ROCK: preload("res://assets/sprites/Valentine_Rock.png"),
+		Choice.PAPER: preload("res://assets/sprites/Valentine_Paper.png"),
+		Choice.SCISSORS: preload("res://assets/sprites/Valentine_Scissor.png"),
+	},
+	"cataclysm": {
+		Choice.ROCK: preload("res://assets/sprites/Cataclysm_Rock.png"),
+		Choice.PAPER: preload("res://assets/sprites/Cataclysm_Paper.png"),
+		Choice.SCISSORS: preload("res://assets/sprites/Cataclysm_Scissors.png"),
+	},
+}
 
 const TEX_BAT: Texture2D = preload("res://assets/sprites/items/baseball_bat.png")
 const TEX_HOURGLASS: Texture2D = preload("res://assets/sprites/items/broken_hourglass.png")
@@ -28,6 +42,7 @@ const SHEET_HOURGLASS: Texture2D = preload("res://assets/sprites/items/broken_ho
 const SHEET_KNIFE: Texture2D = preload("res://assets/sprites/items/rusted_knife_sheet.png")
 
 const ItemUseFx := preload("res://src/combat/item_use_fx.gd")
+const SHADER_SLOT_DISSOLVE: Shader = preload("res://shaders/slot_dissolve.gdshader")
 
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
 
@@ -130,6 +145,8 @@ var _arms_initialized: bool = false
 var _choice_buttons: Array[Button] = []
 var _player_hp_segments: Array[Panel] = []
 var _enemy_hp_segments: Array[Panel] = []
+var _player_arm_set: Dictionary = ARM_SETS["iman"]
+var _enemy_arm_set: Dictionary = ARM_SETS["cataclysm"]
 
 
 func _ready() -> void:
@@ -331,11 +348,14 @@ func _highlight_selected_choice(selected: int) -> void:
 
 func _get_combat_item_defs() -> Array[Dictionary]:
 	var defs: Array[Dictionary] = []
-	if not GameState.inventory.is_empty():
-		for item: ItemData in GameState.inventory:
+	var equipped: Array[ItemData] = GameState.get_equipped_items()
+	if not equipped.is_empty():
+		for item: ItemData in equipped:
 			if item == null:
 				continue
-			defs.append(_item_data_to_def(item))
+			var d := _item_data_to_def(item)
+			d["item_data"] = item
+			defs.append(d)
 	if defs.is_empty():
 		# Fallback default loadout for standalone scene testing
 		defs = [
@@ -455,10 +475,14 @@ func _build_inventory_slots() -> void:
 	var pressed_sb := _make_box_style(COL_BG_SLOT_ACTIVE, COL_BORDER_BLOOD, 2, 2)
 	var disabled_sb := _make_box_style(COL_BG_SLOT_USED, COL_BORDER_USED, 2, 2)
 
+	inventory_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	inventory_row.add_theme_constant_override("separation", 12)
+
 	for idx in range(defs.size()):
 		var def: Dictionary = defs[idx]
 		var slot_box := VBoxContainer.new()
-		slot_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		slot_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		slot_box.custom_minimum_size = Vector2(80, 0)
 		slot_box.alignment = BoxContainer.ALIGNMENT_CENTER
 		slot_box.add_theme_constant_override("separation", 4)
 
@@ -492,8 +516,10 @@ func _build_inventory_slots() -> void:
 
 		item_slots.append({
 			"def": def,
+			"slot_box": slot_box,
 			"button": btn,
 			"label": lbl,
+			"item_data": def.get("item_data", null),
 			"used": false,
 		})
 
@@ -520,11 +546,13 @@ func _update_item_animations(delta: float) -> void:
 	if item_anim_fps <= 0.0:
 		return
 	var frame_dur: float = 1.0 / item_anim_fps
-	for data in animated_items:
+	for i in range(animated_items.size() - 1, -1, -1):
+		var data: Dictionary = animated_items[i]
+		if not is_instance_valid(data["button"]):
+			animated_items.remove_at(i)
+			continue
 		var btn: Button = data["button"]
 		var atlas: AtlasTexture = data["atlas"]
-		if not is_instance_valid(btn):
-			continue
 		if btn.disabled:
 			if data["frame"] != 0:
 				data["frame"] = 0
@@ -540,22 +568,30 @@ func _update_item_animations(delta: float) -> void:
 
 func _set_item_buttons_enabled(enabled: bool) -> void:
 	for slot in item_slots:
+		if not is_instance_valid(slot["button"]):
+			continue
 		var btn: Button = slot["button"]
 		btn.disabled = (not enabled) or slot["used"]
 
 
 func _reset_item_labels() -> void:
 	for slot in item_slots:
+		if slot["used"] or not is_instance_valid(slot["label"]):
+			continue
 		var lbl: Label = slot["label"]
-		if slot["used"]:
-			lbl.text = "SPENT"
-			lbl.add_theme_color_override("font_color", COL_TEXT_MUTED)
-		else:
-			lbl.text = slot["def"]["short"]
-			lbl.add_theme_color_override("font_color", COL_TEXT_BONE)
+		lbl.text = slot["def"]["short"]
+		lbl.add_theme_color_override("font_color", COL_TEXT_BONE)
+
+
+func _resolve_arm_sets() -> void:
+	var player_id: String = GameState.karakterAktif
+	_player_arm_set = ARM_SETS.get(player_id, ARM_SETS["iman"])
+	var enemy_id: String = GameState.karakterLawanAktif
+	_enemy_arm_set = ARM_SETS.get(enemy_id, ARM_SETS["cataclysm"])
 
 
 func start_match() -> void:
+	_resolve_arm_sets()
 	_reset_arm_tween()
 	_intro_playing = false
 	_throw_playing = false
@@ -594,8 +630,8 @@ func start_round(play_intro: bool = false) -> void:
 	_player_arm_rot_deg = 0.0
 	_enemy_arm_rot_deg = 0.0
 
-	player_arm.texture = ARM_ROCK
-	enemy_arm.texture = ARM_ROCK
+	player_arm.texture = _choice_to_arm_texture(Choice.ROCK, true)
+	enemy_arm.texture = _choice_to_arm_texture(Choice.ROCK, false)
 	player_arm.self_modulate = Color.WHITE
 	enemy_arm.self_modulate = COL_ARM_ENEMY
 	player_outline.visible = false
@@ -657,7 +693,7 @@ func _on_choice_pressed(choice: int) -> void:
 	player_choice = choice
 	player_reveal_icon.texture = _choice_to_icon(choice)
 	player_reveal_label.text = _choice_to_name(choice)
-	player_outline.texture = _choice_to_arm_texture(choice)
+	player_outline.texture = _choice_to_arm_texture(choice, true)
 	player_outline.visible = true
 	_highlight_selected_choice(choice)
 	_pop_control(player_reveal_card)
@@ -713,7 +749,7 @@ func _on_item_slot_pressed(idx: int) -> void:
 			slot["label"].add_theme_color_override("font_color", COL_TEXT_AMBER)
 			peek_badge.text = tr("PEEK: %s") % hint
 			peek_badge.visible = true
-			enemy_outline.texture = _choice_to_arm_texture(enemy_choice)
+			enemy_outline.texture = _choice_to_arm_texture(enemy_choice, false)
 			enemy_outline.visible = true
 			_pop_control(peek_badge)
 			item_status_label.text = tr("ENEMY DISTRACTED! LIKELY %s") % hint
@@ -729,7 +765,136 @@ func _on_item_slot_pressed(idx: int) -> void:
 			player_arm.self_modulate = Color(1.15, 0.82, 0.72, 1.0)
 
 	if slot["used"]:
+		var item_res: ItemData = slot.get("item_data", null)
+		if item_res != null:
+			GameState.consume_equipped_item(item_res)
 		_play_item_use_fx(slot["def"]["name"])
+		_animate_and_remove_slot(slot)
+
+
+func _animate_and_remove_slot(slot: Dictionary) -> void:
+	var slot_box: Control = slot.get("slot_box", null)
+	var btn: Button = slot.get("button", null)
+	var lbl: Label = slot.get("label", null)
+	if not is_instance_valid(slot_box) or not is_instance_valid(btn):
+		return
+
+	btn.disabled = true
+	btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot_box.pivot_offset = slot_box.size * 0.5
+	btn.pivot_offset = btn.size * 0.5
+
+	var burn_color := COL_TEXT_AMBER
+	var item_res: ItemData = slot.get("item_data", null)
+	if item_res != null and item_res.tier != null:
+		burn_color = item_res.tier.color.lightened(0.25)
+
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER_SLOT_DISSOLVE
+	mat.set_shader_parameter("dissolve", 0.0)
+	mat.set_shader_parameter("edge_color", burn_color)
+	btn.material = mat
+
+	var start_width := maxf(slot_box.size.x, 72.0)
+	slot_box.custom_minimum_size.x = start_width
+	var base_btn_x := btn.position.x
+
+	# Stage 1: Hot golden flash + punch-up + micro-shake
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(btn, "modulate", Color(1.65, 1.35, 0.78, 1.0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(btn, "scale", Vector2(1.18, 1.18), 0.10).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(
+		func(t: float) -> void:
+			if is_instance_valid(btn):
+				btn.position.x = base_btn_x + sin(t * TAU * 4.0) * 4.0 * (1.0 - t),
+		0.0, 1.0, 0.14
+	)
+
+	# Stage 2: Pixel-dissolve burn + ember burst + label fade
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(btn):
+			_spawn_slot_ember_burst(btn.global_position + btn.size * 0.5, burn_color)
+	)
+	tw.set_parallel(true)
+	tw.tween_method(
+		func(v: float) -> void:
+			if is_instance_valid(mat):
+				mat.set_shader_parameter("dissolve", v),
+		0.0, 1.0, 0.30
+	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(btn, "scale", Vector2(0.75, 0.75), 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if is_instance_valid(lbl):
+		tw.tween_property(lbl, "modulate:a", 0.0, 0.20)
+
+	# Stage 3: Smooth horizontal collapse so remaining slots slide together
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(slot_box):
+			slot_box.clip_contents = true
+		if is_instance_valid(btn):
+			btn.custom_minimum_size.x = 0.0
+	)
+	tw.chain().set_parallel(true)
+	tw.tween_property(slot_box, "custom_minimum_size:x", 0.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(slot_box, "modulate:a", 0.0, 0.16)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(slot_box):
+			slot_box.queue_free()
+		_check_empty_scavenged_row()
+	)
+
+
+func _spawn_slot_ember_burst(global_center: Vector2, ember_color: Color) -> void:
+	var fx := CPUParticles2D.new()
+	fx.global_position = global_center
+	fx.z_index = 50
+	fx.one_shot = true
+	fx.explosiveness = 0.88
+	fx.amount = 24
+	fx.lifetime = 0.55
+	fx.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	fx.emission_rect_extents = Vector2(24.0, 24.0)
+	fx.direction = Vector2(0.0, -1.0)
+	fx.spread = 180.0
+	fx.gravity = Vector2(0.0, -45.0)
+	fx.initial_velocity_min = 45.0
+	fx.initial_velocity_max = 130.0
+	fx.scale_amount_min = 3.0
+	fx.scale_amount_max = 6.0
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 0.96, 0.80, 1.0),
+		Color(ember_color.r, ember_color.g, ember_color.b, 0.95),
+		Color(0.25, 0.12, 0.10, 0.0),
+	])
+	fx.color_ramp = grad
+	add_child(fx)
+	fx.emitting = true
+	get_tree().create_timer(0.7).timeout.connect(func() -> void:
+		if is_instance_valid(fx):
+			fx.queue_free()
+	)
+
+
+func _check_empty_scavenged_row() -> void:
+	for s in item_slots:
+		if not s["used"]:
+			return
+	if inventory_row.get_node_or_null("EmptyItemsLabel") != null:
+		return
+	var empty_lbl := Label.new()
+	empty_lbl.name = "EmptyItemsLabel"
+	empty_lbl.text = tr("NO ITEMS LEFT")
+	empty_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	empty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	empty_lbl.add_theme_font_override("font", PIXEL_FONT)
+	empty_lbl.add_theme_font_size_override("font_size", 14)
+	empty_lbl.add_theme_color_override("font_color", COL_TEXT_MUTED)
+	empty_lbl.modulate.a = 0.0
+	inventory_row.add_child(empty_lbl)
+	create_tween().tween_property(empty_lbl, "modulate:a", 1.0, 0.25)
 
 
 func _play_item_use_fx(item_name: String) -> void:
@@ -846,8 +1011,8 @@ func _play_round_reset_transition() -> void:
 
 	# Midpoint: swap both arms back to Rock fist and refresh round HUD
 	_arm_tween.tween_callback(func() -> void:
-		player_arm.texture = ARM_ROCK
-		enemy_arm.texture = ARM_ROCK
+		player_arm.texture = _choice_to_arm_texture(Choice.ROCK, true)
+		enemy_arm.texture = _choice_to_arm_texture(Choice.ROCK, false)
 		player_arm.self_modulate = Color.WHITE
 		enemy_arm.self_modulate = COL_ARM_ENEMY
 		player_outline.visible = false
@@ -925,7 +1090,7 @@ func _play_throw_and_resolve() -> void:
 	_throw_playing = true
 	var player_acted: bool = (player_choice != -1)
 	if not player_acted:
-		player_arm.texture = ARM_ROCK
+		player_arm.texture = _choice_to_arm_texture(Choice.ROCK, true)
 		player_arm.self_modulate = Color(0.55, 0.5, 0.5, 0.85)
 
 	_arm_tween = create_tween()
@@ -943,8 +1108,8 @@ func _play_throw_and_resolve() -> void:
 	# Swap textures to chosen hands as the downward/forward throw begins
 	_arm_tween.tween_callback(func() -> void:
 		if player_acted:
-			player_arm.texture = _choice_to_arm_texture(player_choice)
-		enemy_arm.texture = _choice_to_arm_texture(enemy_choice)
+			player_arm.texture = _choice_to_arm_texture(player_choice, true)
+		enemy_arm.texture = _choice_to_arm_texture(enemy_choice, false)
 		enemy_reveal_icon.texture = _choice_to_icon(enemy_choice)
 		enemy_reveal_label.text = _choice_to_name(enemy_choice)
 		_pop_control(enemy_reveal_card)
@@ -1020,15 +1185,9 @@ func _choice_to_icon(choice: int) -> Texture2D:
 	return ICON_UNKNOWN
 
 
-func _choice_to_arm_texture(choice: int) -> Texture2D:
-	match choice:
-		Choice.ROCK:
-			return ARM_ROCK
-		Choice.PAPER:
-			return ARM_PAPER
-		Choice.SCISSORS:
-			return ARM_SCISSORS
-	return ARM_ROCK
+func _choice_to_arm_texture(choice: int, is_player: bool = true) -> Texture2D:
+	var arm_set: Dictionary = _player_arm_set if is_player else _enemy_arm_set
+	return arm_set.get(choice, arm_set[Choice.ROCK])
 
 
 func _is_player_win(p: int, e: int) -> bool:

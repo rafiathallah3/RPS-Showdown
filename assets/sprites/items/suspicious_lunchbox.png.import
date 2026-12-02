@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwgrv7l62qhny"
-path="res://.godot/imported/quantum_fried_rice.png-676087ad32d244f869e69e389f2741ab.ctex"
+uid="uid://dklac85o8xgxe"
+path="res://.godot/imported/suspicious_lunchbox.png-934bcc626572a0b6d82c47cc21b8f164.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/quantum_fried_rice.png"
-dest_files=["res://.godot/imported/quantum_fried_rice.png-676087ad32d244f869e69e389f2741ab.ctex"]
+source_file="res://assets/sprites/items/suspicious_lunchbox.png"
+dest_files=["res://.godot/imported/suspicious_lunchbox.png-934bcc626572a0b6d82c47cc21b8f164.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://46x1n56ymrxp"
-path="res://.godot/imported/triple_shot_espresso.png-f404ed34ec4d88b99b368703e2f8c6ce.ctex"
+uid="uid://crtdb02ehj7e1"
+path="res://.godot/imported/dads_old_wristwatch.png-1385c60d6e32f0cff2e376657068712b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/triple_shot_espresso.png"
-dest_files=["res://.godot/imported/triple_shot_espresso.png-f404ed34ec4d88b99b368703e2f8c6ce.ctex"]
+source_file="res://assets/sprites/items/dads_old_wristwatch.png"
+dest_files=["res://.godot/imported/dads_old_wristwatch.png-1385c60d6e32f0cff2e376657068712b.ctex"]
 
 [params]
 

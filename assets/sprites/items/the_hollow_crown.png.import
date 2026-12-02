@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://brostplerkqjf"
-path="res://.godot/imported/the_forbidden_indomie.png-5d3be507f99e86dd35c52ae39843f904.ctex"
+uid="uid://buvvk1v4hkvj1"
+path="res://.godot/imported/the_hollow_crown.png-3d0b89eb9a4494fe063afea5cda91709.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/the_forbidden_indomie.png"
-dest_files=["res://.godot/imported/the_forbidden_indomie.png-5d3be507f99e86dd35c52ae39843f904.ctex"]
+source_file="res://assets/sprites/items/the_hollow_crown.png"
+dest_files=["res://.godot/imported/the_hollow_crown.png-3d0b89eb9a4494fe063afea5cda91709.ctex"]
 
 [params]
 
