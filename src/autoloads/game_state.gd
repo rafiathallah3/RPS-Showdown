@@ -59,7 +59,7 @@ var scene_tujuan: String = ""
 
 var peta_node: Array[MapNodeData] = []
 var node_saat_ini: int = 0
-var jumlah_node: int = 10
+var jumlah_node: int = 18
 var node_bos_aktif: int = -1
 
 var peti_terbuka: Dictionary = {}

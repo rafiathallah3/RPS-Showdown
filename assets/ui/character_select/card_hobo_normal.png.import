@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dki4jpqnqvrvb"
-path="res://.godot/imported/card_hobo_normal.png-b039fc52125176f30b84773e4ad53b24.ctex"
+path="res://.godot/imported/card_hobo_normal.png-9ecd1fce102fa36ef37fcc8bd7aaf86b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/character_select/card_hobo_normal.png"
-dest_files=["res://.godot/imported/card_hobo_normal.png-b039fc52125176f30b84773e4ad53b24.ctex"]
+source_file="res://Assets/ui/character_select/card_hobo_normal.png"
+dest_files=["res://.godot/imported/card_hobo_normal.png-9ecd1fce102fa36ef37fcc8bd7aaf86b.ctex"]
 
 [params]
 

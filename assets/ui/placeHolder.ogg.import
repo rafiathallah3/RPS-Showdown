@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://c6wxghip38nnj"
-path="res://.godot/imported/placeHolder.ogg-f8c5c390bd632ce5b91dac584e7f2dc2.oggvorbisstr"
+path="res://.godot/imported/placeHolder.ogg-040dc56faacfc27125ff9c955642bf1b.oggvorbisstr"
 
 [deps]
 
-source_file="res://assets/ui/placeHolder.ogg"
-dest_files=["res://.godot/imported/placeHolder.ogg-f8c5c390bd632ce5b91dac584e7f2dc2.oggvorbisstr"]
+source_file="res://Assets/ui/placeHolder.ogg"
+dest_files=["res://.godot/imported/placeHolder.ogg-040dc56faacfc27125ff9c955642bf1b.oggvorbisstr"]
 
 [params]
 

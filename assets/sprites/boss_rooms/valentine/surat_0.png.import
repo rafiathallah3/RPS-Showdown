@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cesfao2x4myjn"
-path="res://.godot/imported/surat_0.png-8380dea42b67b99869ec14a04de55d7f.ctex"
+path="res://.godot/imported/surat_0.png-8a34cc35cabed3a3121656cab01e2f43.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/boss_rooms/valentine/surat_0.png"
-dest_files=["res://.godot/imported/surat_0.png-8380dea42b67b99869ec14a04de55d7f.ctex"]
+source_file="res://Assets/sprites/boss_rooms/valentine/surat_0.png"
+dest_files=["res://.godot/imported/surat_0.png-8a34cc35cabed3a3121656cab01e2f43.ctex"]
 
 [params]
 

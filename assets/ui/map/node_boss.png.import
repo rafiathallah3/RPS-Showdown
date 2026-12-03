@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0duc51656dd4"
-path="res://.godot/imported/node_boss.png-61a5582bb65402e11bc3ac212e1cf9cf.ctex"
+path="res://.godot/imported/node_boss.png-3325548e461ea70fae8e511ef5929925.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/map/node_boss.png"
-dest_files=["res://.godot/imported/node_boss.png-61a5582bb65402e11bc3ac212e1cf9cf.ctex"]
+source_file="res://Assets/ui/map/node_boss.png"
+dest_files=["res://.godot/imported/node_boss.png-3325548e461ea70fae8e511ef5929925.ctex"]
 
 [params]
 

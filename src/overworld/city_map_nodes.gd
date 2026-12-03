@@ -1,6 +1,8 @@
 extends Control
 
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
+const FONT_KECIL: FontFile = preload("res://assets/ui/interact/font_5x7.fnt")
+const FOLDER_PETA: String = "res://assets/ui/map/"
 
 @onready var wadah_node: Control = $nodeContainer
 @onready var wadah_garis: Node2D = $lineContainer
@@ -16,25 +18,35 @@ const MARGIN_PETA: Vector2 = Vector2(30, 30)
 const UKURAN_NODE: float = 80.0
 const SKALA_NODE_BOS: float = 1.4
 
-# Diatur oleh hitung_skala_peta(): 1.0 = normal, lebih kecil = peta diperkecil agar muat.
-var skala_peta: float = 1.0
-var jangkar_peta: Vector2 = Vector2.ZERO
-
 # ---------- Tampilan peta pixel (kertas peta kota, tile node, jalur putus-putus) ----------
-const FOLDER_PETA: String = "res://assets/ui/map/"
-const FONT_KECIL: FontFile = preload("res://assets/ui/interact/font_5x7.fnt")
 const SKALA_LATAR: int = 3                                   ## map_bg 384x216 -> 1152x648
 const AREA_NODE_LATAR: Rect2 = Rect2(24, 38, 208, 142)      ## tempat pusat node di kertas (piksel map_bg)
 const POSISI_LEGENDA: Vector2 = Vector2(267, 54)            ## piksel map_bg
 const SKALA_TILE: int = 1                                    ## tile 46x40, sama untuk semua node
+const SKALA_TAS: int = 3                                     ## sama dengan SKALA_LATAR peta
+
+## Skala tetap yang aman agar muat tinggi area peta (tanpa terpotong atas/bawah); geser ke kanan untuk peta lebar.
+const SKALA_PETA_MAKS: float = 1.0
+const JARAK_GESER_KLIK_MIN: float = 6.0
+
+var skala_peta: float = SKALA_PETA_MAKS
+var jangkar_peta: Vector2 = Vector2.ZERO
+var _geser_x: float = 0.0
+var _geser_min_x: float = 0.0
+var _geser_max_x: float = 0.0
+
+var _sedang_geser: bool = false
+var _sudah_geser_cukup: bool = false
+var _titik_awal_geser: Vector2 = Vector2.ZERO
+var _geser_awal_x: float = 0.0
+
 var _latar: TextureRect
 var _legenda: TextureRect
 var _area_peta: Rect2 = Rect2(0, 0, 1152, 648)
+var _clip_garis: Control = null
 
 # UI Inventory bersama & state reveal satu node
 var lapisan_inventory: CanvasLayer = null
-# Tombol BAG bergambar pouch pixel art (aspeirte/ui_tas_pouch)
-const SKALA_TAS: int = 3          ## sama dengan SKALA_LATAR peta
 var _gambar_tas: TextureRect = null
 var _lencana_tas: Label = null
 var _tween_tas: Tween = null
@@ -67,9 +79,10 @@ func _ready() -> void:
 		GameState.buat_peta()
 
 	_pasang_latar_peta()
-	gambar_peta()
+	_siapkan_wadah_terpotong()
+	_atur_latar_peta(true)
 	_perbarui_label_tombol_inventory()
-	_atur_status(tr("Left-click a connected node to travel, or press TAB / I to open Bag."))
+	_atur_status(tr("Drag left/right inside the map to explore, left-click a node, or press TAB / I."))
 
 
 func _exit_tree() -> void:
@@ -86,6 +99,79 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_ESCAPE and sedang_pilih_node_tersembunyi:
 			_batalkan_pilih_node()
 			get_viewport().set_input_as_handled()
+
+
+## Geser hanya horizontal (X) dan terbatas di dalam area peta.
+func _gui_input(event: InputEvent) -> void:
+	if inventory_ui != null and inventory_ui.is_open:
+		return
+
+	if event is InputEventMouseButton:
+		if event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:
+			if event.pressed and _area_peta.has_point(event.position):
+				_sedang_geser = true
+				_sudah_geser_cukup = false
+				_titik_awal_geser = event.position
+				_geser_awal_x = _geser_x
+			elif not event.pressed:
+				_sedang_geser = false
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+			_terapkan_geser_x(_geser_x - 48.0)
+		elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+			_terapkan_geser_x(_geser_x + 48.0)
+	elif event is InputEventMouseMotion and _sedang_geser:
+		var delta_x: float = event.position.x - _titik_awal_geser.x
+		if absf(delta_x) >= JARAK_GESER_KLIK_MIN:
+			_sudah_geser_cukup = true
+		_terapkan_geser_x(_geser_awal_x + delta_x)
+
+
+func _terapkan_geser_x(geser_baru_x: float) -> void:
+	var clamped_x: float = clampf(geser_baru_x, _geser_min_x, _geser_max_x)
+	if is_equal_approx(clamped_x, _geser_x):
+		return
+	_geser_x = clamped_x
+	gambar_peta(false)
+
+
+func _siapkan_wadah_terpotong() -> void:
+	# Garis selalu di belakang node, keduanya terpotong rapi di dalam _area_peta.
+	if wadah_garis != null:
+		if wadah_garis.get_parent() != null:
+			wadah_garis.get_parent().remove_child(wadah_garis)
+		_clip_garis = Control.new()
+		_clip_garis.name = "LineClipArea"
+		_clip_garis.clip_contents = true
+		_clip_garis.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_clip_garis)
+		wadah_garis.position = Vector2.ZERO
+		_clip_garis.add_child(wadah_garis)
+
+	if wadah_node != null:
+		wadah_node.clip_contents = true
+		wadah_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if wadah_node.get_parent() != self:
+			if wadah_node.get_parent() != null:
+				wadah_node.get_parent().remove_child(wadah_node)
+			add_child(wadah_node)
+
+	_sinkronkan_wadah_ke_area_peta()
+
+
+func _sinkronkan_wadah_ke_area_peta() -> void:
+	if _clip_garis != null:
+		_clip_garis.position = _area_peta.position
+		_clip_garis.size = _area_peta.size
+	if wadah_node != null:
+		wadah_node.position = _area_peta.position
+		wadah_node.size = _area_peta.size
+	# Pastikan urutan z-order: _clip_garis di bawah wadah_node, di atas _legenda.
+	var indeks_dasar: int = 3
+	if _clip_garis != null:
+		move_child(_clip_garis, mini(indeks_dasar, get_child_count() - 1))
+		indeks_dasar += 1
+	if wadah_node != null:
+		move_child(wadah_node, mini(indeks_dasar, get_child_count() - 1))
 
 
 func _siapkan_inventory_ui() -> void:
@@ -242,7 +328,7 @@ func _batalkan_pilih_node() -> void:
 	bagian_siap = ""
 	indeks_siap = -1
 	_atur_status(tr("Cancelled node reveal."))
-	gambar_peta()
+	gambar_peta(false)
 
 
 func _saat_pakai_item_diminta(bagian: String, indeks: int, item: ItemData) -> void:
@@ -253,7 +339,7 @@ func _saat_pakai_item_diminta(bagian: String, indeks: int, item: ItemData) -> vo
 		indeks_siap = indeks
 		sedang_pilih_node_tersembunyi = true
 		_atur_status(tr("Click a hidden '?' node to reveal ONLY that node (Esc to cancel)."))
-		gambar_peta()
+		gambar_peta(false)
 
 
 ## Kertas peta (map_bg) di tengah layar dengan skala bulat supaya pikselnya tajam.
@@ -297,43 +383,88 @@ func _atur_latar_peta(gambar_ulang: bool = true) -> void:
 	_legenda.position = asal + POSISI_LEGENDA * SKALA_LATAR
 	_legenda.size = _legenda.texture.get_size() * SKALA_LATAR
 	_area_peta = Rect2(asal + AREA_NODE_LATAR.position * SKALA_LATAR, AREA_NODE_LATAR.size * SKALA_LATAR)
+	_sinkronkan_wadah_ke_area_peta()
 	if gambar_ulang:
-		gambar_peta()
+		gambar_peta(true)
 
 
-## Pola node TIDAK diubah: seluruh peta hanya diperkecil/digeser rata supaya muat di kertas peta.
-func hitung_skala_peta() -> void:
-	skala_peta = 1.0
+## Menjaga node tidak terpotong atas/bawah/kiri/kanan di dalam _area_peta, dan hanya bergeser horizontal.
+func hitung_skala_peta(reset_geser: bool = false) -> void:
+	skala_peta = SKALA_PETA_MAKS
+	_geser_min_x = 0.0
+	_geser_max_x = 0.0
+
 	if GameState.peta_node.is_empty():
+		_geser_x = 0.0
+		jangkar_peta = (_area_peta.size * 0.5).floor()
 		return
+
 	var kotak := Rect2(GameState.peta_node[0].position, Vector2.ZERO)
 	for data_node in GameState.peta_node:
 		kotak = kotak.expand(data_node.position)
-	var sx: float = _area_peta.size.x / maxf(kotak.size.x, 1.0)
-	var sy: float = _area_peta.size.y / maxf(kotak.size.y, 1.0)
-	skala_peta = minf(sx, sy)
-	jangkar_peta = (_area_peta.get_center() - kotak.get_center() * skala_peta).floor()
+
+	var contoh_tex: Texture2D = load(FOLDER_PETA + "node_hidden.png")
+	var ukuran_tile: Vector2 = contoh_tex.get_size() * SKALA_TILE if contoh_tex != null else Vector2(46, 40)
+	# Margin aman agar tile, penanda atas, dan label bos tidak pernah terpotong tepi _area_peta.
+	var margin_atas: float = ukuran_tile.y * 0.5 + 24.0
+	var margin_bawah: float = ukuran_tile.y * 0.5 + 24.0
+	var margin_samping: float = ukuran_tile.x * 0.5 + 14.0
+
+	var tinggi_tersedia: float = maxf(_area_peta.size.y - (margin_atas + margin_bawah), 1.0)
+	if kotak.size.y > 1.0:
+		skala_peta = minf(SKALA_PETA_MAKS, tinggi_tersedia / kotak.size.y)
+	else:
+		skala_peta = SKALA_PETA_MAKS
+
+	# Pusat vertikal di tengah ruang aman agar tidak ada node yang terpotong atas/bawah.
+	jangkar_peta.y = floor(margin_atas + tinggi_tersedia * 0.5 - kotak.get_center().y * skala_peta)
+
+	var lebar_terukur: float = kotak.size.x * skala_peta
+	var lebar_tersedia_x: float = maxf(_area_peta.size.x - margin_samping * 2.0, 1.0)
+
+	if lebar_terukur > lebar_tersedia_x:
+		# Posisi awal: ujung kiri peta menempel pada margin_samping.
+		jangkar_peta.x = floor(margin_samping - kotak.position.x * skala_peta)
+		var rentang_geser: float = lebar_terukur - lebar_tersedia_x
+		# Geser ke kiri (nilai negatif) untuk melihat sisi kanan peta sampai node paling kanan muat penuh.
+		_geser_min_x = -rentang_geser
+		_geser_max_x = 0.0
+	else:
+		jangkar_peta.x = floor(_area_peta.size.x * 0.5 - kotak.get_center().x * skala_peta)
+		_geser_min_x = 0.0
+		_geser_max_x = 0.0
+
+	if reset_geser:
+		if lebar_terukur > lebar_tersedia_x and GameState.node_saat_ini >= 0 and GameState.node_saat_ini < GameState.peta_node.size():
+			var x_node_aktif: float = jangkar_peta.x + GameState.peta_node[GameState.node_saat_ini].position.x * skala_peta
+			var target_x: float = _area_peta.size.x * 0.35 - x_node_aktif
+			_geser_x = clampf(target_x, _geser_min_x, _geser_max_x)
+		else:
+			_geser_x = 0.0
+	else:
+		_geser_x = clampf(_geser_x, _geser_min_x, _geser_max_x)
 
 
+## Koordinat lokal di dalam wadah_node & wadah_garis (yang sudah sejajar dengan _area_peta).
 func posisi_layar(posisi_asli: Vector2) -> Vector2:
-	return (jangkar_peta + posisi_asli * skala_peta).floor()
+	return (jangkar_peta + posisi_asli * skala_peta + Vector2(_geser_x, 0.0)).floor()
 
 
-func gambar_peta() -> void:
-	hitung_skala_peta()
+func gambar_peta(reset_geser: bool = false) -> void:
+	hitung_skala_peta(reset_geser)
 	for anak in wadah_node.get_children():
 		anak.queue_free()
 	for anak in wadah_garis.get_children():
 		anak.queue_free()
 
-	# Gambar SEMUA garis koneksi agar bentuk peta terlihat utuh
+	# Gambar SEMUA garis koneksi di lapisan belakang agar bentuk peta terlihat utuh
 	for data_node in GameState.peta_node:
 		for id_terhubung in data_node.connections:
 			if id_terhubung >= 0 and id_terhubung < GameState.peta_node.size():
 				var node_terhubung: MapNodeData = GameState.peta_node[id_terhubung]
 				gambar_garis_koneksi(posisi_layar(data_node.position), posisi_layar(node_terhubung.position), _jenis_jalur(data_node, node_terhubung))
 
-	# Gambar SEMUA tombol node
+	# Gambar SEMUA tombol node di lapisan depan
 	for data_node in GameState.peta_node:
 		buat_tombol_node(data_node)
 
@@ -372,6 +503,13 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 	var ukuran_node: Vector2 = tile.texture.get_size() * SKALA_TILE
 	tombol.position = posisi_layar(data_node.position) - (ukuran_node * 0.5).floor()
 	tombol.size = ukuran_node
+
+	# Alas buram di belakang tile agar garis koneksi tidak tembus di tengah node.
+	var alas := ColorRect.new()
+	alas.color = Color("#1d1714")
+	alas.size = ukuran_node
+	alas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tombol.add_child(alas)
 
 	var sudah_selesai: bool = GameState.apakah_lawan_kalah("node_%d" % data_node.id)
 	var ada_bos: bool = GameState.DATA_BOS.has(data_node.bos)
@@ -479,7 +617,7 @@ func _saat_target_reveal_ditekan(node_id: int) -> void:
 	bagian_siap = ""
 	indeks_siap = -1
 	_perbarui_label_tombol_inventory()
-	gambar_peta()
+	gambar_peta(false)
 
 
 func _ambil_label_tipe(tipe: MapNodeData.Type) -> String:
@@ -505,6 +643,8 @@ func _ambil_warna_tipe(tipe: MapNodeData.Type) -> Color:
 
 
 func _saat_tombol_node_ditekan(node_id: int) -> void:
+	if _sudah_geser_cukup:
+		return
 	if node_id < 0 or node_id >= GameState.peta_node.size():
 		return
 	GameState.pindah_ke_node(node_id)
@@ -517,7 +657,7 @@ func _saat_tombol_node_ditekan(node_id: int) -> void:
 			GameState.masuk_ruang_bos(node_id)
 		MapNodeData.Type.SAFEZONE:
 			if not GameState.SCENE_RUANG_EKSPLORASI.is_empty():
-				var idx_ruang := node_id % GameState.SCENE_RUANG_EKSPLORASI.size()
+				var idx_ruang: int = node_id % int(GameState.SCENE_RUANG_EKSPLORASI.size())
 				GameState.masuk_ruang_eksplorasi(GameState.SCENE_RUANG_EKSPLORASI[idx_ruang])
 		MapNodeData.Type.CHANCE:
 			GameState.mulai_kejadian_dari_peta(node_id)

@@ -3,7 +3,7 @@ extends Control
 ## Aturan & state machine ada di CombatRules; katalog item di CombatItemCatalog.
 
 @export var max_hp: int = 5
-@export var round_time: int = 5
+@export var round_time: int = 3
 @export var result_display_time: float = 2.0
 @export var hourglass_bonus_time: int = 3
 @export var item_anim_fps: float = 8.0

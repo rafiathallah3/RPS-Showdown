@@ -153,4 +153,3 @@ func _perbarui_grid(bahan: ShaderMaterial) -> void:
 func _tunggu_scene_siap() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-
