@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cy8eu2crtxc1a"]
 
-[ext_resource type="Texture2D" uid="uid://bb4l85pxtmrq6" path="res://Assets/ui/combat/icon_paper.png" id="1_ce6ot"]
+[ext_resource type="Texture2D" uid="uid://bb4l85pxtmrq6" path="res://assets/ui/combat/icon_paper.png" id="1_ce6ot"]
 
 [node name="TestShop" type="Control" unique_id=410198936]
 layout_mode = 3

@@ -840,9 +840,9 @@ func _akhiri_pertandingan(menang: bool) -> void:
 		judul_selesai.text = tr("DEFEAT")
 		judul_selesai.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
 		subjudul_selesai.text = tr("YOUR BONES STAY IN THE ALLEY.")
-		tombol_aksi_utama.text = tr("REMATCH")
-		tombol_aksi_sekunder.visible = GameState.id_lawan_aktif != ""
-		tombol_aksi_sekunder.text = tr("RETURN TO WORLD")
+		# Dalam run: kalah = run selesai (tidak ada rematch), kembali ke menu utama
+		tombol_aksi_utama.text = tr("MAIN MENU") if GameState.id_lawan_aktif != "" else tr("REMATCH")
+		tombol_aksi_sekunder.visible = false
 
 
 func _saat_timer_reset_habis() -> void:
@@ -882,6 +882,8 @@ func _putar_transisi_reset_ronde() -> void:
 func _saat_aksi_utama_ditekan() -> void:
 	if aturan.pemain_menang and GameState.id_lawan_aktif != "":
 		GameState.kembali_ke_dunia(true)
+	elif GameState.id_lawan_aktif != "":
+		GameState.kalah_total()
 	else:
 		mulai_pertandingan()
 

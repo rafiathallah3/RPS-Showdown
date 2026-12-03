@@ -1,7 +1,8 @@
 extends CanvasLayer
 ## Autoload "KarakterMenu".
-## - Notifikasi "NEW CHARACTER UNLOCKED" saat rival dikalahkan (muncul begitu pemain kembali ke peta / ruangan).
-## - Menu pilih karakter: tekan C di peta atau ruangan eksplorasi.
+## Menu pilih karakter di awal run: muncul otomatis di peta selama GameState.run_aktif masih false.
+## Pilihan wajib (tidak bisa ditutup) dan terkunci sampai run selesai (mati / tamat).
+## Notifikasi karakter baru ditampilkan di layar akhir run (NotifKarakter), bukan di sini.
 
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
 const SCENE_PETA: String = "res://src/overworld/city_map_nodes.tscn"
@@ -28,11 +29,6 @@ var _menu: Control
 var _kartu: Array[Dictionary] = []
 var _pilihan: int = 0
 var _waktu_anim: float = 0.0
-var _hint: Label
-var _banner: PanelContainer
-var _banner_gambar: TextureRect
-var _banner_nama: Label
-var _banner_jalan: bool = false
 var _menutup: bool = false
 var _tween_goyang: Tween = null
 
@@ -40,39 +36,23 @@ var _tween_goyang: Tween = null
 func _ready() -> void:
 	layer = 95
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_buat_hint()
 	_buat_menu()
-	_buat_banner()
 
 
-# ------------------------------------------------------------------ kapan boleh
-func _scene_boleh() -> bool:
-	var scene := get_tree().current_scene
-	if scene == null or Transisi.sedang_transisi:
-		return false
-	if scene.scene_file_path == SCENE_PETA:
-		return true
-	return scene is SquareRoomBase
-
-
-func _boleh_buka_menu() -> bool:
-	if not _scene_boleh() or get_tree().paused:
+# ------------------------------------------------------------------ kapan muncul
+func _perlu_pilih_karakter() -> bool:
+	if GameState.run_aktif or get_tree().paused:
 		return false
 	var scene := get_tree().current_scene
-	if scene is SquareRoomBase:
-		if scene.get("_lore_terbuka") or scene.get("_inventory_terbuka") or scene.get("_sedang_bicara"):
-			return false
-	else:
-		var inv: Variant = scene.get("inventory_ui")
-		if inv != null and inv.get("is_open"):
-			return false
-	return true
+	# boleh muncul saat transisi sedang MEMBUKA peta: kotak transisi langsung membuka ke menu ini,
+	# jadi peta tidak sempat terlihat sebentar sebelum menu muncul
+	return scene != null and scene.scene_file_path == SCENE_PETA \
+		and (not Transisi.sedang_transisi or Transisi.scene_sudah_ditukar())
 
 
 func _process(delta: float) -> void:
-	_hint.visible = _boleh_buka_menu() and not _menu.visible
-	if not _banner_jalan and not GameState.notif_karakter_baru.is_empty() and _scene_boleh() and not _menu.visible:
-		_tampilkan_banner(GameState.notif_karakter_baru.pop_front())
+	if not _menu.visible and _perlu_pilih_karakter():
+		buka_menu()
 	if _menu.visible:
 		_waktu_anim += delta
 		_animasi_kartu()
@@ -90,9 +70,6 @@ func _input(event: InputEvent) -> void:
 		return
 	var k: Key = event.keycode
 	if not _menu.visible:
-		if k == KEY_C and _boleh_buka_menu():
-			buka_menu()
-			get_viewport().set_input_as_handled()
 		return
 	get_viewport().set_input_as_handled()
 	if _menutup:
@@ -104,25 +81,6 @@ func _input(event: InputEvent) -> void:
 			_pilih(wrapi(_pilihan + 1, 0, _kartu.size()))
 		KEY_E, KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
 			_konfirmasi()
-		KEY_C, KEY_ESCAPE:
-			tutup_menu()
-
-
-# ------------------------------------------------------------------ hint kecil di pojok
-func _buat_hint() -> void:
-	_hint = Label.new()
-	_hint.text = "[C] CHARACTER"
-	_hint.add_theme_color_override("font_color", W_TULANG)
-	_hint.add_theme_color_override("font_outline_color", Color(0.06, 0.05, 0.05))
-	_hint.add_theme_constant_override("outline_size", 4)
-	_hint.add_theme_font_size_override("font_size", 13)
-	_hint.anchor_top = 1.0
-	_hint.anchor_bottom = 1.0
-	_hint.offset_left = 12
-	_hint.offset_top = -28
-	_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hint.visible = false
-	add_child(_hint)
 
 
 # ------------------------------------------------------------------ menu pilih karakter
@@ -220,7 +178,8 @@ func _buat_menu() -> void:
 		plat.add_child(status)
 		_kartu.append({"id": id_karakter, "panel": panel, "isi": isi, "bingkai": bingkai, "gembok": gembok, "gambar": gambar, "atlas": atlas, "nama": nama, "status": status})
 
-	kolom.add_child(_label("A / D  SELECT     E  CONFIRM     C  CLOSE", 12, W_REDUP))
+	kolom.add_child(_label("A / D  SELECT     E  CONFIRM", 12, W_REDUP))
+	kolom.add_child(_label("Your choice is locked until the run ends.", 12, W_TULANG))
 
 
 func buka_menu() -> void:
@@ -229,9 +188,12 @@ func buka_menu() -> void:
 	get_tree().paused = true
 	_perbarui_kartu()
 	_pilih(maxi(0, GameState.DATA_KARAKTER.keys().find(GameState.karakter_aktif)))
-	_menu.modulate.a = 0.0
 	_menu.visible = true
-	create_tween().tween_property(_menu, "modulate:a", 1.0, 0.15)
+	if Transisi.sedang_transisi:
+		_menu.modulate.a = 1.0    # sudah tertutup kotak transisi, tidak perlu fade
+	else:
+		_menu.modulate.a = 0.0
+		create_tween().tween_property(_menu, "modulate:a", 1.0, 0.15)
 
 
 func tutup_menu() -> void:
@@ -252,7 +214,8 @@ func _perbarui_kartu() -> void:
 		var aktif: bool = kartu["id"] == GameState.karakter_aktif
 		kartu["gambar"].modulate = Color.WHITE if terbuka else Color(0.05, 0.04, 0.04)
 		kartu["nama"].text = GameState.DATA_KARAKTER[kartu["id"]]["nama"].to_upper() if terbuka else "???"
-		kartu["status"].text = "PLAYING" if aktif else ("READY" if terbuka else "LOCKED\nBEAT THEM IN BATTLE")
+		var syarat: String = GameState.DATA_KARAKTER[kartu["id"]].get("syarat", "")
+		kartu["status"].text = "READY" if terbuka else ("LOCKED\n" + syarat)
 		kartu["status"].add_theme_color_override("font_color", W_DARAH if aktif else (W_TULANG if terbuka else W_REDUP))
 		kartu["status"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		kartu["gembok"].visible = not terbuka
@@ -293,9 +256,6 @@ func _konfirmasi() -> void:
 	if not GameState.apakah_karakter_terbuka(id_karakter):
 		_goyang(kartu["isi"])
 		return
-	if id_karakter == GameState.karakter_aktif:
-		tutup_menu()
-		return
 	_menutup = true
 	var g: TextureRect = kartu["gambar"]
 	var t := create_tween()
@@ -304,12 +264,18 @@ func _konfirmasi() -> void:
 	t.tween_property(g, "scale", Vector2(1, 1), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(g, "self_modulate", Color.WHITE, 0.2)
 	t.tween_interval(0.1)
-	t.tween_property(_menu, "modulate:a", 0.0, 0.15)
+	# Peta dibuat ulang (miniboss tergantung karakter) dan langsung digambar ulang DI BALIK menu,
+	# lalu menu memudar. Tanpa transisi kotak kedua, dan peta lama tidak sempat terlihat.
+	t.tween_callback(func() -> void:
+		GameState.mulai_run(id_karakter)
+		var peta := get_tree().current_scene
+		if peta != null and peta.has_method("gambar_peta"):
+			peta.gambar_peta())
+	t.tween_property(_menu, "modulate:a", 0.0, 0.25)
 	t.tween_callback(func() -> void:
 		_menu.visible = false
 		_menutup = false
-		get_tree().paused = false
-		GameState.ganti_karakter(id_karakter))
+		get_tree().paused = false)
 
 
 func _goyang(c: Control) -> void:
@@ -319,67 +285,3 @@ func _goyang(c: Control) -> void:
 	_tween_goyang = create_tween()
 	for dx in [-6, 6, -4, 4, 0]:
 		_tween_goyang.tween_property(c, "position:x", float(dx), 0.04)
-
-
-# ------------------------------------------------------------------ notifikasi karakter terbuka
-func _buat_banner() -> void:
-	_banner = PanelContainer.new()
-	_banner.add_theme_stylebox_override("panel", _kotak(W_PANEL, W_DARAH, 3))
-	_banner.anchor_left = 0.5
-	_banner.anchor_right = 0.5
-	_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_banner.visible = false
-	add_child(_banner)
-	var baris := HBoxContainer.new()
-	baris.add_theme_constant_override("separation", 14)
-	_banner.add_child(baris)
-	_banner_gambar = TextureRect.new()
-	_banner_gambar.name = "Gambar"
-	_banner_gambar.custom_minimum_size = UKURAN_FRAME * 2.0
-	_banner_gambar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_banner_gambar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_banner_gambar.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	baris.add_child(_banner_gambar)
-	var teks := VBoxContainer.new()
-	teks.alignment = BoxContainer.ALIGNMENT_CENTER
-	baris.add_child(teks)
-	var atas := _label("NEW CHARACTER UNLOCKED", 12, W_DARAH)
-	atas.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	teks.add_child(atas)
-	_banner_nama = _label("", 20, W_PAPER, true)
-	_banner_nama.name = "Nama"
-	_banner_nama.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	teks.add_child(_banner_nama)
-	var bawah := _label("Press [C] to switch character", 12, W_TULANG)
-	bawah.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	teks.add_child(bawah)
-
-
-func _tampilkan_banner(id_karakter: String) -> void:
-	_banner_jalan = true
-	var data: Dictionary = GameState.DATA_KARAKTER[id_karakter]
-	var atlas := AtlasTexture.new()
-	atlas.atlas = load(data["sheet"])
-	atlas.region = Rect2(Vector2.ZERO, UKURAN_FRAME)
-	_banner_gambar.texture = atlas
-	_banner_nama.text = data["nama"].to_upper()
-	_banner.reset_size()
-	_banner.offset_left = -_banner.size.x * 0.5
-	_banner.offset_right = _banner.size.x * 0.5
-	var y_tampil: float = 56.0
-	_banner.offset_top = -_banner.size.y - 10
-	_banner.offset_bottom = -10
-	_banner.visible = true
-	var t := create_tween()
-	t.tween_interval(0.5)  # biar transisi scene selesai dulu
-	t.tween_property(_banner, "offset_top", y_tampil, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.parallel().tween_property(_banner, "offset_bottom", y_tampil + _banner.size.y, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(_banner_gambar, "self_modulate", Color(3, 3, 3), 0.08)
-	t.tween_property(_banner_gambar, "self_modulate", Color.WHITE, 0.3)
-	t.tween_interval(3.6)
-	t.tween_property(_banner, "offset_top", -_banner.size.y - 10, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.parallel().tween_property(_banner, "offset_bottom", -10.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	t.tween_callback(func() -> void:
-		_banner.visible = false
-		_banner_jalan = false)

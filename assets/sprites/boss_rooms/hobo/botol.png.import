@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cagtjqkku1njb"
-path="res://.godot/imported/Iman_Shoot.png-7cc7f583904c428d5856524d38ed75ae.ctex"
+uid="uid://dhq2bxqla01bu"
+path="res://.godot/imported/botol.png-cc5e9d3ccca582e442938b9dcf943f7c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Iman_Shoot.png"
-dest_files=["res://.godot/imported/Iman_Shoot.png-7cc7f583904c428d5856524d38ed75ae.ctex"]
+source_file="res://assets/sprites/boss_rooms/hobo/botol.png"
+dest_files=["res://.godot/imported/botol.png-cc5e9d3ccca582e442938b9dcf943f7c.ctex"]
 
 [params]
 

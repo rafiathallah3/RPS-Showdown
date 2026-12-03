@@ -8,6 +8,7 @@ const TANPA_PAUSE: Array[String] = [
 	"res://src/ui/main_menu.tscn",
 	"res://src/ui/loading_screen.tscn",
 	"res://src/ui/opening_cutscene.tscn",
+	"res://src/ui/akhir_run.tscn",
 ]
 
 @onready var isi: Control = $Root

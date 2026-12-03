@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d24p2quwuyyti"
-path="res://.godot/imported/Iman_Beast.png-e41486d6b6cb600b5223797eb34cbf52.ctex"
+path="res://.godot/imported/Iman_Beast.png-e22e41bc633594e7c6a4bf0adbdd6f3e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Iman_Beast.png"
-dest_files=["res://.godot/imported/Iman_Beast.png-e41486d6b6cb600b5223797eb34cbf52.ctex"]
+source_file="res://assets/sprites/Iman_Beast.png"
+dest_files=["res://.godot/imported/Iman_Beast.png-e22e41bc633594e7c6a4bf0adbdd6f3e.ctex"]
 
 [params]
 

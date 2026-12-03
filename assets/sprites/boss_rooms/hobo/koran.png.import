@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4ltvqsvett0j"
-path="res://.godot/imported/Iman_Paper.png-0190d00c3aeb851eb452783e6e5a257a.ctex"
+uid="uid://bvcaosiropaje"
+path="res://.godot/imported/koran.png-79c7060a60fda0239b5e6a5a4ab34dc6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Iman_Paper.png"
-dest_files=["res://.godot/imported/Iman_Paper.png-0190d00c3aeb851eb452783e6e5a257a.ctex"]
+source_file="res://assets/sprites/boss_rooms/hobo/koran.png"
+dest_files=["res://.godot/imported/koran.png-79c7060a60fda0239b5e6a5a4ab34dc6.ctex"]
 
 [params]
 

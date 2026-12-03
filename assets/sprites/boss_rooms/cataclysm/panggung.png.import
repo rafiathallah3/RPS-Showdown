@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://r6el0hdo4365"
-path="res://.godot/imported/panggung.png-6371f4f01d8364029a7d28f4839e9125.ctex"
+path="res://.godot/imported/panggung.png-dc3d304c8fd530931217492126b92118.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/boss_rooms/cataclysm/panggung.png"
-dest_files=["res://.godot/imported/panggung.png-6371f4f01d8364029a7d28f4839e9125.ctex"]
+source_file="res://assets/sprites/boss_rooms/cataclysm/panggung.png"
+dest_files=["res://.godot/imported/panggung.png-dc3d304c8fd530931217492126b92118.ctex"]
 
 [params]
 

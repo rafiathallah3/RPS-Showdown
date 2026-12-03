@@ -20,6 +20,17 @@ const SKALA_NODE_BOS: float = 1.4
 var skala_peta: float = 1.0
 var jangkar_peta: Vector2 = Vector2.ZERO
 
+# ---------- Tampilan peta pixel (kertas peta kota, tile node, jalur putus-putus) ----------
+const FOLDER_PETA: String = "res://assets/ui/map/"
+const FONT_KECIL: FontFile = preload("res://assets/ui/interact/font_5x7.fnt")
+const SKALA_LATAR: int = 3                                   ## map_bg 384x216 -> 1152x648
+const AREA_NODE_LATAR: Rect2 = Rect2(24, 38, 208, 142)      ## tempat pusat node di kertas (piksel map_bg)
+const POSISI_LEGENDA: Vector2 = Vector2(267, 54)            ## piksel map_bg
+const SKALA_TILE: int = 1                                    ## tile 46x40, sama untuk semua node
+var _latar: TextureRect
+var _legenda: TextureRect
+var _area_peta: Rect2 = Rect2(0, 0, 1152, 648)
+
 # UI Inventory bersama & state reveal satu node
 var lapisan_inventory: CanvasLayer = null
 var inventory_ui: InventoryUI = null
@@ -42,13 +53,15 @@ func _ready() -> void:
 	if not GameState.inventory_berubah.is_connected(_saat_inventory_berubah):
 		GameState.inventory_berubah.connect(_saat_inventory_berubah)
 
-	# DEBUG: placeholder item reveal untuk pengujian bila inventory kosong
-	if GameState.inventory.is_empty():
+	# Recon Lens gratis: sekali per run (dulu setiap kali tas kosong, jadi tak terbatas)
+	if not GameState.lensa_awal_diberikan:
+		GameState.lensa_awal_diberikan = true
 		GameState.tambah_item(GameState.buat_item_placeholder_reveal())
 
 	if GameState.peta_node.is_empty():
 		GameState.buat_peta()
 
+	_pasang_latar_peta()
 	gambar_peta()
 	_perbarui_label_tombol_inventory()
 	_atur_status(tr("Left-click a connected node to travel, or press TAB / I to open Bag."))
@@ -182,30 +195,67 @@ func _saat_pakai_item_diminta(bagian: String, indeks: int, item: ItemData) -> vo
 		gambar_peta()
 
 
-## Menghitung skala peta agar SEMUA node muat di layar, berpusat pada node Start.
+## Kertas peta (map_bg) di tengah layar dengan skala bulat supaya pikselnya tajam.
+func _pasang_latar_peta() -> void:
+	var wombat := get_node_or_null("Wombat")
+	if wombat != null:
+		wombat.visible = false
+	var meja := ColorRect.new()
+	meja.color = Color(0.098, 0.086, 0.078)
+	meja.set_anchors_preset(Control.PRESET_FULL_RECT)
+	meja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(meja)
+	move_child(meja, 0)
+	_latar = _tekstur_peta("map_bg")
+	add_child(_latar)
+	move_child(_latar, 1)
+	_legenda = _tekstur_peta("map_legend")
+	add_child(_legenda)
+	move_child(_legenda, 2)
+	if not get_viewport().size_changed.is_connected(_atur_latar_peta):
+		get_viewport().size_changed.connect(_atur_latar_peta)
+	_atur_latar_peta(false)
+
+
+func _tekstur_peta(nama: String) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = load(FOLDER_PETA + nama + ".png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_SCALE
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+func _atur_latar_peta(gambar_ulang: bool = true) -> void:
+	var layar := get_viewport_rect().size
+	var ukuran := _latar.texture.get_size() * SKALA_LATAR
+	var asal := ((layar - ukuran) * 0.5).floor()
+	_latar.position = asal
+	_latar.size = ukuran
+	_legenda.position = asal + POSISI_LEGENDA * SKALA_LATAR
+	_legenda.size = _legenda.texture.get_size() * SKALA_LATAR
+	_area_peta = Rect2(asal + AREA_NODE_LATAR.position * SKALA_LATAR, AREA_NODE_LATAR.size * SKALA_LATAR)
+	if gambar_ulang:
+		gambar_peta()
+
+
+## Pola node TIDAK diubah: seluruh peta hanya diperkecil/digeser rata supaya muat di kertas peta.
 func hitung_skala_peta() -> void:
 	skala_peta = 1.0
 	if GameState.peta_node.is_empty():
 		return
-	jangkar_peta = GameState.peta_node[0].position
-	var area: Vector2 = get_viewport_rect().size
-	var r: float = UKURAN_NODE * 0.5
-	var s: float = 1.0
+	var kotak := Rect2(GameState.peta_node[0].position, Vector2.ZERO)
 	for data_node in GameState.peta_node:
-		var d: Vector2 = data_node.position - jangkar_peta
-		if d.x + r > 0.0:
-			s = minf(s, (area.x - MARGIN_PETA.x - jangkar_peta.x) / (d.x + r))
-		if d.x - r < 0.0:
-			s = minf(s, (jangkar_peta.x - MARGIN_PETA.x) / (r - d.x))
-		if d.y + r > 0.0:
-			s = minf(s, (area.y - MARGIN_PETA.y - jangkar_peta.y) / (d.y + r))
-		if d.y - r < 0.0:
-			s = minf(s, (jangkar_peta.y - MARGIN_PETA.y) / (r - d.y))
-	skala_peta = maxf(s, 0.2)
+		kotak = kotak.expand(data_node.position)
+	var sx: float = _area_peta.size.x / maxf(kotak.size.x, 1.0)
+	var sy: float = _area_peta.size.y / maxf(kotak.size.y, 1.0)
+	skala_peta = minf(sx, sy)
+	jangkar_peta = (_area_peta.get_center() - kotak.get_center() * skala_peta).floor()
 
 
 func posisi_layar(posisi_asli: Vector2) -> Vector2:
-	return jangkar_peta + (posisi_asli - jangkar_peta) * skala_peta
+	return (jangkar_peta + posisi_asli * skala_peta).floor()
 
 
 func gambar_peta() -> void:
@@ -220,46 +270,67 @@ func gambar_peta() -> void:
 		for id_terhubung in data_node.connections:
 			if id_terhubung >= 0 and id_terhubung < GameState.peta_node.size():
 				var node_terhubung: MapNodeData = GameState.peta_node[id_terhubung]
-				gambar_garis_koneksi(posisi_layar(data_node.position), posisi_layar(node_terhubung.position))
+				gambar_garis_koneksi(posisi_layar(data_node.position), posisi_layar(node_terhubung.position), _jenis_jalur(data_node, node_terhubung))
 
 	# Gambar SEMUA tombol node
 	for data_node in GameState.peta_node:
 		buat_tombol_node(data_node)
 
 
-func gambar_garis_koneksi(pos_asal: Vector2, pos_tujuan: Vector2) -> void:
+## "path_walked" = sudah dilewati, "path_open" = bisa dituju sekarang, "path" = belum.
+func _jenis_jalur(dari: MapNodeData, ke: MapNodeData) -> String:
+	var sekarang: int = GameState.node_saat_ini
+	var sudah_dari: bool = dari.visited or dari.id == sekarang or dari.id == 0
+	var sudah_ke: bool = ke.visited or ke.id == sekarang
+	if sudah_dari and sudah_ke:
+		return "path_walked"
+	if dari.id == sekarang and not sedang_pilih_node_tersembunyi:
+		return "path_open"
+	return "path"
+
+
+func gambar_garis_koneksi(pos_asal: Vector2, pos_tujuan: Vector2, jenis: String = "path") -> void:
 	var garis := Line2D.new()
 	garis.add_point(pos_asal)
 	garis.add_point(pos_tujuan)
-	garis.width = maxf(1.5, 3.0 * skala_peta)
-	garis.default_color = Color.WHITE
+	garis.texture = load(FOLDER_PETA + jenis + ".png")
+	garis.texture_mode = Line2D.LINE_TEXTURE_TILE
+	garis.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	garis.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	garis.width = 2.0 * SKALA_LATAR
 	wadah_garis.add_child(garis)
 
 
 func buat_tombol_node(data_node: MapNodeData) -> void:
 	var tombol := Button.new()
-	var ukuran_node := Vector2(UKURAN_NODE, UKURAN_NODE) * skala_peta
-	if GameState.DATA_BOS.has(data_node.bos):
-		ukuran_node *= SKALA_NODE_BOS  # node boss lebih besar supaya menonjol
-	tombol.position = posisi_layar(data_node.position) - ukuran_node * 0.5
+	tombol.flat = true
+	tombol.focus_mode = Control.FOCUS_NONE
+	for gaya in ["normal", "hover", "pressed", "disabled", "focus"]:
+		tombol.add_theme_stylebox_override(gaya, StyleBoxEmpty.new())
+	var tile := _tekstur_peta("node_hidden")
+	var ukuran_node: Vector2 = tile.texture.get_size() * SKALA_TILE
+	tombol.position = posisi_layar(data_node.position) - (ukuran_node * 0.5).floor()
 	tombol.size = ukuran_node
 
 	var sudah_selesai: bool = GameState.apakah_lawan_kalah("node_%d" % data_node.id)
+	var ada_bos: bool = GameState.DATA_BOS.has(data_node.bos)
 
-	if data_node.revealed and GameState.DATA_BOS.has(data_node.bos):
-		tombol.text = GameState.DATA_BOS[data_node.bos]["nama"].to_upper()
-		terapkan_gaya_node(tombol, _ambil_warna_tipe(data_node.type))
-	elif data_node.revealed:
-		tombol.text = _ambil_label_tipe(data_node.type)
-		terapkan_gaya_node(tombol, _ambil_warna_tipe(data_node.type))
+	if data_node.revealed:
+		tile.texture = load(FOLDER_PETA + "node_%s.png" % _gambar_untuk_node(data_node))
+		tombol.tooltip_text = GameState.DATA_BOS[data_node.bos]["nama"] if ada_bos else _ambil_label_tipe(data_node.type)
 	else:
-		tombol.text = "?"
-		terapkan_gaya_node(tombol, Color(0.35, 0.35, 0.35))
+		tombol.tooltip_text = "?"
+	tile.size = ukuran_node
+	tombol.add_child(tile)
+	if data_node.revealed and ada_bos:
+		_label_node(tombol, GameState.DATA_BOS[data_node.bos]["nama"].to_upper(), data_node.type == MapNodeData.Type.BOSS)
 
+	var bisa_dipilih: bool = false
 	if sedang_pilih_node_tersembunyi:
 		if not data_node.revealed:
 			tombol.disabled = false
 			tombol.pressed.connect(_saat_target_reveal_ditekan.bind(data_node.id))
+			bisa_dipilih = true
 		else:
 			tombol.disabled = true
 	else:
@@ -268,11 +339,68 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 			tombol.disabled = true
 		elif node_aktif_valid and data_node.id in GameState.peta_node[GameState.node_saat_ini].connections:
 			tombol.pressed.connect(_saat_tombol_node_ditekan.bind(data_node.id))
+			bisa_dipilih = true
 		else:
 			tombol.disabled = true
 
+	if bisa_dipilih:
+		var cincin := _tekstur_peta("ring_open")
+		cincin.size = ukuran_node
+		tombol.add_child(cincin)
+		tombol.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tombol.mouse_entered.connect(func() -> void:
+			cincin.texture = load(FOLDER_PETA + "ring_hover.png")
+			tile.modulate = Color(1.18, 1.15, 1.1))
+		tombol.mouse_exited.connect(func() -> void:
+			cincin.texture = load(FOLDER_PETA + "ring_open.png")
+			tile.modulate = Color.WHITE)
+		var kedip := cincin.create_tween().set_loops()
+		kedip.tween_property(cincin, "modulate:a", 0.45, 0.5)
+		kedip.tween_property(cincin, "modulate:a", 1.0, 0.5)
+	elif sudah_selesai:
+		tile.modulate = Color(0.62, 0.6, 0.58)
+		var silang := _tekstur_peta("cleared")
+		silang.size = ukuran_node
+		tombol.add_child(silang)
+	elif data_node.id == GameState.node_saat_ini:
+		var penanda := _tekstur_peta("marker")
+		penanda.size = penanda.texture.get_size() * SKALA_TILE * 2
+		penanda.position = Vector2(floorf((ukuran_node.x - penanda.size.x) * 0.5), -penanda.size.y - 4)
+		tombol.add_child(penanda)
+		var lompat := penanda.create_tween().set_loops()
+		lompat.tween_property(penanda, "position:y", penanda.position.y + 3, 0.4).set_trans(Tween.TRANS_SINE)
+		lompat.tween_property(penanda, "position:y", penanda.position.y, 0.4).set_trans(Tween.TRANS_SINE)
+	else:
+		tile.modulate = Color(0.82, 0.8, 0.78)   # belum bisa dituju: sedikit redup
+
 	wadah_node.add_child(tombol)
-	tombol.add_theme_font_size_override("font_size", maxi(8, int(tombol.get_theme_font_size("font_size") * skala_peta)))
+
+
+func _gambar_untuk_node(data_node: MapNodeData) -> String:
+	match data_node.type:
+		MapNodeData.Type.START: return "start"
+		MapNodeData.Type.BATTLE: return "battle"
+		MapNodeData.Type.SAFEZONE: return "safe"
+		MapNodeData.Type.CHANCE: return "chance"
+		MapNodeData.Type.BOSS, MapNodeData.Type.MINIBOSS: return "boss"
+	return "hidden"
+
+
+## Nama boss kecil di bawah tile (font piksel 5x7).
+func _label_node(tombol: Button, teks: String, bos_utama: bool) -> void:
+	var label := Label.new()
+	label.text = teks
+	label.add_theme_font_override("font", FONT_KECIL)
+	label.add_theme_font_size_override("font_size", 14)
+	label.add_theme_color_override("font_color", Color("#e8d9b8") if bos_utama else Color("#c4b392"))
+	label.add_theme_color_override("font_outline_color", Color("#0f0d0c"))
+	label.add_theme_constant_override("outline_size", 4)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	label.size = Vector2(120, 16)
+	label.position = Vector2(floorf((tombol.size.x - 120) * 0.5), tombol.size.y + 2)
+	tombol.add_child(label)
 
 
 func _saat_target_reveal_ditekan(node_id: int) -> void:
@@ -291,23 +419,6 @@ func _saat_target_reveal_ditekan(node_id: int) -> void:
 	indeks_siap = -1
 	_perbarui_label_tombol_inventory()
 	gambar_peta()
-
-
-func terapkan_gaya_node(tombol: Button, warna: Color) -> void:
-	var gaya := StyleBoxFlat.new()
-	gaya.bg_color = warna
-	var border_tebal: int = maxi(1, roundi(3.0 * skala_peta))
-	gaya.set_corner_radius_all(int(UKURAN_NODE * SKALA_NODE_BOS * skala_peta))
-	gaya.border_width_left = border_tebal
-	gaya.border_width_right = border_tebal
-	gaya.border_width_top = border_tebal
-	gaya.border_width_bottom = border_tebal
-	gaya.border_color = Color.WHITE
-
-	tombol.add_theme_stylebox_override("normal", gaya)
-	tombol.add_theme_stylebox_override("hover", gaya)
-	tombol.add_theme_stylebox_override("pressed", gaya)
-	tombol.add_theme_stylebox_override("disabled", gaya)
 
 
 func _ambil_label_tipe(tipe: MapNodeData.Type) -> String:

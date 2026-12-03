@@ -13,6 +13,11 @@ const DURASI_BUKA: float = 0.48
 var sedang_transisi: bool = false
 
 var _tirai: ColorRect
+## true setelah scene baru dipasang (separuh "membuka" transisi). Permintaan pindah dari scene BARU
+## pada saat ini disimpan & dijalankan begitu transisi selesai, bukan dibuang. Dulu dibuang, sehingga
+## mis. cutscene yang di-skip (Esc) saat transisi masih membuka jadi macet selamanya.
+var _scene_sudah_ditukar: bool = false
+var _tertunda: Callable = Callable()
 var _bahan_kotak: ShaderMaterial
 
 
@@ -36,7 +41,10 @@ func _ready() -> void:
 
 
 func pindah_ke_file(path_scene: String) -> void:
-	if sedang_transisi or path_scene.is_empty():
+	if path_scene.is_empty():
+		return
+	if sedang_transisi:
+		_tunda(pindah_ke_file.bind(path_scene))
 		return
 	await _jalankan_transisi(func() -> void:
 		var err := get_tree().change_scene_to_file(path_scene)
@@ -46,7 +54,10 @@ func pindah_ke_file(path_scene: String) -> void:
 
 
 func pindah_ke_packed(scene: PackedScene) -> void:
-	if sedang_transisi or scene == null:
+	if scene == null:
+		return
+	if sedang_transisi:
+		_tunda(pindah_ke_packed.bind(scene))
 		return
 	await _jalankan_transisi(func() -> void:
 		var err := get_tree().change_scene_to_packed(scene)
@@ -55,8 +66,22 @@ func pindah_ke_packed(scene: PackedScene) -> void:
 	)
 
 
+## Saat menutup (scene lama masih tampil): permintaan diabaikan, mencegah klik ganda.
+## Saat membuka (scene baru sudah dipasang): simpan satu permintaan terakhir, jalankan setelah selesai.
+func _tunda(permintaan: Callable) -> void:
+	if _scene_sudah_ditukar:
+		_tertunda = permintaan
+
+
+## Dipakai KarakterMenu: true kalau scene baru sudah tampil di balik kotak transisi.
+func scene_sudah_ditukar() -> bool:
+	return _scene_sudah_ditukar
+
+
 func _jalankan_transisi(tukar_scene: Callable) -> void:
 	sedang_transisi = true
+	_scene_sudah_ditukar = false
+	_tertunda = Callable()
 	_tirai.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tirai.visible = true
 
@@ -70,6 +95,11 @@ func _jalankan_transisi(tukar_scene: Callable) -> void:
 	_tirai.visible = false
 	_tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sedang_transisi = false
+	_scene_sudah_ditukar = false
+	if _tertunda.is_valid():
+		var berikut := _tertunda
+		_tertunda = Callable()
+		berikut.call()
 
 
 func _transisi_kotak(tukar_scene: Callable) -> void:
@@ -85,6 +115,7 @@ func _transisi_kotak(tukar_scene: Callable) -> void:
 	await tween_tutup.finished
 
 	tukar_scene.call()
+	_scene_sudah_ditukar = true
 	await _tunggu_scene_siap()
 
 	_perbarui_grid(_bahan_kotak)
@@ -104,6 +135,7 @@ func _transisi_fade_cadangan(tukar_scene: Callable) -> void:
 	await tw_keluar.finished
 
 	tukar_scene.call()
+	_scene_sudah_ditukar = true
 	await _tunggu_scene_siap()
 
 	var tw_masuk := create_tween()

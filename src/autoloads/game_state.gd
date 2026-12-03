@@ -13,6 +13,7 @@ const SCENE_KEJADIAN: String = "res://src/overworld/rooms/chance_room.tscn"
 const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
 const SCENE_RUANG_BOS: String = "res://src/overworld/rooms/room_boss.tscn"
 const SCENE_CUTSCENE: String = "res://src/ui/opening_cutscene.tscn"
+const SCENE_AKHIR: String = "res://src/ui/akhir_run.tscn"
 
 const SCENE_RUANG_EKSPLORASI: Array[String] = [
 	"res://src/overworld/rooms/room_back_alley.tscn",
@@ -23,16 +24,26 @@ const SCENE_RUANG_EKSPLORASI: Array[String] = [
 const DATA_BOS: Dictionary = {
 	"valentine": {"nama": "Valentine", "mini": true, "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png"},
 	"cataclysm": {"nama": "Cataclysm", "mini": true, "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png"},
+	"hobo": {"nama": "Hobo", "mini": true, "sheet": "res://assets/sprites/characters/overworld/hobo_sheet.png"},
 	"deus": {"nama": "Deus", "mini": false, "sheet": "res://assets/sprites/characters/overworld/deus_sheet.png"},
 }
 const DIR_PORTRAIT: String = "res://assets/sprites/characters/portraits/"
 
+## Urutan = urutan di menu pilih karakter. Hobo & Valentine terbuka dari awal.
+## "syarat" = petunjuk cara membuka (tampil di kartu terkunci).
 const DATA_KARAKTER: Dictionary = {
-	"iman": {"nama": "Iman", "sheet": "res://assets/sprites/characters/overworld/iman_sheet.png"},
-	"valentine": {"nama": "Valentine", "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png"},
-	"cataclysm": {"nama": "Cataclysm", "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png"},
+	"hobo": {"nama": "Hobo", "sheet": "res://assets/sprites/characters/overworld/hobo_sheet.png", "syarat": ""},
+	"valentine": {"nama": "Valentine", "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png", "syarat": ""},
+	"iman": {"nama": "Iman", "sheet": "res://assets/sprites/characters/overworld/iman_sheet.png", "syarat": "FINISH A RUN WITHOUT LOSING ANY HP"},
+	"cataclysm": {"nama": "Cataclysm", "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png", "syarat": "DEFEAT DEUS"},
+	"malik": {"nama": "Malik W", "sheet": "res://assets/sprites/characters/overworld/malik_sheet.png", "syarat": "SOME THINGS ARE BETTER LEFT BROKEN..."},
 }
-const KARAKTER_AWAL: String = "iman"
+const KARAKTER_AWAL: String = "hobo"                        # cadangan kalau data rusak (dipakai player.gd)
+const KARAKTER_TERBUKA_AWAL: Array[String] = ["hobo", "valentine"]
+
+const ID_KALUNG: String = "C06"                  # data/items/malik_necklace.tres (buatan Argya, tier Unique)
+const PATH_KALUNG: String = "res://data/items/malik_necklace.tres"
+const ID_DUEL_MALIK: String = "duel_malik"
 
 const REVEAL_ITEM_ID: String = InventoryState.REVEAL_ITEM_ID
 const STASH_SIZE: int = InventoryState.STASH_SIZE
@@ -56,10 +67,27 @@ var loot_peti_tergulung: Dictionary = {}
 var item_terambil: Dictionary = {}
 var lore_terbaca: Dictionary = {}
 
-var karakter_lawan_aktif: String = ""
+var karakter_lawan_aktif: String = ""   # id karakter rival yang sedang dilawan ("" = lawan biasa)
+
+# ---------- Status satu run ----------
+## true setelah pemain memilih karakter di awal run. Selama run karakter tidak bisa diganti.
+var run_aktif: bool = false
+## false begitu HP pemain berkurang sekali saja di duel mana pun (syarat membuka Iman).
+var run_tanpa_luka: bool = true
+## Recon Lens gratis hanya sekali per run (lihat city_map_nodes.gd).
+var lensa_awal_diberikan: bool = false
+## Kalung Malik disimpan terpisah dari inventory supaya tidak muncul sebagai item duel.
+var punya_kalung_malik: bool = false
+## Kalung Malik sudah keluar di run ini (maks sekali).
+var kalung_malik_muncul: bool = false
+var peluang_kalung: float = 0.15   ## 15% per peti / kristal
+## Tahap layar akhir run: "deus" (cutscene Deus kalah), "hasil" (notif + kembali ke menu).
+var tahap_akhir: String = ""
+var _duel_dipantau: Node = null
+var _hp_terakhir: int = -1
 
 var _inv := InventoryState.new()
-var _karakter := CharacterSave.new(KARAKTER_AWAL, DATA_KARAKTER)
+var _karakter := SimpananKarakter.new(KARAKTER_AWAL, DATA_KARAKTER, KARAKTER_TERBUKA_AWAL)
 
 # Akses langsung yang tetap kompatibel dengan seluruh scene
 var inventory: Array[ItemData]:
@@ -78,11 +106,41 @@ var notif_karakter_baru: Array[String]:
 	get: return _karakter.notif_baru
 
 
+## CharacterSave milik Rafi + dua tambahan: beberapa karakter terbuka dari awal, dan nomor versi
+## simpanan (versi 1 = sistem lama, Iman terbuka dari awal; simpanan itu tidak dipakai lagi).
+class SimpananKarakter extends CharacterSave:
+	const VERSI: int = 2
+	var _terbuka_awal: Array[String] = []
+
+	func _init(karakter_awal: String, data_karakter: Dictionary, terbuka_awal: Array[String]) -> void:
+		super(karakter_awal, data_karakter)
+		_terbuka_awal = terbuka_awal.duplicate()
+		daftar_terbuka = terbuka_awal.duplicate()
+
+	func simpan() -> void:
+		super()
+		var cfg := ConfigFile.new()
+		if cfg.load(FILE_SIMPAN) == OK:
+			cfg.set_value("karakter", "versi", VERSI)
+			cfg.save(FILE_SIMPAN)
+
+	func muat() -> void:
+		var cfg := ConfigFile.new()
+		if cfg.load(FILE_SIMPAN) != OK or int(cfg.get_value("karakter", "versi", 1)) < VERSI:
+			return   # simpanan sistem lama: semua mulai dari Hobo & Valentine
+		super()
+		for id_karakter in _terbuka_awal:
+			if not id_karakter in daftar_terbuka:
+				daftar_terbuka.append(id_karakter)
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_inv.reset()
 	tambah_item(buat_item_placeholder_reveal())
+	lensa_awal_diberikan = true    # peta tidak perlu menambah lensa lagi
 	_karakter.muat()
+	get_tree().node_added.connect(_cek_node_duel)
 
 
 # ---------- Karakter playable ----------
@@ -90,9 +148,46 @@ func apakah_karakter_terbuka(id_karakter: String) -> bool:
 	return _karakter.apakah_terbuka(id_karakter)
 
 
+## Pilih karakter di awal run. Setelah ini karakter terkunci sampai run selesai.
+func mulai_run(id_karakter: String) -> void:
+	if not apakah_karakter_terbuka(id_karakter):
+		return
+	_karakter.karakter_aktif = id_karakter
+	_karakter.simpan()
+	run_aktif = true
+	run_tanpa_luka = true
+	karakter_berganti.emit(id_karakter)
+	peta_node.clear()          # peta dibuat ulang: miniboss tergantung karakter yang dipilih
+	buat_peta()
+
+
 func ganti_karakter(id_karakter: String) -> void:
+	if run_aktif:
+		return
 	if _karakter.ganti(id_karakter):
 		karakter_berganti.emit(id_karakter)
+
+
+# ---------- Pantau HP pemain di duel (tanpa mengubah fighting.gd) ----------
+func _cek_node_duel(node: Node) -> void:
+	if node.scene_file_path == SCENE_BERTARUNG:
+		_duel_dipantau = node
+		_hp_terakhir = -1
+
+
+func _process(_delta: float) -> void:
+	if _duel_dipantau == null:
+		return
+	if not is_instance_valid(_duel_dipantau):
+		_duel_dipantau = null
+		return
+	var aturan_duel: Variant = _duel_dipantau.get("aturan")
+	if not aturan_duel is CombatRules:
+		return
+	var hp: int = aturan_duel.hp_pemain
+	if _hp_terakhir >= 0 and hp < _hp_terakhir and id_lawan_aktif != ID_DUEL_MALIK:
+		run_tanpa_luka = false
+	_hp_terakhir = hp
 
 
 func buka_karakter(id_karakter: String) -> bool:
@@ -126,16 +221,50 @@ func keluar_ke_menu() -> void:
 
 
 func kembali_ke_dunia(menang: bool) -> void:
+	# duel melawan Malik W (setelah kalung dihancurkan): menang = Malik terbuka, lalu layar akhir
+	if id_lawan_aktif == ID_DUEL_MALIK:
+		if menang:
+			buka_karakter("malik")
+		_ke_layar_akhir("hasil")
+		return
+	# Deus dikalahkan = game tamat
+	var bos_dikalahkan: String = ""
+	if menang and node_bos_aktif >= 0 and id_lawan_aktif == "node_%d" % node_bos_aktif:
+		bos_dikalahkan = bos_aktif()
 	if menang and id_lawan_aktif != "":
 		tandai_lawan_kalah(id_lawan_aktif)
 	else:
 		ada_posisi_tersimpan = false
-	if menang and karakter_lawan_aktif != "":
-		buka_karakter(karakter_lawan_aktif)
+	# karakter rival TIDAK terbuka karena dikalahkan (lihat "syarat" di DATA_KARAKTER)
 	karakter_lawan_aktif = ""
 	id_lawan_aktif = ""
 	nama_lawan_aktif = ""
+	if bos_dikalahkan != "" and not DATA_BOS[bos_dikalahkan]["mini"]:
+		tamatkan_run()
+		return
 	Transisi.pindah_ke_file(SCENE_PETA)
+
+
+## Deus kalah: buka Cataclysm (+ Iman kalau tidak pernah kena damage), lalu cutscene akhir.
+func tamatkan_run() -> void:
+	buka_karakter("cataclysm")
+	if run_tanpa_luka:
+		buka_karakter("iman")
+	_ke_layar_akhir("deus")
+
+
+## Pemain memilih menghancurkan kalung Malik: duel melawan Malik W.
+func mulai_duel_malik() -> void:
+	punya_kalung_malik = false
+	id_lawan_aktif = ID_DUEL_MALIK
+	nama_lawan_aktif = "Malik W"
+	karakter_lawan_aktif = "malik"
+	Transisi.pindah_ke_file(SCENE_BERTARUNG)
+
+
+func _ke_layar_akhir(tahap: String) -> void:
+	tahap_akhir = tahap
+	Transisi.pindah_ke_file(SCENE_AKHIR)
 
 
 func reset_semua_data() -> void:
@@ -155,11 +284,21 @@ func reset_semua_data() -> void:
 	loot_peti_tergulung.clear()
 	item_terambil.clear()
 	lore_terbaca.clear()
+	run_aktif = false
+	run_tanpa_luka = true
+	punya_kalung_malik = false
+	kalung_malik_muncul = false
+	lensa_awal_diberikan = true    # Recon Lens run ini sudah diberikan di atas, peta tidak menambah lagi
 
 
+## Kalah duel = run selesai. Kembali ke menu utama (pilih karakter lagi saat main).
+## Kalau ada karakter baru yang belum diumumkan (mis. kalah melawan Malik setelah Deus), tampilkan dulu.
 func kalah_total() -> void:
-	reset_semua_data()
-	Transisi.pindah_ke_file(SCENE_PETA)
+	if id_lawan_aktif == ID_DUEL_MALIK or not notif_karakter_baru.is_empty():
+		id_lawan_aktif = ""
+		_ke_layar_akhir("hasil")
+		return
+	keluar_ke_menu()
 
 
 # ---------- Delegasi Inventory ----------
@@ -176,6 +315,10 @@ func boleh_taruh_di_bagian(item: ItemData, bagian: String) -> bool:
 
 
 func tambah_item(item: ItemData) -> bool:
+	if item != null and item.id == ID_KALUNG:
+		punya_kalung_malik = true          # kalung Malik disimpan khusus, tidak masuk slot tas
+		inventory_berubah.emit(item)
+		return true
 	if not _inv.tambah_item(item):
 		return false
 	inventory_berubah.emit(item)
@@ -279,13 +422,55 @@ func buka_satu_node(node_id: int) -> bool:
 	return true
 
 
+## Undian kalung Malik (15%, maksimal sekali per run). Dipakai ruang Chance & peti loot.
+func undi_kalung_malik() -> ItemData:
+	if kalung_malik_muncul or randf() >= peluang_kalung:
+		return null
+	var kalung: ItemData = load(PATH_KALUNG)
+	if kalung != null:
+		kalung_malik_muncul = true
+	return kalung
+
+
+## Status peti & item disimpan PER NODE peta. Ruangan Safe yang sama (mis. Abandoned Shop) bisa muncul
+## di beberapa node; tanpa nomor node, isi ruangan di node berikutnya ikut "sudah dijarah".
+## Keluar lalu masuk lagi ke ruangan di node yang sama tetap mengingat isinya.
+func _kunci_node(kunci: String) -> String:
+	return "node%d|%s" % [node_saat_ini, kunci]
+
+
 func tandai_peti_terbuka(kunci_peti: String) -> void:
 	if kunci_peti != "":
-		peti_terbuka[kunci_peti] = true
+		peti_terbuka[_kunci_node(kunci_peti)] = true
+		_kalung_dari_peti.call_deferred(kunci_peti)
 
 
 func apakah_peti_terbuka(kunci_peti: String) -> bool:
-	return peti_terbuka.get(kunci_peti, false)
+	return peti_terbuka.get(_kunci_node(kunci_peti), false)
+
+
+## Peti baru dibuka: kadang ikut melempar kalung Malik (tanpa mengubah loot_chest.gd).
+func _kalung_dari_peti(kunci_peti: String) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var peti: Node2D = null
+	for n in scene.find_children("*", "LootChest", true, false):
+		if n.get("_kunci_lengkap") == kunci_peti:
+			peti = n
+			break
+	if peti == null:
+		return
+	var kalung := undi_kalung_malik()
+	if kalung == null:
+		return
+	var item_dunia: WorldItem = load("res://src/overworld/interactables/world_item.tscn").instantiate()
+	item_dunia.item_data = kalung
+	item_dunia.persistence_key = kunci_peti + ":kalung"
+	peti.get_parent().add_child(item_dunia)
+	var tujuan := peti.global_position + Vector2(randf_range(-60, 60), randf_range(40, 70))
+	tujuan = Vector2(clampf(tujuan.x, 44.0, 436.0), clampf(tujuan.y, 44.0, 436.0))
+	item_dunia.luncurkan_dari_peti(peti.global_position + Vector2(0, -6), tujuan, 50.0, 0.5)
 
 
 func atur_loot_peti(kunci_peti: String, daftar_item: Array[ItemData]) -> void:
@@ -304,11 +489,11 @@ func ambil_loot_peti(kunci_peti: String) -> Array[ItemData]:
 
 func tandai_item_terambil(kunci_item: String) -> void:
 	if kunci_item != "":
-		item_terambil[kunci_item] = true
+		item_terambil[_kunci_node(kunci_item)] = true
 
 
 func apakah_item_terambil(kunci_item: String) -> bool:
-	return item_terambil.get(kunci_item, false)
+	return item_terambil.get(_kunci_node(kunci_item), false)
 
 
 func tandai_lore_terbaca(kunci_lore: String) -> void:
@@ -331,9 +516,35 @@ func pindah_dengan_loading(path_scene: String) -> void:
 
 
 func buat_peta() -> void:
-	peta_node = MapGenerator.buat_peta(jumlah_node, DATA_BOS)
+	peta_node = MapGenerator.buat_peta(jumlah_node, _bos_untuk_run_ini())
 	node_saat_ini = 0
 	buka_node_terhubung()
+
+
+## DATA_BOS berurutan untuk run ini: miniboss = semua kecuali karakter pemain
+## (Hobo / Valentine dulu dengan urutan acak, Cataclysm terakhir), lalu boss utama.
+func _bos_untuk_run_ini() -> Dictionary:
+	var hasil: Dictionary = {}
+	for id_bos in daftar_miniboss():
+		hasil[id_bos] = DATA_BOS[id_bos]
+	for id_bos in DATA_BOS:
+		if not DATA_BOS[id_bos]["mini"]:
+			hasil[id_bos] = DATA_BOS[id_bos]
+	return hasil
+
+
+func daftar_miniboss() -> Array:
+	var depan: Array = []
+	var belakang: Array = []
+	for id_bos in DATA_BOS:
+		if not DATA_BOS[id_bos]["mini"] or id_bos == karakter_aktif:
+			continue
+		if id_bos == "cataclysm":
+			belakang.append(id_bos)
+		else:
+			depan.append(id_bos)
+	depan.shuffle()
+	return depan + belakang
 
 
 func buka_node_terhubung() -> void:
@@ -360,8 +571,8 @@ func mulai_pertarungan_dari_peta(node_id: int) -> void:
 	if node_id >= 0 and node_id < peta_node.size() and DATA_BOS.has(peta_node[node_id].bos):
 		var bos: String = peta_node[node_id].bos
 		nama_lawan_aktif = DATA_BOS[bos]["nama"]
-		if DATA_BOS[bos]["mini"] and DATA_KARAKTER.has(bos):
-			karakter_lawan_aktif = bos
+		if DATA_KARAKTER.has(bos):
+			karakter_lawan_aktif = bos   # hanya info lawan; karakter TIDAK terbuka karena dikalahkan
 	Transisi.pindah_ke_file(SCENE_BERTARUNG)
 
 

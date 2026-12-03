@@ -51,14 +51,15 @@ static func buat_peta(jumlah_node: int, data_bos: Dictionary) -> Array[MapNodeDa
 	# Tentukan checkpoint mini-boss di sepanjang jalur kiri -> kanan
 	var id_miniboss: Array = data_bos.keys().filter(func(id: String) -> bool: return data_bos[id]["mini"])
 	var checkpoints: Dictionary = {}
-	if id_miniboss.size() > 0 and jumlah_layer >= 2:
-		var slot1: int = int(jumlah_layer / 3.0)
-		var slot2: int = int(jumlah_layer * 2.0 / 3.0)
-		if slot2 <= slot1:
-			slot2 = slot1 + 1
-		checkpoints[slot1] = id_miniboss[0]
-		if id_miniboss.size() > 1 and slot2 < jumlah_layer:
-			checkpoints[slot2] = id_miniboss[1]
+	# Sebar semua miniboss rata di sepanjang jalur (dulu maksimal 2; sekarang bisa 3 bila pemain
+	# memakai karakter yang bukan miniboss, mis. Iman / Malik W).
+	var jumlah_mini: int = mini(id_miniboss.size(), jumlah_layer)
+	for k in jumlah_mini:
+		var slot: int = clampi(int(jumlah_layer * float(k + 1) / float(jumlah_mini + 1)), 0, jumlah_layer - 1)
+		while checkpoints.has(slot) and slot < jumlah_layer - 1:
+			slot += 1
+		if not checkpoints.has(slot):
+			checkpoints[slot] = id_miniboss[k]
 
 	var total_kolom: int = jumlah_layer + checkpoints.size() + 1
 	var jarak_x: float = clampf(

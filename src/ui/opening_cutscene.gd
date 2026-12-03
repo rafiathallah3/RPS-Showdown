@@ -61,8 +61,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _selesai:
-		return
+	if _selesai or Transisi.sedang_transisi:
+		return   # tombol yang di-spam saat transisi dari loading screen tidak ikut diproses
 	var tekan: bool = event is InputEventKey and event.pressed and not event.echo
 	if tekan and event.keycode == KEY_ESCAPE:
 		_akhiri()

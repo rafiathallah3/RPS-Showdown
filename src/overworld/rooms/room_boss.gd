@@ -11,6 +11,8 @@ const TEMA: Dictionary = {
 		"aksen": Color(0.66, 0.60, 0.48), "karpet": Color(0.24, 0.19, 0.13)},
 	"deus": {"judul": "Deus' Tower", "lantai": Color(0.13, 0.12, 0.17), "dinding": Color(0.07, 0.06, 0.10),
 		"aksen": Color(0.86, 0.66, 0.20), "karpet": Color(0.27, 0.14, 0.36)},
+	"hobo": {"judul": "Hobo's Camp", "lantai": Color(0.15, 0.13, 0.11), "dinding": Color(0.08, 0.07, 0.06),
+		"aksen": Color(0.78, 0.42, 0.16), "karpet": Color(0.42, 0.32, 0.20)},
 }
 
 ## Dialog sebelum duel. "b" = boss bicara, "p" = pemain bicara. Teks = key terjemahan (teks.csv).
@@ -32,6 +34,12 @@ const DIALOG: Dictionary = {
 		["b", "I heard that child's wish. I rewrote this world. Every duel, every rule... is mine."],
 		["p", "Then you can lose by your own rules."],
 		["b", "Bold. Come, then. Rock, paper, scissors. Let us decide whose world this is."],
+	],
+	"hobo": [
+		["b", "Hey, hey! Mind the cardboard. That's my living room."],
+		["p", "I'm just passing through."],
+		["b", "Everybody's just passing through. Nobody ever stays for the soup."],
+		["b", "Tell you what. Beat me at the hand game and keep walking. Lose, and you're washing my one good spoon."],
 	],
 }
 ## Baris tambahan kalau pemain memakai karakter yang sama dengan boss.
@@ -111,6 +119,15 @@ func _buat_dekorasi(_tema: Dictionary) -> void:
 		"deus":
 			for x in [112.0, 328.0]:
 				_animasi(dekor, dir + "anglo_sheet.png", Vector2(20, 36), [0.11, 0.11, 0.11, 0.11], Vector2(x, 112), true)
+		"hobo":
+			for x in [110.0, 330.0]:
+				_animasi(dekor, dir + "tong_sheet.png", Vector2(18, 30), [0.11, 0.11, 0.11, 0.11], Vector2(x, 120), true)
+			_gambar(dekor, dir + "troli.png", Vector2(44, 70))
+			_gambar(dekor, dir + "sampah.png", Vector2(372, 56))
+			_gambar(dekor, dir + "sampah.png", Vector2(30, 360))
+			for d in [[dir + "koran.png", Vector2(90, 290)], [dir + "koran.png", Vector2(340, 380)], [dir + "koran.png", Vector2(300, 240)],
+					[dir + "botol.png", Vector2(150, 400)], [dir + "botol.png", Vector2(390, 280)]]:
+				_gambar(dekor, d[0], d[1])
 
 
 func _gambar(induk: Node, path: String, pos: Vector2) -> Sprite2D:
