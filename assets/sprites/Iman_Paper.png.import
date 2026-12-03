@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://grwfg1i6k0gy"
-path="res://.godot/imported/Iman_Paper.png-2862c283517c3b03618152ee66b0287e.ctex"
+uid="uid://b4ltvqsvett0j"
+path="res://.godot/imported/Iman_Paper.png-0190d00c3aeb851eb452783e6e5a257a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Iman_Paper.png"
-dest_files=["res://.godot/imported/Iman_Paper.png-2862c283517c3b03618152ee66b0287e.ctex"]
+source_file="res://Assets/sprites/Iman_Paper.png"
+dest_files=["res://.godot/imported/Iman_Paper.png-0190d00c3aeb851eb452783e6e5a257a.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bfhb35j5nn862"
-path="res://.godot/imported/btn_yes_hover_sheet.png-d790986d68afb0adc5505a4ac466347a.ctex"
+path="res://.godot/imported/btn_yes_hover_sheet.png-0fca76e0945e711947f7b677fd3f43b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/pause/btn_yes_hover_sheet.png"
-dest_files=["res://.godot/imported/btn_yes_hover_sheet.png-d790986d68afb0adc5505a4ac466347a.ctex"]
+source_file="res://Assets/ui/pause/btn_yes_hover_sheet.png"
+dest_files=["res://.godot/imported/btn_yes_hover_sheet.png-0fca76e0945e711947f7b677fd3f43b9.ctex"]
 
 [params]
 

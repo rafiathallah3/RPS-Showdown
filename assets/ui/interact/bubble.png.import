@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2opmnl8s88pi"
-path="res://.godot/imported/bubble.png-03b29ee73812e71e7ad8fd3de89840db.ctex"
+path="res://.godot/imported/bubble.png-79e9ebfd33ff596463523e751771b6ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/interact/bubble.png"
-dest_files=["res://.godot/imported/bubble.png-03b29ee73812e71e7ad8fd3de89840db.ctex"]
+source_file="res://Assets/ui/interact/bubble.png"
+dest_files=["res://.godot/imported/bubble.png-79e9ebfd33ff596463523e751771b6ae.ctex"]
 
 [params]
 

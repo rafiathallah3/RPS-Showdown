@@ -17,20 +17,20 @@ func _ambil_daftar_event() -> Array[Dictionary]:
 		{
 			"id": "kick",
 			"label": "KICKED FROM THE GAME!",
-			# DEBUG: bobot sementara untuk pengujian battle
-			"chance": 0,
+			# Persentase ~33.3%
+			"chance": 33.3,
 		},
 		{
 			"id": "back_to_map",
 			"label": "Returned to the world map.",
-			# DEBUG: bobot sementara untuk pengujian battle
-			"chance": 0,
+			# Persentase ~33.3%
+			"chance": 33.3,
 		},
 		{
 			"id": "battle",
 			"label": "AMBUSH! Turns into a battle!",
-			# DEBUG: bobot sementara untuk pengujian battle
-			"chance": 100,
+			# Persentase ~33.3%
+			"chance": 33.3,
 		},
 	]
 

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bqwhnn4uyxnn5"]
 
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://src/overworld/city_map_nodes.gd" id="1_r4x77"]
-[ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://assets/ui/WOMBAT.jpg" id="2_mhjck"]
+[ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://assets/ui/WOMBAT.jpg" id="2_nm168"]
 [ext_resource type="Script" uid="uid://dim6e4l7jbn8j" path="res://src/ui/animated_menu_button.gd" id="leave_btn"]
 [ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
 [ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://assets/ui/map/btn_leave_normal.png" id="leave_n"]
@@ -16,10 +16,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_r4x77")
 
-[node name="Wombat" type="Sprite2D" parent="." unique_id=464791878]
-position = Vector2(631, 353)
-scale = Vector2(3.067633, 1.5074906)
-texture = ExtResource("2_mhjck")
+[node name="Wombat" type="Sprite2D" parent="." unique_id=1584384919]
+position = Vector2(576.4999, 323.99997)
+scale = Vector2(2.7801929, 1.2134831)
+texture = ExtResource("2_nm168")
 
 [node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
 
