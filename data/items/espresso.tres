@@ -4,8 +4,21 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_nghtl"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_tycbb"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 13
+short_label = "3X / 2X"
+value = 3.0
+secondary_value = 2.0
+chance = 1.0
+duration_rounds = -1
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_nghtl")
+effect = SubResource("ItemEffect_1")
 id = "E04"
 display_name = "Triple Shot Espresso"
 description = "Give Caffeinated Effect where the PC will do 3x the damage while also receiving 2x the damage "

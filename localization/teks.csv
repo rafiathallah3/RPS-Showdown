@@ -64,14 +64,14 @@ KALAHKAN DIA DULU"
 NEW CHARACTER UNLOCKED,NEW CHARACTER UNLOCKED,KARAKTER BARU TERBUKA
 Press [C] to switch character,Press [C] to switch character,Tekan [C] untuk ganti karakter
 CHOOSE YOUR HAND,CHOOSE YOUR HAND,PILIH TANGANMU
-"Press 1 for ROCK, 2 for PAPER, 3 for SCISSORS.
-Rock crushes scissors, scissors cut paper, paper wraps rock.","Press 1 for ROCK, 2 for PAPER, 3 for SCISSORS.
-Rock crushes scissors, scissors cut paper, paper wraps rock.","Tekan 1 untuk BATU, 2 untuk KERTAS, 3 untuk GUNTING.
-Batu menghancurkan gunting, gunting memotong kertas, kertas membungkus batu."
+"Press 1-5 for ROCK, PAPER, SCISSORS, GUN, or BEAST.
+Each move beats two others—pick wisely to deal 15 DMG.","Press 1-5 for ROCK, PAPER, SCISSORS, GUN, or BEAST.
+Each move beats two others—pick wisely to deal 15 DMG.","Tekan 1-5 untuk BATU, KERTAS, GUNTING, SENJATA, atau BUAS.
+Tiap gerakan mengalahkan dua lainnya—pilih tepat untuk memberi 15 DMG."
 BEAT THE CLOCK,BEAT THE CLOCK,KEJAR WAKTU
-"Pick before the timer runs out, or you lose 1 HP.
-Empty the enemy's HP bar to win the duel.","Pick before the timer runs out, or you lose 1 HP.
-Empty the enemy's HP bar to win the duel.","Pilih sebelum waktu habis, atau HP-mu berkurang 1.
+"Pick before the timer runs out, or you lose 15 HP.
+Empty the enemy's HP bar to win the duel.","Pick before the timer runs out, or you lose 15 HP.
+Empty the enemy's HP bar to win the duel.","Pilih sebelum waktu habis, atau HP-mu berkurang 15.
 Habiskan HP musuh untuk memenangkan duel."
 SCAVENGED GEAR,SCAVENGED GEAR,PERALATAN RONGSOKAN
 "Click an item to use it. Each item works once per duel,
@@ -101,13 +101,17 @@ Then you can lose by your own rules.,Then you can lose by your own rules.,"Kalau
 YOU,YOU,KAMU
 ENEMY,ENEMY,MUSUH
 ROUND %d,ROUND %d,RONDE %d
-CHOOSE YOUR HAND  (1 / 2 / 3),CHOOSE YOUR HAND  (1 / 2 / 3),PILIH TANGANMU  (1 / 2 / 3)
+CHOOSE YOUR HAND  (1 - 5),CHOOSE YOUR HAND  (1 - 5),PILIH TANGANMU  (1 - 5)
 ROCK,ROCK,BATU
 PAPER,PAPER,KERTAS
 SCISSORS,SCISSORS,GUNTING
+GUN,GUN,SENJATA
+BEAST,BEAST,BUAS
 Rock (Hotkey: 1),Rock (Hotkey: 1),Batu (Tombol: 1)
 Paper (Hotkey: 2),Paper (Hotkey: 2),Kertas (Tombol: 2)
 Scissors (Hotkey: 3),Scissors (Hotkey: 3),Gunting (Tombol: 3)
+Gun (Hotkey: 4),Gun (Hotkey: 4),Senjata (Tombol: 4)
+Beast (Hotkey: 5),Beast (Hotkey: 5),Buas (Tombol: 5)
 SCAVENGED GEAR (1X PER MATCH),SCAVENGED GEAR (1X PER MATCH),PERALATAN RONGSOKAN (1X PER DUEL)
 VICTORY,VICTORY,MENANG
 DEFEAT,DEFEAT,KALAH
@@ -124,31 +128,33 @@ RUSTY KNIFE,RUSTY KNIFE,PISAU BERKARAT
 RELIC,RELIC,RELIK
 +%dS TIME,+%dS TIME,+%dD WAKTU
 PEEK,PEEK,INTIP
-BLEED +1,BLEED +1,BERDARAH +1
+BLEED -10,BLEED -10,BERDARAH -10
++20 HP,+20 HP,+20 HP
 Baseball Bat: Deal 2x damage if you win this round.,Baseball Bat: Deal 2x damage if you win this round.,Tongkat Bisbol: Beri 2x damage kalau kamu menang ronde ini.
 Broken Hourglass: Add +%d seconds to the round timer.,Broken Hourglass: Add +%d seconds to the round timer.,Jam Pasir Retak: Tambah +%d detik ke waktu ronde.
-Es Teh Manis: Heal +1 HP immediately.,Es Teh Manis: Heal +1 HP immediately.,Es Teh Manis: Pulihkan +1 HP seketika.
+Es Teh Manis: Heal +20 HP immediately.,Es Teh Manis: Heal +20 HP immediately.,Es Teh Manis: Pulihkan +20 HP seketika.
 Expired Love Letter: Distract the enemy to peek their move.,Expired Love Letter: Distract the enemy to peek their move.,Surat Cinta Kedaluwarsa: Alihkan perhatian musuh untuk mengintip gerakannya.
-Rusty Knife: Winning this round inflicts Bleed (-1 HP next round).,Rusty Knife: Winning this round inflicts Bleed (-1 HP next round).,Pisau Berkarat: Menang ronde ini membuat musuh Berdarah (-1 HP ronde berikutnya).
+Rusty Knife: Winning this round inflicts Bleed (-10 HP next round).,Rusty Knife: Winning this round inflicts Bleed (-10 HP next round).,Pisau Berkarat: Menang ronde ini membuat musuh Berdarah (-10 HP ronde berikutnya).
 Deal 2x damage if you win this round.,Deal 2x damage if you win this round.,Beri 2x damage kalau kamu menang ronde ini.
-BLEED TICKS! ENEMY -1 HP,BLEED TICKS! ENEMY -1 HP,PENDARAHAN! MUSUH -1 HP
+BLEED TICKS! ENEMY -%d HP,BLEED TICKS! ENEMY -%d HP,PENDARAHAN! MUSUH -%d HP
 ARMED!,ARMED!,SIAGA!
 2X DAMAGE ARMED! WIN THIS CLASH!,2X DAMAGE ARMED! WIN THIS CLASH!,2X DAMAGE SIAGA! MENANGKAN BENTROKAN INI!
 +%dS!,+%dS!,+%dD!
 TIME WARPED! +%d SECONDS,TIME WARPED! +%d SECONDS,WAKTU MELENGKUNG! +%d DETIK
 HP IS ALREADY FULL!,HP IS ALREADY FULL!,HP SUDAH PENUH!
-ES TEH MANIS! +1 HP RESTORED,ES TEH MANIS! +1 HP RESTORED,ES TEH MANIS! +1 HP PULIH
+ES TEH MANIS! +%d HP RESTORED,ES TEH MANIS! +%d HP RESTORED,ES TEH MANIS! +%d HP PULIH
 PEEKED,PEEKED,TERINTIP
 PEEK: %s,PEEK: %s,INTIP: %s
 ENEMY DISTRACTED! LIKELY %s,ENEMY DISTRACTED! LIKELY %s,MUSUH TERALIHKAN! KEMUNGKINAN %s
 BLEED!,BLEED!,BERDARAH!
 RUSTY BLADE COATED! WIN TO INFLICT BLEED,RUSTY BLADE COATED! WIN TO INFLICT BLEED,PISAU KARATAN SIAP! MENANG UNTUK MEMBUAT BERDARAH
-TOO SLOW! -1 HP,TOO SLOW! -1 HP,TERLALU LAMBAT! -1 HP
+TOO SLOW! -%d HP,TOO SLOW! -%d HP,TERLALU LAMBAT! -%d HP
 DRAW!,DRAW!,SERI!
-SMASH! -2 HP,SMASH! -2 HP,HANTAM! -2 HP
-SLASH! -1 HP + BLEED,SLASH! -1 HP + BLEED,TEBAS! -1 HP + BERDARAH
-HIT! -1 HP,HIT! -1 HP,KENA! -1 HP
-CRUSHED! -1 HP,CRUSHED! -1 HP,REMUK! -1 HP
+SMASH! -%d HP + BLEED,SMASH! -%d HP + BLEED,HANTAM! -%d HP + BERDARAH
+SMASH! -%d HP,SMASH! -%d HP,HANTAM! -%d HP
+SLASH! -%d HP + BLEED,SLASH! -%d HP + BLEED,TEBAS! -%d HP + BERDARAH
+HIT! -%d HP,HIT! -%d HP,KENA! -%d HP
+CRUSHED! -%d HP,CRUSHED! -%d HP,REMUK! -%d HP
 ENCOUNTER,ENCOUNTER,MUSUH
 CHANCE EVENT,CHANCE EVENT,KEJADIAN PELUANG
 Deus sank to one knee. His hat rolled into the dust.,Deus sank to one knee. His hat rolled into the dust.,Deus jatuh berlutut. Topinya terguling ke debu.
@@ -213,3 +219,47 @@ USE ITEM,USE ITEM,PAKAI ITEM
 LMB: MOVE / SWAP,LMB: MOVE / SWAP,KLIK KIRI: PINDAH / TUKAR
 RMB: EQUIP,RMB: EQUIP,KLIK KANAN: PASANG
 MAP ONLY,MAP ONLY,KHUSUS PETA
+SHD,SHD,SHD
+PASSIVES:,PASSIVES:,PASIF:
+ACTIVE PASSIVE,ACTIVE PASSIVE,PASIF AKTIF
+READY — TRIGGERS ONCE,READY — TRIGGERS ONCE,SIAP — AKTIF SEKALI
+USED THIS FIGHT,USED THIS FIGHT,SUDAH TERPAKAI DI DUEL INI
+COOLDOWN: %d ROUND(S),COOLDOWN: %d ROUND(S),COOLDOWN: %d RONDE
+REUSABLE — %d ROUND COOLDOWN,REUSABLE — %d ROUND COOLDOWN,BISA DIPAKAI ULANG — COOLDOWN %d RONDE
+WIN STREAK: +%d DMG,WIN STREAK: +%d DMG,MENANG BERUNTUN: +%d DMG
+FAIL STACKS: %d (+%d%% NEXT WIN),FAIL STACKS: %d (+%d%% NEXT WIN),TUMPUKAN GAGAL: %d (+%d%% MENANG BERIKUTNYA)
+Golden Goose Egg! +1 Bonus Loot!,Golden Goose Egg! +1 Bonus Loot!,Golden Goose Egg! +1 Loot Bonus!
+STOMACH ACHE! -%d HP,STOMACH ACHE! -%d HP,SAKIT PERUT! -%d HP
+ORDAL'S PHONE! ENEMY CHOSE %s,ORDAL'S PHONE! ENEMY CHOSE %s,ORDAL'S PHONE! MUSUH MEMILIH %s
+MIRROR OF THORNS! REFLECTED %d DMG,MIRROR OF THORNS! REFLECTED %d DMG,MIRROR OF THORNS! PANTULKAN %d DMG
+GRANDMA'S RECIPE! REVIVED WITH 50% HP,GRANDMA'S RECIPE! REVIVED WITH 50% HP,GRANDMA'S RECIPE! BANGKIT DENGAN 50% HP
+TIME MACHINE! REWOUND TO ROUND HP,TIME MACHINE! REWOUND TO ROUND HP,TIME MACHINE! KEMBALI KE HP AWAL RONDE
+CRITICAL! -%d HP,CRITICAL! -%d HP,KRITIKAL! -%d HP
+CRIT SLASH! -%d HP + BLEED,CRIT SLASH! -%d HP + BLEED,TEBASAN KRITIKAL! -%d HP + BERDARAH
+STUNNED! -%d HP,STUNNED! -%d HP,MUSUH PINGSAN! -%d HP
+SHIELD BLOCKED! -%d SHD,SHIELD BLOCKED! -%d SHD,PERISAI MENAHAN! -%d SHD
+MALIK'S NECKLACE! SAVED AS DRAW,MALIK'S NECKLACE! SAVED AS DRAW,KALUNG MALIK! DIUBAH JADI SERI
+YOU USED,YOU USED,KAMU PAKAI
+ENEMY USED,ENEMY USED,LAWAN PAKAI
+PASSIVE TRIGGERED,PASSIVE TRIGGERED,PASIF AKTIF
+ENEMY PASSIVE,ENEMY PASSIVE,PASIF LAWAN
+TUTORIAL,TUTORIAL,TUTORIAL
+Don't show this again,Don't show this again,Jangan tampilkan lagi
+EXPLORE THE MAP,EXPLORE THE MAP,JELAJAHI PETA
+"Drag left/right or use the arrows to scroll the map.\nClick a glowing node to travel, and open your bag pouch (TAB / I) to use map items.","Drag left/right or use the arrows to scroll the map.\nClick a glowing node to travel, and open your bag pouch (TAB / I) to use map items.","Geser kiri/kanan atau tekan panah untuk menggulir peta.\nKlik node menyala untuk bergerak, dan buka kantong tas (TAB / I) untuk memakai item peta."
+SPACE / CLICK  GOT IT!,SPACE / CLICK  GOT IT!,SPASI / KLIK  MENGERTI!
+Scroll left,Scroll left,Geser ke kiri
+Scroll right,Scroll right,Geser ke kanan
+MAP GUIDE,MAP GUIDE,PANDUAN PETA
+RECON LENS,RECON LENS,LENSA INTAI
+MAP NOTICE,MAP NOTICE,INFO PETA
+DRAG / A-D,DRAG / A-D,GESER / A-D
+CLICK,CLICK,KLIK
+TAB / I,TAB / I,TAB / I
+Scroll the map,Scroll the map,Geser peta
+Travel to glowing node,Travel to glowing node,Pindah ke node menyala
+Open bag pouch,Open bag pouch,Buka kantong tas
+Click a '?' node to reveal it. Press ESC to cancel.,Click a '?' node to reveal it. Press ESC to cancel.,Klik node '?' untuk membukanya. Tekan ESC untuk batal.
+Cancelled node reveal.,Cancelled node reveal.,Batal membuka node.
+Revealed node #%d!,Revealed node #%d!,Node #%d terbuka!
+That node is already revealed.,That node is already revealed.,Node itu sudah terbuka.

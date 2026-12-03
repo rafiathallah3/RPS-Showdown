@@ -2,7 +2,8 @@ extends Control
 ## Controller scene duel RPS (src/combat/fighting.tscn).
 ## Aturan & state machine ada di CombatRules; katalog item di CombatItemCatalog.
 
-@export var max_hp: int = 5
+@export var max_hp: int = CombatRules.DEFAULT_MAX_HP
+@export var base_damage: int = CombatRules.BASE_DAMAGE
 @export var round_time: int = 3
 @export var result_display_time: float = 2.0
 @export var hourglass_bonus_time: int = 3
@@ -12,22 +13,30 @@ const IKON_BATU: Texture2D = preload("res://assets/ui/combat/icon_rock.png")
 const IKON_KERTAS: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
 const IKON_GUNTING: Texture2D = preload("res://assets/ui/combat/icon_scissors.png")
 const IKON_TIDAK_DIKETAHUI: Texture2D = preload("res://assets/ui/combat/icon_unknown.png")
+const IKON_SENJATA: Texture2D = IKON_TIDAK_DIKETAHUI
+const IKON_BUAS: Texture2D = IKON_TIDAK_DIKETAHUI
 
 const SET_LENGAN: Dictionary = {
 	"iman": {
 		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Iman_Rock.png"),
 		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Iman_Paper.png"),
 		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Iman_Scissor.png"),
+		CombatRules.Pilihan.SENJATA: preload("res://assets/sprites/Iman_Shoot.png"),
+		CombatRules.Pilihan.BUAS: preload("res://assets/sprites/Iman_Beast.png"),
 	},
 	"valentine": {
 		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Valentine_Rock.png"),
 		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Valentine_Paper.png"),
 		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Valentine_Scissor.png"),
+		CombatRules.Pilihan.SENJATA: preload("res://assets/sprites/Valentine_Shoot.png"),
+		CombatRules.Pilihan.BUAS: preload("res://assets/sprites/Valentine_Beast.png"),
 	},
 	"cataclysm": {
 		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Cataclysm_Rock.png"),
 		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Cataclysm_Paper.png"),
 		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Cataclysm_Scissors.png"),
+		CombatRules.Pilihan.SENJATA: preload("res://assets/sprites/Cataclysm_Shoot.png"),
+		CombatRules.Pilihan.BUAS: preload("res://assets/sprites/Cataclysm_Beast.png"),
 	},
 }
 
@@ -57,12 +66,13 @@ const WARNA_LENGAN_LAWAN := Color(0.48, 0.36, 0.40, 1.0)
 
 @onready var latar_arena: ColorRect = $ArenaBackground
 @onready var layout_utama: Control = $MainLayout
+@onready var panel_pemain: VBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel
 @onready var label_nama_pemain: Label = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/PlayerNameLabel
 @onready var nilai_hp_pemain: Label = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/PlayerHPValue
-@onready var bar_hp_pemain: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPBar
+@onready var bar_hp_pemain: ProgressBar = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPBar
 @onready var label_nama_lawan: Label = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader/EnemyNameLabel
 @onready var nilai_hp_lawan: Label = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader/EnemyHPValue
-@onready var bar_hp_lawan: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPBar
+@onready var bar_hp_lawan: ProgressBar = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPBar
 
 @onready var panel_hitung_mundur: PanelContainer = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel
 @onready var label_ronde: Label = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox/RoundLabel
@@ -73,12 +83,16 @@ const WARNA_LENGAN_LAWAN := Color(0.48, 0.36, 0.40, 1.0)
 @onready var outline_pemain: TextureRect = $MainLayout/ArenaStage/PlayerArm/PlayerOutline
 @onready var lengan_lawan: TextureRect = $MainLayout/ArenaStage/EnemyArm
 @onready var outline_lawan: TextureRect = $MainLayout/ArenaStage/EnemyArm/EnemyOutline
-@onready var kartu_reveal_pemain: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard
-@onready var ikon_reveal_pemain: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/Icon
-@onready var label_reveal_pemain: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/MoveLabel
-@onready var kartu_reveal_lawan: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard
-@onready var ikon_reveal_lawan: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox/Icon
-@onready var label_reveal_lawan: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox/MoveLabel
+@onready var baris_portrait_pemain: HBoxContainer = $MainLayout/ArenaStage/PlayerPortraitRow
+@onready var portrait_pemain: TextureRect = $MainLayout/ArenaStage/PlayerPortraitRow/PlayerPortraitFrame/PlayerPortrait
+@onready var gelembung_pemain: PanelContainer = $MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble
+@onready var ikon_gelembung_pemain: TextureRect = $MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble/BubbleMargin/BubbleHBox/Icon
+@onready var label_gelembung_pemain: Label = $MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble/BubbleMargin/BubbleHBox/MoveLabel
+@onready var baris_portrait_lawan: HBoxContainer = $MainLayout/ArenaStage/EnemyPortraitRow
+@onready var portrait_lawan: TextureRect = $MainLayout/ArenaStage/EnemyPortraitRow/EnemyPortraitFrame/EnemyPortrait
+@onready var gelembung_lawan: PanelContainer = $MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble
+@onready var ikon_gelembung_lawan: TextureRect = $MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble/BubbleMargin/BubbleHBox/Icon
+@onready var label_gelembung_lawan: Label = $MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble/BubbleMargin/BubbleHBox/MoveLabel
 @onready var banner_hasil: Label = $MainLayout/ArenaStage/CenterClash/ResultBanner
 @onready var label_status_item: Label = $MainLayout/ArenaStage/CenterClash/ItemStatusLabel
 @onready var badge_intip: Label = $MainLayout/ArenaStage/CenterClash/PeekBadge
@@ -86,6 +100,9 @@ const WARNA_LENGAN_LAWAN := Color(0.48, 0.36, 0.40, 1.0)
 @onready var tombol_batu: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/RockButton
 @onready var tombol_kertas: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/PaperButton
 @onready var tombol_gunting: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/ScissorsButton
+@onready var tombol_senjata: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/GunButton
+@onready var tombol_buas: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/BeastButton
+@onready var seksi_inventory: VBoxContainer = $MainLayout/BottomDock/DockMargin/DockHBox/InventorySection
 @onready var baris_inventory: HBoxContainer = $MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow
 
 @onready var overlay_selesai: ColorRect = $MatchOverOverlay
@@ -99,7 +116,12 @@ const WARNA_LENGAN_LAWAN := Color(0.48, 0.36, 0.40, 1.0)
 
 var aturan := CombatRules.new()
 var slot_item: Array[Dictionary] = []
+var slot_pasif: Array[Dictionary] = []
 var item_beranimasi: Array[Dictionary] = []
+var _tooltip_item: ItemHoverTooltip = null
+var _baris_pasif: HBoxContainer = null
+var _banner_item_pemain: ItemUseBanner = null
+var _banner_item_lawan: ItemUseBanner = null
 
 var _waktu_berjalan: float = 0.0
 var _intensitas_guncang: float = 0.0
@@ -114,6 +136,8 @@ var _kecepatan_ayun: float = 4.5
 var _amplitudo_ayun: float = 0.0
 var _tween_lengan: Tween = null
 var _tween_hit: Tween = null
+var _tween_hp_pemain: Tween = null
+var _tween_hp_lawan: Tween = null
 var _generasi_match: int = 0
 var _detik_terakhir: int = -1
 var _posisi_dasar_lengan_pemain: Vector2 = Vector2.ZERO
@@ -121,29 +145,50 @@ var _posisi_dasar_lengan_lawan: Vector2 = Vector2.ZERO
 var _lengan_siap: bool = false
 
 var _tombol_pilihan: Array[Button] = []
-var _segmen_hp_pemain: Array[Panel] = []
-var _segmen_hp_lawan: Array[Panel] = []
 var _set_lengan_pemain: Dictionary = SET_LENGAN["iman"]
 var _set_lengan_lawan: Dictionary = SET_LENGAN["cataclysm"]
+
+var _sheet_portrait_pemain: Texture2D = null
+var _atlas_portrait_pemain := AtlasTexture.new()
+var _frame_portrait_pemain: int = 0
+var _waktu_portrait_pemain: float = 0.0
+
+var _sheet_portrait_lawan: Texture2D = null
+var _atlas_portrait_lawan := AtlasTexture.new()
+var _frame_portrait_lawan: int = 0
+var _waktu_portrait_lawan: float = 0.0
 
 var _sb_hp_pemain_isi: StyleBoxFlat
 var _sb_hp_lawan_isi: StyleBoxFlat
 var _sb_hp_kosong: StyleBoxFlat
 var _sb_pilihan_normal: StyleBoxFlat
 var _sb_pilihan_dipilih: StyleBoxFlat
+var _sb_gelembung_normal: StyleBoxFlat
+var _sb_gelembung_aktif: StyleBoxFlat
+var _sb_gelembung_intip: StyleBoxFlat
 
 
 func _ready() -> void:
-	_sb_hp_pemain_isi = _buat_gaya_kotak(WARNA_HP_PEMAIN_ISI, WARNA_TEPI_TULANG, 2, 1)
-	_sb_hp_lawan_isi = _buat_gaya_kotak(WARNA_HP_LAWAN_ISI, WARNA_TEPI_TULANG, 2, 1)
-	_sb_hp_kosong = _buat_gaya_kotak(WARNA_HP_KOSONG, WARNA_TEPI_TERPAKAI, 2, 1)
+	_sb_hp_pemain_isi = _buat_gaya_kotak(WARNA_HP_PEMAIN_ISI, WARNA_TEPI_TULANG, 0, 1)
+	_sb_hp_lawan_isi = _buat_gaya_kotak(WARNA_HP_LAWAN_ISI, WARNA_TEPI_TULANG, 0, 1)
+	_sb_hp_kosong = _buat_gaya_kotak(WARNA_HP_KOSONG, WARNA_TEPI_KARAT, 2, 1)
 	_sb_pilihan_normal = _buat_gaya_kotak(WARNA_BG_SLOT, WARNA_TEPI_KARAT, 3, 2)
 	_sb_pilihan_dipilih = _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 3, 2)
+	_sb_gelembung_normal = _buat_gaya_gelembung(WARNA_TEPI_KARAT)
+	_sb_gelembung_aktif = _buat_gaya_gelembung(WARNA_TEPI_TULANG)
+	_sb_gelembung_intip = _buat_gaya_gelembung(WARNA_TEPI_AMBER)
 
-	_tombol_pilihan = [tombol_batu, tombol_kertas, tombol_gunting]
+	_tombol_pilihan = [tombol_batu, tombol_kertas, tombol_gunting, tombol_senjata, tombol_buas]
+	tombol_batu.icon = IKON_BATU
+	tombol_kertas.icon = IKON_KERTAS
+	tombol_gunting.icon = IKON_GUNTING
+	tombol_senjata.icon = IKON_SENJATA
+	tombol_buas.icon = IKON_BUAS
 	tombol_batu.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.BATU))
 	tombol_kertas.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.KERTAS))
 	tombol_gunting.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.GUNTING))
+	tombol_senjata.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.SENJATA))
+	tombol_buas.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.BUAS))
 
 	tombol_aksi_utama.pressed.connect(_saat_aksi_utama_ditekan)
 	tombol_aksi_sekunder.pressed.connect(_saat_aksi_sekunder_ditekan)
@@ -155,6 +200,7 @@ func _ready() -> void:
 
 	_bangun_bar_hp()
 	_atur_gaya_tombol_pilihan()
+	_bangun_ui_tambahan()
 
 	get_viewport().size_changed.connect(_simpan_posisi_lengan)
 	_simpan_posisi_lengan.call_deferred()
@@ -163,6 +209,11 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	_reset_tween_lengan()
+	_reset_tween_hp()
+	if _tween_hit != null and _tween_hit.is_running():
+		_tween_hit.kill()
+	_tween_hit = null
 	var vp := get_viewport()
 	if vp != null and vp.size_changed.is_connected(_simpan_posisi_lengan):
 		vp.size_changed.disconnect(_simpan_posisi_lengan)
@@ -174,19 +225,24 @@ func _simpan_posisi_lengan() -> void:
 	var ukuran_panggung: Vector2 = panggung_arena.size
 	if ukuran_panggung.x <= 10.0 or ukuran_panggung.y <= 10.0:
 		return
-	var tinggi_lengan: float = clampf(ukuran_panggung.y * 0.58, 130.0, 210.0)
+	var tinggi_lengan: float = clampf(ukuran_panggung.y * 0.54, 125.0, 200.0)
 	var lebar_lengan: float = tinggi_lengan * 2.0
 	lengan_pemain.size = Vector2(lebar_lengan, tinggi_lengan)
 	lengan_lawan.size = Vector2(lebar_lengan, tinggi_lengan)
 	lengan_pemain.pivot_offset = Vector2(0.0, tinggi_lengan * 0.55)
 	lengan_lawan.pivot_offset = Vector2(lebar_lengan, tinggi_lengan * 0.55)
-	var tengah_y: float = (ukuran_panggung.y - tinggi_lengan) * 0.62
+	var tengah_y: float = clampf(ukuran_panggung.y - tinggi_lengan - 12.0, 124.0, ukuran_panggung.y - tinggi_lengan)
 	_posisi_dasar_lengan_pemain = Vector2(-lebar_lengan * 0.12, tengah_y)
 	_posisi_dasar_lengan_lawan = Vector2(ukuran_panggung.x - lebar_lengan * 0.88, tengah_y)
 	lengan_pemain.position = _posisi_dasar_lengan_pemain + _offset_lengan_pemain
 	lengan_lawan.position = _posisi_dasar_lengan_lawan + _offset_lengan_lawan
 	lengan_pemain.rotation_degrees = _rotasi_lengan_pemain
 	lengan_lawan.rotation_degrees = _rotasi_lengan_lawan
+
+	var y_portrait: float = maxf(10.0, tengah_y - 116.0)
+	baris_portrait_pemain.position = Vector2(24.0, roundf(y_portrait))
+	var lebar_baris_lawan: float = maxf(baris_portrait_lawan.size.x, baris_portrait_lawan.get_combined_minimum_size().x)
+	baris_portrait_lawan.position = Vector2(roundf(ukuran_panggung.x - lebar_baris_lawan - 24.0), roundf(y_portrait))
 	_lengan_siap = true
 
 
@@ -203,6 +259,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			KEY_3, KEY_KP_3:
 				_saat_pilihan_ditekan(CombatRules.Pilihan.GUNTING)
+				get_viewport().set_input_as_handled()
+			KEY_4, KEY_KP_4:
+				_saat_pilihan_ditekan(CombatRules.Pilihan.SENJATA)
+				get_viewport().set_input_as_handled()
+			KEY_5, KEY_KP_5:
+				_saat_pilihan_ditekan(CombatRules.Pilihan.BUAS)
 				get_viewport().set_input_as_handled()
 
 
@@ -222,6 +284,7 @@ func _process(delta: float) -> void:
 			label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_DARAH.lerp(WARNA_TEKS_TULANG, denyut * 0.35))
 
 	_perbarui_animasi_item(delta)
+	_perbarui_animasi_portrait(delta)
 
 	if _lengan_siap:
 		var target_kecepatan: float = 2.4
@@ -272,42 +335,70 @@ func _buat_gaya_kotak(bg: Color, tepi: Color, tebal_tepi: int = 3, radius: int =
 	return sb
 
 
+func _buat_gaya_gelembung(tepi: Color) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.095, 0.082, 0.105, 0.96)
+	sb.border_color = tepi
+	sb.set_border_width_all(3)
+	sb.border_width_top = 5
+	sb.set_corner_radius_all(8)
+	sb.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
+	sb.shadow_offset = Vector2(4, 4)
+	return sb
+
+
 func _bangun_bar_hp() -> void:
-	for anak in bar_hp_pemain.get_children():
-		anak.queue_free()
-	for anak in bar_hp_lawan.get_children():
-		anak.queue_free()
-	_segmen_hp_pemain.clear()
-	_segmen_hp_lawan.clear()
+	bar_hp_pemain.min_value = 0.0
+	bar_hp_pemain.max_value = float(max_hp)
+	bar_hp_pemain.value = float(max_hp)
+	bar_hp_pemain.add_theme_stylebox_override("background", _sb_hp_kosong)
+	bar_hp_pemain.add_theme_stylebox_override("fill", _sb_hp_pemain_isi)
 
-	for i in range(max_hp):
-		var seg_p := Panel.new()
-		seg_p.custom_minimum_size = Vector2(36, 18)
-		seg_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bar_hp_pemain.add_child(seg_p)
-		_segmen_hp_pemain.append(seg_p)
-
-		var seg_l := Panel.new()
-		seg_l.custom_minimum_size = Vector2(36, 18)
-		seg_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		bar_hp_lawan.add_child(seg_l)
-		_segmen_hp_lawan.append(seg_l)
+	bar_hp_lawan.min_value = 0.0
+	bar_hp_lawan.max_value = float(max_hp)
+	bar_hp_lawan.value = float(max_hp)
+	bar_hp_lawan.add_theme_stylebox_override("background", _sb_hp_kosong)
+	bar_hp_lawan.add_theme_stylebox_override("fill", _sb_hp_lawan_isi)
 
 
-func _perbarui_ui_hp() -> void:
+func _reset_tween_hp() -> void:
+	if _tween_hp_pemain != null and _tween_hp_pemain.is_running():
+		_tween_hp_pemain.kill()
+	_tween_hp_pemain = null
+	if _tween_hp_lawan != null and _tween_hp_lawan.is_running():
+		_tween_hp_lawan.kill()
+	_tween_hp_lawan = null
+
+
+func _perbarui_ui_hp(instan: bool = false) -> void:
 	label_nama_pemain.text = tr("YOU")
-	nilai_hp_pemain.text = "%d / %d" % [aturan.hp_pemain, max_hp]
+	if aturan.shield_pemain > 0:
+		nilai_hp_pemain.text = "%d / %d  [+%d %s]" % [aturan.hp_pemain, aturan.max_hp, aturan.shield_pemain, tr("SHD")]
+	else:
+		nilai_hp_pemain.text = "%d / %d" % [aturan.hp_pemain, aturan.max_hp]
 	var nama_lawan: String = GameState.nama_lawan_aktif.to_upper() if GameState.nama_lawan_aktif != "" else tr("ENEMY")
 	label_nama_lawan.text = nama_lawan
-	nilai_hp_lawan.text = "%d / %d" % [aturan.hp_lawan, max_hp]
+	nilai_hp_lawan.text = "%d / %d" % [aturan.hp_lawan, aturan.max_hp_lawan]
 
-	for i in range(_segmen_hp_pemain.size()):
-		var terisi: bool = i < aturan.hp_pemain
-		_segmen_hp_pemain[i].add_theme_stylebox_override("panel", _sb_hp_pemain_isi if terisi else _sb_hp_kosong)
+	bar_hp_pemain.max_value = float(aturan.max_hp)
+	bar_hp_lawan.max_value = float(aturan.max_hp_lawan)
+	if instan:
+		_reset_tween_hp()
+		bar_hp_pemain.value = float(aturan.hp_pemain)
+		bar_hp_lawan.value = float(aturan.hp_lawan)
+		return
 
-	for i in range(_segmen_hp_lawan.size()):
-		var terisi: bool = (_segmen_hp_lawan.size() - 1 - i) < aturan.hp_lawan
-		_segmen_hp_lawan[i].add_theme_stylebox_override("panel", _sb_hp_lawan_isi if terisi else _sb_hp_kosong)
+	if not is_equal_approx(bar_hp_pemain.value, float(aturan.hp_pemain)):
+		if _tween_hp_pemain != null and _tween_hp_pemain.is_running():
+			_tween_hp_pemain.kill()
+		_tween_hp_pemain = create_tween()
+		_tween_hp_pemain.tween_property(bar_hp_pemain, "value", float(aturan.hp_pemain), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	if not is_equal_approx(bar_hp_lawan.value, float(aturan.hp_lawan)):
+		if _tween_hp_lawan != null and _tween_hp_lawan.is_running():
+			_tween_hp_lawan.kill()
+		_tween_hp_lawan = create_tween()
+		_tween_hp_lawan.tween_property(bar_hp_lawan, "value", float(aturan.hp_lawan), 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _atur_gaya_tombol_pilihan() -> void:
@@ -328,7 +419,30 @@ func _atur_gaya_tombol_pilihan() -> void:
 
 func _sorot_pilihan_terpilih(terpilih: int) -> void:
 	for i in range(_tombol_pilihan.size()):
-		_tombol_pilihan[i].add_theme_stylebox_override("normal", _sb_pilihan_dipilih if i == terpilih else _sb_pilihan_normal)
+		var aktif: bool = (i in aturan.pilihan_pemain_multi) if not aturan.pilihan_pemain_multi.is_empty() else (i == terpilih)
+		_tombol_pilihan[i].add_theme_stylebox_override("normal", _sb_pilihan_dipilih if aktif else _sb_pilihan_normal)
+
+
+func _bangun_ui_tambahan() -> void:
+	_tooltip_item = ItemHoverTooltip.new()
+	add_child(_tooltip_item)
+
+	_banner_item_pemain = ItemUseBanner.new()
+	_banner_item_pemain.name = "PlayerItemUseBanner"
+	_banner_item_pemain.atur_sisi(true)
+	panggung_arena.add_child(_banner_item_pemain)
+
+	_banner_item_lawan = ItemUseBanner.new()
+	_banner_item_lawan.name = "EnemyItemUseBanner"
+	_banner_item_lawan.atur_sisi(false)
+	panggung_arena.add_child(_banner_item_lawan)
+
+	_baris_pasif = HBoxContainer.new()
+	_baris_pasif.name = "PassiveStrip"
+	_baris_pasif.add_theme_constant_override("separation", 6)
+	_baris_pasif.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_baris_pasif.visible = false
+	seksi_inventory.add_child(_baris_pasif)
 
 
 func _bangun_slot_inventory() -> void:
@@ -342,11 +456,8 @@ func _bangun_slot_inventory() -> void:
 		GameState.id_lawan_aktif == "",
 		hourglass_bonus_time
 	)
-	var normal_sb := _buat_gaya_kotak(WARNA_BG_SLOT, WARNA_TEPI_KARAT, 2, 2)
-	var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_AMBER, 2, 2)
-	var pressed_sb := _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 2, 2)
-	var disabled_sb := _buat_gaya_kotak(WARNA_BG_SLOT_TERPAKAI, WARNA_TEPI_TERPAKAI, 2, 2)
 
+	baris_inventory.custom_minimum_size.y = 92.0
 	baris_inventory.alignment = BoxContainer.ALIGNMENT_BEGIN
 	baris_inventory.add_theme_constant_override("separation", 12)
 
@@ -354,50 +465,283 @@ func _bangun_slot_inventory() -> void:
 		_cek_baris_item_kosong()
 		return
 
-	for idx in range(daftar_def.size()):
-		var def: Dictionary = daftar_def[idx]
-		var kotak_slot := VBoxContainer.new()
-		kotak_slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		kotak_slot.custom_minimum_size = Vector2(80, 0)
-		kotak_slot.alignment = BoxContainer.ALIGNMENT_CENTER
-		kotak_slot.add_theme_constant_override("separation", 4)
+	for def: Dictionary in daftar_def:
+		_tambah_slot_item_ke_baris(def)
+
+
+func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
+	var kosong_lama: Node = baris_inventory.get_node_or_null("EmptyItemsLabel")
+	if kosong_lama != null:
+		kosong_lama.queue_free()
+
+	var idx: int = slot_item.size()
+	var item_res: ItemData = def.get("item_data", null)
+	var warna_tepi: Color = item_res.tier.color.darkened(0.15) if (item_res != null and item_res.tier != null) else WARNA_TEPI_KARAT
+	var normal_sb := _buat_gaya_kotak(WARNA_BG_SLOT, warna_tepi, 2, 0)
+	var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_AMBER, 2, 0)
+	var pressed_sb := _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 2, 0)
+	var disabled_sb := _buat_gaya_kotak(WARNA_BG_SLOT_TERPAKAI, WARNA_TEPI_TERPAKAI, 2, 0)
+
+	var kotak_slot := VBoxContainer.new()
+	kotak_slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	kotak_slot.custom_minimum_size = Vector2(80, 0)
+	kotak_slot.alignment = BoxContainer.ALIGNMENT_CENTER
+	kotak_slot.add_theme_constant_override("separation", 4)
+
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(72, 72)
+	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	btn.focus_mode = Control.FOCUS_ALL
+	btn.icon = def["icon"]
+	btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	btn.expand_icon = true
+	btn.add_theme_stylebox_override("normal", normal_sb)
+	btn.add_theme_stylebox_override("hover", hover_sb)
+	btn.add_theme_stylebox_override("pressed", pressed_sb)
+	btn.add_theme_stylebox_override("disabled", disabled_sb)
+	btn.add_theme_stylebox_override("focus", hover_sb)
+	btn.pressed.connect(_saat_slot_item_ditekan.bind(idx))
+	btn.mouse_entered.connect(_tampilkan_tooltip_slot_aktif.bind(idx))
+	btn.mouse_exited.connect(_sembunyikan_tooltip_item)
+	btn.focus_entered.connect(_tampilkan_tooltip_slot_aktif.bind(idx))
+	btn.focus_exited.connect(_sembunyikan_tooltip_item)
+
+	var lbl := Label.new()
+	lbl.text = def["short"]
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", PIXEL_FONT)
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+
+	kotak_slot.add_child(btn)
+	kotak_slot.add_child(lbl)
+	baris_inventory.add_child(kotak_slot)
+
+	if def["sheet"] != null and int(def["frames"]) > 1:
+		_pasang_animasi_item(btn, def["sheet"], int(def["frames"]))
+
+	slot_item.append({
+		"def": def,
+		"slot_box": kotak_slot,
+		"button": btn,
+		"label": lbl,
+		"item_data": item_res,
+		"used": false,
+		"cooldown": 0,
+	})
+
+
+func _bangun_strip_pasif() -> void:
+	if _baris_pasif == null:
+		return
+	for anak in _baris_pasif.get_children():
+		anak.queue_free()
+	slot_pasif.clear()
+
+	var daftar_pasif: Array[ItemData] = CombatItemCatalog.ambil_daftar_pasif_duel(
+		GameState.ambil_item_passive(),
+		GameState.punya_kalung_malik,
+		GameState.id_lawan_aktif == ""
+	)
+	aturan.pasang_daftar_pasif(daftar_pasif, GameState.punya_kalung_malik)
+
+	_baris_pasif.visible = not daftar_pasif.is_empty()
+	if daftar_pasif.is_empty():
+		return
+
+	var lbl_judul := Label.new()
+	lbl_judul.text = tr("PASSIVES:")
+	lbl_judul.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl_judul.add_theme_font_override("font", PIXEL_FONT)
+	lbl_judul.add_theme_font_size_override("font_size", 10)
+	lbl_judul.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+	_baris_pasif.add_child(lbl_judul)
+
+	for idx in range(daftar_pasif.size()):
+		var item: ItemData = daftar_pasif[idx]
+		var warna_tier: Color = item.tier.color if item.tier != null else WARNA_TEPI_KARAT
+		var warna_tepi: Color = WARNA_TEPI_KARAT.lerp(warna_tier, 0.35)
+		var normal_sb := _buat_gaya_kotak(WARNA_BG_SLOT, warna_tepi, 2, 0)
+		var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_AMBER, 2, 0)
 
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(72, 72)
-		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		btn.icon = def["icon"]
+		btn.custom_minimum_size = Vector2(36, 36)
+		btn.focus_mode = Control.FOCUS_ALL
+		btn.icon = item.icon
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		btn.expand_icon = true
-		btn.tooltip_text = def["tooltip"]
+		btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		btn.add_theme_stylebox_override("normal", normal_sb)
 		btn.add_theme_stylebox_override("hover", hover_sb)
-		btn.add_theme_stylebox_override("pressed", pressed_sb)
-		btn.add_theme_stylebox_override("disabled", disabled_sb)
+		btn.add_theme_stylebox_override("pressed", hover_sb)
 		btn.add_theme_stylebox_override("focus", hover_sb)
-		btn.pressed.connect(_saat_slot_item_ditekan.bind(idx))
+		btn.mouse_entered.connect(_tampilkan_tooltip_slot_pasif.bind(idx))
+		btn.mouse_exited.connect(_sembunyikan_tooltip_item)
+		btn.focus_entered.connect(_tampilkan_tooltip_slot_pasif.bind(idx))
+		btn.focus_exited.connect(_sembunyikan_tooltip_item)
 
-		var lbl := Label.new()
-		lbl.text = def["short"]
-		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_override("font", PIXEL_FONT)
-		lbl.add_theme_font_size_override("font_size", 12)
-		lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+		var badge := Label.new()
+		badge.name = "StackBadge"
+		badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		badge.offset_left = -26.0
+		badge.offset_top = -14.0
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_theme_font_override("font", PIXEL_FONT)
+		badge.add_theme_font_size_override("font_size", 9)
+		badge.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+		btn.add_child(badge)
 
-		kotak_slot.add_child(btn)
-		kotak_slot.add_child(lbl)
-		baris_inventory.add_child(kotak_slot)
+		_baris_pasif.add_child(btn)
+		if item.idle_sheet != null and item.idle_frames > 1:
+			_pasang_animasi_item(btn, item.idle_sheet, item.idle_frames)
 
-		if def["sheet"] != null and def["frames"] > 1:
-			_pasang_animasi_item(btn, def["sheet"], def["frames"])
-
-		slot_item.append({
-			"def": def,
-			"slot_box": kotak_slot,
+		slot_pasif.append({
+			"item_data": item,
 			"button": btn,
-			"label": lbl,
-			"item_data": def.get("item_data", null),
-			"used": false,
+			"badge": badge,
+			"proc_key": _kunci_proc_pasif(item),
 		})
+	_perbarui_badge_pasif()
+
+
+func _kunci_proc_pasif(item: ItemData) -> String:
+	if item == null:
+		return ""
+	match item.get_effect_type():
+		ItemEffect.EffectType.GREED_EGG: return "greed_egg"
+		ItemEffect.EffectType.FIRST_DEFEAT_DRAW: return "malik_necklace"
+		ItemEffect.EffectType.FAIL_STACK_DAMAGE: return "geo_dash"
+		ItemEffect.EffectType.REVIVE_HALF_HP: return "grandma_recipe"
+		ItemEffect.EffectType.THORNS_REFLECT: return "thorns"
+		ItemEffect.EffectType.INSIDER_PEEK: return "ordal"
+		ItemEffect.EffectType.WIN_STREAK_CROWN: return "crown"
+		ItemEffect.EffectType.TIME_MACHINE_REVIVE: return "time_machine"
+	return ""
+
+
+func _perbarui_badge_pasif() -> void:
+	var ada_tersisa: bool = false
+	for s: Dictionary in slot_pasif:
+		if bool(s.get("removed", false)):
+			continue
+		var badge: Label = s["badge"]
+		var btn: Button = s["button"]
+		if not is_instance_valid(badge) or not is_instance_valid(btn):
+			continue
+		var item: ItemData = s["item_data"]
+		var teks: String = ""
+		var terpakai: bool = false
+		match item.get_effect_type():
+			ItemEffect.EffectType.WIN_STREAK_CROWN:
+				if aturan.crown_streak > 0:
+					teks = "+%d" % (aturan.crown_streak * aturan.crown_bonus_per_win)
+			ItemEffect.EffectType.FAIL_STACK_DAMAGE:
+				if aturan.geo_dash_stacks > 0:
+					teks = "x%d" % aturan.geo_dash_stacks
+			ItemEffect.EffectType.FIRST_DEFEAT_DRAW:
+				terpakai = not aturan.pasif_malik_siap
+				teks = "1X"
+			ItemEffect.EffectType.REVIVE_HALF_HP:
+				terpakai = not aturan.pasif_grandma_siap
+				teks = "1X"
+			ItemEffect.EffectType.TIME_MACHINE_REVIVE:
+				terpakai = not aturan.pasif_time_machine_siap
+				teks = "1X"
+		if terpakai:
+			_hapus_slot_pasif_terpakai(s)
+		else:
+			ada_tersisa = true
+			badge.text = teks
+			btn.modulate = Color.WHITE
+	if _baris_pasif != null and is_instance_valid(_baris_pasif) and not ada_tersisa:
+		_baris_pasif.visible = false
+
+
+func _hapus_slot_pasif_terpakai(s: Dictionary) -> void:
+	s["removed"] = true
+	var btn: Button = s.get("button", null)
+	if not is_instance_valid(btn):
+		return
+	_sembunyikan_tooltip_item()
+	btn.disabled = true
+	btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pivot_offset = btn.size * 0.5
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(btn, "modulate", Color(1.5, 1.25, 0.75, 0.0), 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(btn, "scale", Vector2(0.45, 0.45), 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(func() -> void:
+		if is_instance_valid(btn):
+			btn.queue_free()
+	)
+
+
+func _kilat_pasif(kunci_proc: String) -> void:
+	for s: Dictionary in slot_pasif:
+		if s["proc_key"] != kunci_proc:
+			continue
+		var btn: Button = s["button"]
+		if is_instance_valid(btn):
+			_pop_kontrol(btn)
+			var tw := create_tween()
+			tw.tween_property(btn, "modulate", Color(1.5, 1.35, 0.85, 1.0), 0.08)
+			tw.tween_property(btn, "modulate", Color.WHITE, 0.25)
+		var item_res: ItemData = s.get("item_data", null)
+		if item_res != null:
+			tampilkan_penggunaan_item(item_res, true, true)
+
+
+func _tampilkan_tooltip_slot_aktif(idx: int) -> void:
+	if _tooltip_item == null or idx < 0 or idx >= slot_item.size():
+		return
+	var s: Dictionary = slot_item[idx]
+	var item: ItemData = s.get("item_data", null)
+	var btn: Button = s.get("button", null)
+	if item == null or not is_instance_valid(btn) or s["used"]:
+		return
+	var catatan: String = ""
+	var cd: int = int(s.get("cooldown", 0))
+	if cd > 0:
+		catatan = tr("COOLDOWN: %d ROUND(S)") % cd
+	elif item.effect != null and item.effect.adalah_reusable():
+		catatan = tr("REUSABLE — %d ROUND COOLDOWN") % item.effect.cooldown_rounds
+	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
+
+
+func _tampilkan_tooltip_slot_pasif(idx: int) -> void:
+	if _tooltip_item == null or idx < 0 or idx >= slot_pasif.size():
+		return
+	var s: Dictionary = slot_pasif[idx]
+	if bool(s.get("removed", false)):
+		return
+	var item: ItemData = s.get("item_data", null)
+	var btn: Button = s.get("button", null)
+	if item == null or not is_instance_valid(btn):
+		return
+	var catatan: String = _catatan_status_pasif(item)
+	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
+
+
+func _catatan_status_pasif(item: ItemData) -> String:
+	match item.get_effect_type():
+		ItemEffect.EffectType.WIN_STREAK_CROWN:
+			return tr("WIN STREAK: +%d DMG") % (aturan.crown_streak * aturan.crown_bonus_per_win)
+		ItemEffect.EffectType.FAIL_STACK_DAMAGE:
+			return tr("FAIL STACKS: %d (+%d%% NEXT WIN)") % [aturan.geo_dash_stacks, int(round(aturan.geo_dash_stacks * aturan.geo_dash_bonus_per_fail * 100.0))]
+		ItemEffect.EffectType.FIRST_DEFEAT_DRAW:
+			return tr("READY — TRIGGERS ONCE") if aturan.pasif_malik_siap else tr("USED THIS FIGHT")
+		ItemEffect.EffectType.REVIVE_HALF_HP:
+			return tr("READY — TRIGGERS ONCE") if aturan.pasif_grandma_siap else tr("USED THIS FIGHT")
+		ItemEffect.EffectType.TIME_MACHINE_REVIVE:
+			return tr("READY — TRIGGERS ONCE") if aturan.pasif_time_machine_siap else tr("USED THIS FIGHT")
+	return tr("ACTIVE PASSIVE")
+
+
+func _sembunyikan_tooltip_item() -> void:
+	if _tooltip_item != null:
+		_tooltip_item.sembunyikan()
 
 
 func _pasang_animasi_item(btn: Button, sheet: Texture2D, jumlah_frame: int) -> void:
@@ -447,7 +791,8 @@ func _atur_tombol_item_aktif(aktif: bool) -> void:
 		if not is_instance_valid(slot["button"]):
 			continue
 		var btn: Button = slot["button"]
-		btn.disabled = (not aktif) or slot["used"]
+		var cd: int = int(slot.get("cooldown", 0))
+		btn.disabled = (not aktif) or slot["used"] or cd > 0
 
 
 func _reset_label_item() -> void:
@@ -455,13 +800,85 @@ func _reset_label_item() -> void:
 		if slot["used"] or not is_instance_valid(slot["label"]):
 			continue
 		var lbl: Label = slot["label"]
-		lbl.text = slot["def"]["short"]
-		lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+		var cd: int = int(slot.get("cooldown", 0))
+		if cd > 0:
+			lbl.text = "CD: %d" % cd
+			lbl.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+		else:
+			lbl.text = slot["def"]["short"]
+			lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 
 
 func _tentukan_set_lengan() -> void:
-	_set_lengan_pemain = SET_LENGAN.get(GameState.karakter_aktif, SET_LENGAN["iman"])
-	_set_lengan_lawan = SET_LENGAN.get(GameState.karakter_lawan_aktif, SET_LENGAN["cataclysm"])
+	var id_pemain: String = GameState.karakter_aktif if GameState.karakter_aktif != "" else "iman"
+	var id_lawan: String = _id_karakter_lawan()
+	_set_lengan_pemain = SET_LENGAN.get(id_pemain, SET_LENGAN["iman"])
+	_set_lengan_lawan = SET_LENGAN.get(id_lawan, SET_LENGAN["cataclysm"])
+	_pasang_portrait_karakter(id_pemain, true)
+	_pasang_portrait_karakter(id_lawan, false)
+
+
+func _id_karakter_lawan() -> String:
+	if GameState.karakter_lawan_aktif != "":
+		return GameState.karakter_lawan_aktif
+	var bos: String = GameState.bos_aktif()
+	if bos != "":
+		return bos
+	return "cataclysm"
+
+
+func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void:
+	var tex: Texture2D = GameState.portrait_karakter(id_karakter)
+	if tex == null:
+		tex = GameState.portrait_karakter("iman" if adalah_pemain else "cataclysm")
+	var target_rect: TextureRect = portrait_pemain if adalah_pemain else portrait_lawan
+	if adalah_pemain:
+		_sheet_portrait_pemain = null
+		_frame_portrait_pemain = 0
+		_waktu_portrait_pemain = 0.0
+	else:
+		_sheet_portrait_lawan = null
+		_frame_portrait_lawan = 0
+		_waktu_portrait_lawan = 0.0
+	if tex == null:
+		target_rect.texture = null
+		return
+	if tex.get_width() > tex.get_height():
+		var h: float = float(tex.get_height())
+		if adalah_pemain:
+			_sheet_portrait_pemain = tex
+			_atlas_portrait_pemain.atlas = tex
+			_atlas_portrait_pemain.region = Rect2(0.0, 0.0, h, h)
+			target_rect.texture = _atlas_portrait_pemain
+		else:
+			_sheet_portrait_lawan = tex
+			_atlas_portrait_lawan.atlas = tex
+			_atlas_portrait_lawan.region = Rect2(0.0, 0.0, h, h)
+			target_rect.texture = _atlas_portrait_lawan
+	else:
+		target_rect.texture = tex
+
+
+func _perbarui_animasi_portrait(delta: float) -> void:
+	if _sheet_portrait_pemain != null:
+		_waktu_portrait_pemain += delta
+		var jumlah_p: int = floori(float(_sheet_portrait_pemain.get_width()) / _sheet_portrait_pemain.get_height())
+		var durasi_p: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_pemain % KotakDialog.DURASI_PORTRAIT.size()]
+		if _waktu_portrait_pemain >= durasi_p and jumlah_p > 0:
+			_waktu_portrait_pemain -= durasi_p
+			_frame_portrait_pemain = (_frame_portrait_pemain + 1) % jumlah_p
+			var hp_h: float = float(_sheet_portrait_pemain.get_height())
+			_atlas_portrait_pemain.region = Rect2(_frame_portrait_pemain * hp_h, 0.0, hp_h, hp_h)
+
+	if _sheet_portrait_lawan != null:
+		_waktu_portrait_lawan += delta
+		var jumlah_l: int = floori(float(_sheet_portrait_lawan.get_width()) / _sheet_portrait_lawan.get_height())
+		var durasi_l: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_lawan % KotakDialog.DURASI_PORTRAIT.size()]
+		if _waktu_portrait_lawan >= durasi_l and jumlah_l > 0:
+			_waktu_portrait_lawan -= durasi_l
+			_frame_portrait_lawan = (_frame_portrait_lawan + 1) % jumlah_l
+			var hl_h: float = float(_sheet_portrait_lawan.get_height())
+			_atlas_portrait_lawan.region = Rect2(_frame_portrait_lawan * hl_h, 0.0, hl_h, hl_h)
 
 
 func mulai_pertandingan() -> void:
@@ -484,16 +901,20 @@ func mulai_pertandingan() -> void:
 		fx_lama.queue_free()
 
 	_tentukan_set_lengan()
-	aturan.reset_pertandingan(max_hp)
+	var hp_maks_efektif: int = GameState.ambil_max_hp_pemain(max_hp)
+	var hp_awal_efektif: int = GameState.ambil_hp_pemain_run(max_hp) if GameState.id_lawan_aktif != "" else hp_maks_efektif
+	aturan.reset_pertandingan(hp_maks_efektif, base_damage, max_hp, hp_awal_efektif)
 	_fase_ayun = 0.0
 	_kecepatan_ayun = 4.5
 	_amplitudo_ayun = 0.0
 	banner_hasil.modulate.a = 1.0
 	label_status_item.modulate.a = 1.0
 	overlay_selesai.visible = false
+	_sembunyikan_tooltip_item()
 
 	_bangun_slot_inventory()
-	_perbarui_ui_hp()
+	_bangun_strip_pasif()
+	_perbarui_ui_hp(true)
 	_reset_label_item()
 	mulai_ronde(true)
 
@@ -501,6 +922,10 @@ func mulai_pertandingan() -> void:
 func mulai_ronde(putar_intro: bool = false) -> void:
 	_reset_tween_lengan()
 	aturan.mulai_ronde_baru()
+	for s: Dictionary in slot_item:
+		var cd: int = int(s.get("cooldown", 0))
+		if cd > 0:
+			s["cooldown"] = cd - 1
 	_detik_terakhir = -1
 	_offset_lengan_pemain = Vector2.ZERO
 	_offset_lengan_lawan = Vector2.ZERO
@@ -509,14 +934,30 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 
 	_reset_hud_ronde()
 
-	if aturan.proses_bleed_awal_ronde():
+	var info_awal: Dictionary = aturan.proses_awal_ronde()
+	if bool(info_awal["bleed_terjadi"]):
 		_perbarui_ui_hp()
-		label_status_item.text = tr("BLEED TICKS! ENEMY -1 HP")
+		label_status_item.text = tr("BLEED TICKS! ENEMY -%d HP") % int(info_awal["bleed_dmg"])
 		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
 		_picu_efek_hit(false, 8.0)
 		if aturan.hp_lawan <= 0:
 			_akhiri_pertandingan(true)
 			return
+
+	if bool(info_awal["sakit_perut_terjadi"]):
+		_perbarui_ui_hp()
+		label_status_item.text = tr("STOMACH ACHE! -%d HP") % int(info_awal["sakit_perut_dmg"])
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+		if str(info_awal["revived_by"]) != "":
+			_kilat_pasif(str(info_awal["revived_by"]))
+			_perbarui_badge_pasif()
+		elif aturan.hp_pemain <= 0:
+			_akhiri_pertandingan(false)
+			return
+
+	if bool(info_awal["ordal_peek"]):
+		_tampilkan_intip_lawan(tr("ORDAL'S PHONE! ENEMY CHOSE %s") % tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)))
+		_kilat_pasif("ordal")
 
 	label_hitung_mundur.text = str(round_time)
 	label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
@@ -539,10 +980,16 @@ func _reset_hud_ronde() -> void:
 	outline_lawan.visible = false
 
 	label_ronde.text = tr("ROUND %d") % aturan.nomor_ronde
-	ikon_reveal_pemain.texture = IKON_TIDAK_DIKETAHUI
-	label_reveal_pemain.text = tr("READY")
-	ikon_reveal_lawan.texture = IKON_TIDAK_DIKETAHUI
-	label_reveal_lawan.text = "???"
+	ikon_gelembung_pemain.texture = IKON_TIDAK_DIKETAHUI
+	label_gelembung_pemain.text = "..."
+	label_gelembung_pemain.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+	gelembung_pemain.add_theme_stylebox_override("panel", _sb_gelembung_normal)
+
+	ikon_gelembung_lawan.texture = IKON_TIDAK_DIKETAHUI
+	label_gelembung_lawan.text = "???"
+	label_gelembung_lawan.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	gelembung_lawan.add_theme_stylebox_override("panel", _sb_gelembung_normal)
+
 	banner_hasil.text = ""
 	banner_hasil.modulate.a = 1.0
 	label_status_item.text = ""
@@ -570,86 +1017,129 @@ func _mulai_hitung_mundur_ronde() -> void:
 func _saat_pilihan_ditekan(pilihan: int) -> void:
 	if not aturan.bisa_terima_input():
 		return
-	aturan.pilihan_pemain = pilihan
-	ikon_reveal_pemain.texture = _pilihan_ke_ikon(pilihan)
-	label_reveal_pemain.text = CombatRules.pilihan_ke_nama(pilihan)
-	outline_pemain.texture = _pilihan_ke_tekstur_lengan(pilihan, true)
-	outline_pemain.visible = true
-	_sorot_pilihan_terpilih(pilihan)
-	_pop_kontrol(kartu_reveal_pemain)
+	if not aturan.pilih_tangan_pemain(pilihan):
+		return
+	if aturan.pilihan_pemain_multi.is_empty():
+		ikon_gelembung_pemain.texture = IKON_TIDAK_DIKETAHUI
+		label_gelembung_pemain.text = "..."
+		label_gelembung_pemain.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+		gelembung_pemain.add_theme_stylebox_override("panel", _sb_gelembung_normal)
+	else:
+		ikon_gelembung_pemain.texture = _pilihan_ke_ikon(aturan.pilihan_pemain_multi[0])
+		var nama_bagian: Array[String] = []
+		for p: int in aturan.pilihan_pemain_multi:
+			nama_bagian.append(tr(CombatRules.pilihan_ke_nama(p)))
+		label_gelembung_pemain.text = " + ".join(nama_bagian)
+		label_gelembung_pemain.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+		gelembung_pemain.add_theme_stylebox_override("panel", _sb_gelembung_aktif)
+	_sorot_pilihan_terpilih(aturan.pilihan_pemain)
+	_pop_kontrol(gelembung_pemain)
+
+
+func _tampilkan_intip_lawan(pesan_status: String) -> void:
+	ikon_gelembung_lawan.texture = _pilihan_ke_ikon(aturan.pilihan_lawan)
+	label_gelembung_lawan.text = tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan))
+	label_gelembung_lawan.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	gelembung_lawan.add_theme_stylebox_override("panel", _sb_gelembung_intip)
+	_pop_kontrol(gelembung_lawan)
+	label_status_item.text = pesan_status
+	label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 
 
 func _saat_slot_item_ditekan(idx: int) -> void:
 	if idx < 0 or idx >= slot_item.size():
 		return
 	var slot: Dictionary = slot_item[idx]
-	if slot["used"] or not aturan.bisa_terima_input():
+	if slot["used"] or int(slot.get("cooldown", 0)) > 0 or not aturan.bisa_terima_input():
 		return
 
-	var jenis: String = slot["def"]["kind"]
-	match jenis:
-		"bat", "generic_dmg":
-			slot["used"] = true
-			aturan.damage_ganda_aktif = true
-			slot["button"].disabled = true
-			slot["label"].text = "ARMED!"
-			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_DARAH)
-			label_status_item.text = tr("2X DAMAGE ARMED! WIN THIS CLASH!")
-			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
-			lengan_pemain.self_modulate = Color(1.25, 0.78, 0.78, 1.0)
-		"hourglass":
-			slot["used"] = true
-			slot["button"].disabled = true
-			timer_ronde.start(timer_ronde.time_left + hourglass_bonus_time)
-			slot["label"].text = tr("+%dS!") % hourglass_bonus_time
-			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_AMBER)
-			label_status_item.text = tr("TIME WARPED! +%d SECONDS") % hourglass_bonus_time
-			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
-			_pop_kontrol(panel_hitung_mundur)
-		"esteh":
-			if aturan.hp_pemain >= max_hp:
-				label_status_item.text = tr("HP IS ALREADY FULL!")
-				label_status_item.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
-				return
-			slot["used"] = true
-			slot["button"].disabled = true
-			aturan.hp_pemain = mini(aturan.hp_pemain + 1, max_hp)
-			_perbarui_ui_hp()
-			slot["label"].text = "+1 HP!"
-			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_HEAL)
-			label_status_item.text = tr("ES TEH MANIS! +1 HP RESTORED")
-			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_HEAL)
-			_pop_kontrol(bar_hp_pemain)
-		"letter":
-			slot["used"] = true
-			slot["button"].disabled = true
-			var persen: int = randi_range(65, 95)
-			var petunjuk: String = "%s (%d%%)" % [tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)), persen]
-			slot["label"].text = "PEEKED"
-			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_AMBER)
-			badge_intip.text = tr("PEEK: %s") % petunjuk
-			badge_intip.visible = true
-			outline_lawan.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_lawan, false)
-			outline_lawan.visible = true
-			_pop_kontrol(badge_intip)
-			label_status_item.text = tr("ENEMY DISTRACTED! LIKELY %s") % petunjuk
-			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
-		"knife":
-			slot["used"] = true
-			aturan.bleed_siap = true
-			slot["button"].disabled = true
-			slot["label"].text = "BLEED!"
-			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_DARAH)
-			label_status_item.text = tr("RUSTY BLADE COATED! WIN TO INFLICT BLEED")
-			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
-			lengan_pemain.self_modulate = Color(1.15, 0.82, 0.72, 1.0)
+	var res_item: ItemData = slot.get("item_data", null)
+	if res_item == null or res_item.effect == null:
+		return
 
-	if slot["used"]:
-		var res_item: ItemData = slot.get("item_data", null)
-		if res_item != null:
-			GameState.pakai_item_equip(res_item)
-		_putar_fx_pakai_item(slot["def"]["name"])
+	var hasil: Dictionary = aturan.terapkan_efek_aktif(res_item.effect)
+	if not bool(hasil.get("ok", false)):
+		return
+
+	_sembunyikan_tooltip_item()
+	var warna_teks: Color = _warna_dari_kunci(str(hasil.get("warna", "amber")))
+	slot["label"].text = str(hasil.get("label_text", "USED"))
+	slot["label"].add_theme_color_override("font_color", warna_teks)
+	label_status_item.text = str(hasil.get("status_text", ""))
+	label_status_item.add_theme_color_override("font_color", warna_teks)
+
+	if hasil.has("tint_lengan"):
+		lengan_pemain.self_modulate = hasil["tint_lengan"]
+
+	var bonus_waktu: int = int(hasil.get("timer_bonus", 0))
+	if bonus_waktu > 0:
+		timer_ronde.start(timer_ronde.time_left + bonus_waktu)
+		_pop_kontrol(panel_hitung_mundur)
+
+	var penalti_hp: int = int(hasil.get("max_hp_penalty", 0))
+	if penalti_hp > 0:
+		GameState.kurangi_max_hp_run(penalti_hp)
+
+	if bool(hasil.get("update_hp", false)):
+		_perbarui_ui_hp()
+		_pop_kontrol(bar_hp_pemain)
+
+	if bool(hasil.get("mimic_hit", false)):
+		_picu_efek_hit(true, 10.0)
+		if str(hasil.get("revived_by", "")) != "":
+			_kilat_pasif(str(hasil["revived_by"]))
+			_perbarui_badge_pasif()
+		elif aturan.hp_pemain <= 0:
+			_akhiri_pertandingan(false)
+			return
+
+	var jumlah_spawn: int = int(hasil.get("spawn_items", 0))
+	if jumlah_spawn > 0:
+		_tambah_item_acak_lunchbox(jumlah_spawn)
+
+	if hasil.has("locked_move"):
+		var gerak_kunci: int = int(hasil["locked_move"])
+		ikon_gelembung_pemain.texture = _pilihan_ke_ikon(gerak_kunci)
+		label_gelembung_pemain.text = tr(CombatRules.pilihan_ke_nama(gerak_kunci))
+		label_gelembung_pemain.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+		gelembung_pemain.add_theme_stylebox_override("panel", _sb_gelembung_aktif)
+		_sorot_pilihan_terpilih(gerak_kunci)
+		for btn in _tombol_pilihan:
+			btn.disabled = true
+
+	tampilkan_penggunaan_item(res_item, true, false, str(hasil.get("status_text", "")))
+
+	if res_item.effect.adalah_reusable():
+		slot["cooldown"] = res_item.effect.cooldown_rounds
+		slot["button"].disabled = true
+		slot["label"].text = "CD: %d" % int(slot["cooldown"])
+		slot["label"].add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+	else:
+		slot["used"] = true
+		slot["button"].disabled = true
+		GameState.pakai_item_equip(res_item)
 		_animasi_hapus_slot(slot)
+
+
+func _tambah_item_acak_lunchbox(jumlah: int) -> void:
+	var pool: Array[ItemData] = []
+	for item: ItemData in GameState.ambil_semua_item():
+		if item != null and not item.is_passive() and not item.is_map_only() and item.id != "R07":
+			pool.append(item)
+	if pool.is_empty():
+		return
+	for _i in range(jumlah):
+		var dipilih: ItemData = pool[randi() % pool.size()]
+		GameState.tambah_item(dipilih)
+		_tambah_slot_item_ke_baris(CombatItemCatalog.konversi_item_ke_def(dipilih))
+
+
+func _warna_dari_kunci(kunci: String) -> Color:
+	match kunci:
+		"darah": return WARNA_TEKS_DARAH
+		"heal": return WARNA_TEKS_HEAL
+		"redup": return WARNA_TEKS_REDUP
+	return WARNA_TEKS_AMBER
 
 
 func _animasi_hapus_slot(slot: Dictionary) -> void:
@@ -758,6 +1248,7 @@ func _cek_baris_item_kosong() -> void:
 	lbl_kosong.name = "EmptyItemsLabel"
 	lbl_kosong.text = tr("NO ITEMS LEFT")
 	lbl_kosong.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_kosong.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lbl_kosong.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl_kosong.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl_kosong.add_theme_font_override("font", PIXEL_FONT)
@@ -768,17 +1259,52 @@ func _cek_baris_item_kosong() -> void:
 	create_tween().tween_property(lbl_kosong, "modulate:a", 1.0, 0.25)
 
 
-func _putar_fx_pakai_item(nama_item: String) -> void:
-	var sheet: Texture2D = ItemUseFx.cari_sheet(nama_item)
-	if sheet == null:
+## API publik untuk menampilkan efek & banner penggunaan item (pemain maupun lawan).
+## Siap dipanggil oleh AI lawan saat fitur enemy item diaktifkan.
+func tampilkan_penggunaan_item(
+	item: ItemData,
+	is_pemain: bool,
+	is_pasif: bool = false,
+	detail_efek: String = ""
+) -> void:
+	if item == null:
 		return
-	var sebelumnya: Node = panggung_arena.get_node_or_null(ItemUseFx.NAMA_NODE)
+	var banner: ItemUseBanner = _banner_item_pemain if is_pemain else _banner_item_lawan
+	if banner != null and is_instance_valid(banner):
+		var baris_portrait: Control = baris_portrait_pemain if is_pemain else baris_portrait_lawan
+		var pos_banner: Vector2
+		if is_pemain:
+			pos_banner = Vector2(baris_portrait.position.x, baris_portrait.position.y + baris_portrait.size.y + 8.0)
+		else:
+			pos_banner = Vector2(baris_portrait.position.x + baris_portrait.size.x, baris_portrait.position.y + baris_portrait.size.y + 8.0)
+		banner.tampilkan(item, pos_banner, is_pemain, is_pasif, detail_efek)
+	_putar_fx_pakai_item(item, is_pemain)
+
+
+func _putar_fx_pakai_item(item: ItemData, is_pemain: bool = true) -> void:
+	if item == null:
+		return
+	var nama_node: String = ItemUseFx.nama_node_sisi(is_pemain)
+	var sebelumnya: Node = panggung_arena.get_node_or_null(nama_node)
 	if sebelumnya != null:
 		panggung_arena.remove_child(sebelumnya)
 		sebelumnya.queue_free()
+
+	var pusat: Vector2 = panggung_arena.size * (Vector2(0.30, 0.60) if is_pemain else Vector2(0.70, 0.60))
 	var fx := ItemUseFx.new()
 	panggung_arena.add_child(fx)
-	fx.putar(sheet, panggung_arena.size * Vector2(0.5, 0.64))
+
+	var sheet: Texture2D = ItemUseFx.cari_sheet(item.display_name.strip_edges())
+	if sheet != null:
+		fx.putar(sheet, pusat, is_pemain)
+	elif item.icon != null:
+		var warna_aksen: Color = WARNA_TEKS_AMBER if not is_pemain else WARNA_TEKS_DARAH
+		if item.tier != null:
+			warna_aksen = item.tier.color
+		fx.putar_fallback_ikon(item.icon, pusat, warna_aksen, is_pemain)
+		_munculkan_percikan_slot(panggung_arena.global_position + pusat, warna_aksen)
+	else:
+		fx.queue_free()
 
 
 func _saat_timer_ronde_habis() -> void:
@@ -798,14 +1324,26 @@ func _saat_timer_ronde_habis() -> void:
 
 func _selesaikan_hasil_ronde() -> void:
 	var res := aturan.hitung_hasil_ronde()
-	banner_hasil.text = tr(res["teks"])
-	match res["warna"]:
-		"darah":
-			banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
-		"amber":
-			banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
-		_:
-			banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_HEAL)
+	var dmg: int = int(res.get("damage", 0))
+	banner_hasil.text = tr(res["teks_key"]) % dmg if dmg > 0 else tr(res["teks_key"])
+	banner_hasil.add_theme_color_override("font_color", _warna_dari_kunci(str(res["warna"])))
+
+	for proc_key in res.get("passive_procs", []):
+		_kilat_pasif(str(proc_key))
+	_perbarui_badge_pasif()
+
+	var catatan_ekstra: Array[String] = []
+	var dmg_pantul: int = int(res.get("reflected_dmg", 0))
+	if dmg_pantul > 0:
+		catatan_ekstra.append(tr("MIRROR OF THORNS! REFLECTED %d DMG") % dmg_pantul)
+	var nama_revive: String = str(res.get("revived_by", ""))
+	if nama_revive == "grandma_recipe":
+		catatan_ekstra.append(tr("GRANDMA'S RECIPE! REVIVED WITH 50% HP"))
+	elif nama_revive == "time_machine":
+		catatan_ekstra.append(tr("TIME MACHINE! REWOUND TO ROUND HP"))
+	if not catatan_ekstra.is_empty():
+		label_status_item.text = "  |  ".join(catatan_ekstra)
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 
 	if res["hasil"] == "seri":
 		_intensitas_guncang = float(res["guncang"])
@@ -829,6 +1367,8 @@ func _selesaikan_hasil_ronde() -> void:
 func _akhiri_pertandingan(menang: bool) -> void:
 	aturan.fase = CombatRules.Fase.SELESAI
 	aturan.pemain_menang = menang
+	if menang and GameState.id_lawan_aktif != "":
+		GameState.simpan_hp_pemain_run(aturan.hp_pemain, max_hp)
 	overlay_selesai.visible = true
 	if menang:
 		judul_selesai.text = tr("VICTORY")
@@ -938,9 +1478,11 @@ func _putar_lempar_dan_selesaikan() -> void:
 		if pemain_memilih:
 			lengan_pemain.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_pemain, true)
 		lengan_lawan.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_lawan, false)
-		ikon_reveal_lawan.texture = _pilihan_ke_ikon(aturan.pilihan_lawan)
-		label_reveal_lawan.text = CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)
-		_pop_kontrol(kartu_reveal_lawan)
+		ikon_gelembung_lawan.texture = _pilihan_ke_ikon(aturan.pilihan_lawan)
+		label_gelembung_lawan.text = tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan))
+		label_gelembung_lawan.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+		gelembung_lawan.add_theme_stylebox_override("panel", _sb_gelembung_aktif)
+		_pop_kontrol(gelembung_lawan)
 	)
 
 	if pemain_memilih:
@@ -993,6 +1535,10 @@ func _pilihan_ke_ikon(pilihan: int) -> Texture2D:
 			return IKON_KERTAS
 		CombatRules.Pilihan.GUNTING:
 			return IKON_GUNTING
+		CombatRules.Pilihan.SENJATA:
+			return IKON_SENJATA
+		CombatRules.Pilihan.BUAS:
+			return IKON_BUAS
 	return IKON_TIDAK_DIKETAHUI
 
 

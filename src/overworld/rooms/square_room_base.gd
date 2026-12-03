@@ -17,6 +17,7 @@ var _target_aktif: Interactable = null
 var _lore_terbuka: bool = false
 var _inventory_terbuka: bool = false
 var _inventory_ui: InventoryUI = null
+var _tombol_tas: BagPouchButton = null
 var _tween_toast: Tween = null
 var _lampu_pemain: PointLight2D = null
 var _waktu_flicker: float = 0.0
@@ -32,8 +33,6 @@ const MARGIN_ATAS_HUD: float = 44.0
 @onready var _visual_dinding: Node2D = $WallVisuals
 @onready var _label_judul: Label = $HUD/TopBar/TitleLabel
 @onready var _hint_kontrol: Label = $HUD/TopBar/ControlsHint
-@onready var _badge_tas: PanelContainer = $HUD/TopBar/BagBadge
-@onready var _label_tas: Label = $HUD/TopBar/BagBadge/BagLabel
 @onready var _panel_toast: PanelContainer = $HUD/ToastPanel
 @onready var _label_toast: Label = $HUD/ToastPanel/ToastLabel
 @onready var _overlay_lore: Control = $HUD/LoreOverlay
@@ -46,24 +45,17 @@ func _ready() -> void:
 	_label_judul.text = room_title.to_upper()
 	if _hint_kontrol != null:
 		_hint_kontrol.text = tr("WASD: MOVE   //   E / SPACE: INTERACT   //   TAB / I: BAG")
-	if _badge_tas != null:
-		_badge_tas.mouse_filter = Control.MOUSE_FILTER_STOP
-		_badge_tas.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		_badge_tas.gui_input.connect(_saat_badge_tas_diklik)
+	_siapkan_tombol_tas()
 	_siapkan_inventory_ui()
 	_siapkan_pencahayaan()
 	set_process(is_dark_room)
 	_panel_toast.modulate.a = 0.0
 	_overlay_lore.visible = false
-	_perbarui_label_tas()
 	_sesuaikan_kamera_ke_ruang()
 	get_viewport().size_changed.connect(_sesuaikan_kamera_ke_ruang)
-	GameState.inventory_berubah.connect(_saat_inventory_berubah)
 
 
 func _exit_tree() -> void:
-	if GameState.inventory_berubah.is_connected(_saat_inventory_berubah):
-		GameState.inventory_berubah.disconnect(_saat_inventory_berubah)
 	var vp := get_viewport()
 	if vp != null and vp.size_changed.is_connected(_sesuaikan_kamera_ke_ruang):
 		vp.size_changed.disconnect(_sesuaikan_kamera_ke_ruang)
@@ -202,12 +194,26 @@ func tampilkan_toast(pesan: String) -> void:
 	_tween_toast.tween_property(_panel_toast, "modulate:a", 0.0, 0.45)
 
 
-func _saat_inventory_berubah(_item: ItemData) -> void:
-	_perbarui_label_tas()
+func _siapkan_tombol_tas() -> void:
+	_tombol_tas = BagPouchButton.new()
+	_tombol_tas.name = "BagPouchButton"
+	_tombol_tas.skala_piksel = 2
+	_tombol_tas.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_tombol_tas.offset_left = -134.0
+	_tombol_tas.offset_top = 48.0
+	_tombol_tas.offset_right = -14.0
+	_tombol_tas.offset_bottom = 116.0
+	_tombol_tas.pressed.connect(_saat_tombol_tas_ditekan)
+	$HUD.add_child(_tombol_tas)
 
 
-func _perbarui_label_tas() -> void:
-	_label_tas.text = tr("BAG: %d") % GameState.ambil_jumlah_total_item()
+func _saat_tombol_tas_ditekan() -> void:
+	if not boleh_buka_inventory():
+		return
+	if _inventory_terbuka:
+		tutup_modal_inventory()
+	else:
+		buka_modal_inventory()
 
 
 func _siapkan_inventory_ui() -> void:
@@ -240,17 +246,6 @@ func _siapkan_pencahayaan() -> void:
 
 static func buat_tekstur_cahaya_radial(ukuran: int = 160) -> GradientTexture2D:
 	return OverworldUtil.buat_tekstur_cahaya_radial(ukuran)
-
-
-func _saat_badge_tas_diklik(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if not boleh_buka_inventory():
-			return
-		if _inventory_terbuka:
-			tutup_modal_inventory()
-		else:
-			buka_modal_inventory()
-		get_viewport().set_input_as_handled()
 
 
 func buka_modal_inventory() -> void:

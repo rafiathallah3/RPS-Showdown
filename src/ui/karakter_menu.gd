@@ -61,11 +61,13 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		if _menu.visible and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			get_viewport().set_input_as_handled()
+			if _menutup:
+				return
 			for i in _kartu.size():
 				if _kartu[i]["panel"].get_global_rect().has_point(event.position):
 					_pilih(i)
 					_konfirmasi()
-					get_viewport().set_input_as_handled()
 					return
 		return
 	var k: Key = event.keycode
@@ -251,6 +253,8 @@ func _animasi_kartu() -> void:
 
 
 func _konfirmasi() -> void:
+	if _menutup or not _menu.visible:
+		return
 	var kartu: Dictionary = _kartu[_pilihan]
 	var id_karakter: String = kartu["id"]
 	if not GameState.apakah_karakter_terbuka(id_karakter):

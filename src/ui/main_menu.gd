@@ -12,6 +12,7 @@ extends Control
 @onready var slider_volume: HSlider = $SettingsPanel/Margin/VBox/VolumeRow/VolumeSlider
 @onready var cek_fullscreen: CheckButton = $SettingsPanel/Margin/VBox/FullscreenRow/FullscreenCheck
 @onready var tombol_bahasa: Button = $SettingsPanel/Margin/VBox/LanguageRow/LanguageButton
+@onready var cek_tutorial: CheckButton = $SettingsPanel/Margin/VBox/TutorialRow/TutorialCheck
 @onready var kembali_setting: AnimatedMenuButton = $SettingsPanel/Margin/VBox/BackButton
 @onready var kembali_kredit: AnimatedMenuButton = $CreditsPanel/Margin/VBox/BackButton
 
@@ -34,6 +35,8 @@ func _ready() -> void:
 	cek_fullscreen.toggled.connect(_saat_fullscreen)
 	tombol_bahasa.pressed.connect(Bahasa.berikutnya)
 	tombol_bahasa.gui_input.connect(_saat_input_bahasa)
+	cek_tutorial.button_pressed = Tutorial.apakah_tutorial_aktif()
+	cek_tutorial.toggled.connect(_saat_tutorial_diubah)
 	Bahasa.bahasa_berganti.connect(_perbarui_bahasa)
 	_perbarui_bahasa()
 	panel_setting.hide()
@@ -66,6 +69,7 @@ func _saat_main() -> void:
 
 
 func _saat_setting() -> void:
+	cek_tutorial.set_pressed_no_signal(Tutorial.apakah_tutorial_aktif())
 	_buka_panel(panel_setting, tombol_setting)
 	slider_volume.grab_focus()
 
@@ -106,6 +110,10 @@ func _saat_volume_berubah(nilai: float) -> void:
 
 func _saat_fullscreen(aktif: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if aktif else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _saat_tutorial_diubah(aktif: bool) -> void:
+	Tutorial.atur_semua_tutorial_aktif(aktif)
 
 
 func _perbarui_bahasa(_kode: String = "") -> void:

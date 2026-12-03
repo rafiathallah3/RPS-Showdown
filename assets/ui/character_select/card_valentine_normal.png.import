@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1irunw83bvy4"
-path="res://.godot/imported/card_valentine_normal.png-c1ec2f1d083e50087482b6d3e7203249.ctex"
+path="res://.godot/imported/card_valentine_normal.png-b92646c6921891b089c0835f9e66c73d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/character_select/card_valentine_normal.png"
-dest_files=["res://.godot/imported/card_valentine_normal.png-c1ec2f1d083e50087482b6d3e7203249.ctex"]
+source_file="res://assets/ui/character_select/card_valentine_normal.png"
+dest_files=["res://.godot/imported/card_valentine_normal.png-b92646c6921891b089c0835f9e66c73d.ctex"]
 
 [params]
 

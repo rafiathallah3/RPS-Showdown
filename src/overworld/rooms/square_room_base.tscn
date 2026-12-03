@@ -40,22 +40,6 @@ shadow_color = Color(0, 0, 0, 0.45)
 shadow_size = 4
 shadow_offset = Vector2(0, 2)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bag_badge"]
-content_margin_left = 10.0
-content_margin_top = 4.0
-content_margin_right = 10.0
-content_margin_bottom = 4.0
-bg_color = Color(0.13, 0.11, 0.095, 1)
-border_width_left = 2
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.79, 0.48, 0.17, 0.85)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toast"]
 content_margin_left = 16.0
 content_margin_top = 8.0
@@ -309,30 +293,6 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(0.62, 0.57, 0.5, 1)
 theme_override_font_sizes/font_size = 12
 text = "WASD: MOVE   //   E / SPACE: INTERACT"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BagBadge" type="PanelContainer" parent="HUD/TopBar" unique_id=223148095]
-layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -112.0
-offset_top = -14.0
-offset_right = -12.0
-offset_bottom = 14.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_bag_badge")
-
-[node name="BagLabel" type="Label" parent="HUD/TopBar/BagBadge" unique_id=1081876650]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.72, 0.34, 1)
-theme_override_fonts/font = ExtResource("6_pixel_font")
-theme_override_font_sizes/font_size = 14
-text = "BAG: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 

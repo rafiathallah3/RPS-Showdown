@@ -1,15 +1,17 @@
 extends Node
-## Autoload "Tutorial": tutorial singkat yang muncul SEKALI di duel pertama.
-## Mendeteksi scene duel lewat node_added, menjeda game (timer ronde ikut berhenti),
-## lalu menyorot bagian layar satu per satu.
-## Status disimpan di user://pengaturan.cfg [umum] tutorial_duel.
+## Autoload "Tutorial": panduan singkat untuk Duel dan Peta.
+## Mendeteksi scene lewat node_added, menjeda game (timer ronde ikut berhenti),
+## lalu menyorot bagian layar satu per satu dengan checklist "Jangan tampilkan lagi".
+## Status disimpan di user://pengaturan.cfg [umum] jangan_tampil_tutorial_duel & jangan_tampil_tutorial_peta.
 
 const SCENE_DUEL: String = "res://src/combat/fighting.tscn"
+const SCENE_PETA: String = "res://src/overworld/city_map_nodes.tscn"
 const FILE_PENGATURAN: String = "user://pengaturan.cfg"
-const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
+const FONT_KECIL: FontFile = preload("res://assets/ui/interact/font_5x7.fnt")
 
 const COL_GELAP := Color(0.03, 0.025, 0.03, 0.78)
 const COL_SOROT := Color(0.86, 0.60, 0.16, 1.0)
+const COL_EMAS := Color(0.95, 0.78, 0.28, 1.0)
 const COL_PANEL := Color(0.095, 0.082, 0.105, 0.97)
 const COL_TEPI := Color(0.38, 0.25, 0.21, 1.0)
 const COL_TEKS := Color(0.91, 0.85, 0.71, 1.0)
@@ -17,24 +19,42 @@ const COL_REDUP := Color(0.55, 0.50, 0.46, 1.0)
 const COL_DARAH := Color(0.92, 0.22, 0.22, 1.0)
 
 ## [path node yang disorot, judul, isi]. Teks = key terjemahan (localization/teks.csv).
-const LANGKAH: Array = [
+const LANGKAH_DUEL: Array = [
 	["MainLayout/BottomDock/DockMargin/DockHBox/MovesSection", "CHOOSE YOUR HAND",
-		"Press 1 for ROCK, 2 for PAPER, 3 for SCISSORS.\nRock crushes scissors, scissors cut paper, paper wraps rock."],
+		"Press 1-5 for ROCK, PAPER, SCISSORS, GUN, or BEAST.\nEach move beats two others—pick wisely to deal 15 DMG."],
 	["MainLayout/TopBar", "BEAT THE CLOCK",
-		"Pick before the timer runs out, or you lose 1 HP.\nEmpty the enemy's HP bar to win the duel."],
+		"Pick before the timer runs out, or you lose 15 HP.\nEmpty the enemy's HP bar to win the duel."],
 	["MainLayout/BottomDock/DockMargin/DockHBox/InventorySection", "SCAVENGED GEAR",
 		"Click an item to use it. Each item works once per duel,\nso save it for the right moment."],
 ]
 
-var sudah_dilihat: bool = false
-var _lapisan: CanvasLayer
-var _sorot: Control
-var _panel: PanelContainer
-var _judul: Label
-var _isi: Label
-var _nomor: Label
-var _petunjuk: Label
-var _duel: Node
+const LANGKAH_PETA: Array = [
+	["nodeContainer", "EXPLORE THE MAP",
+		"Drag left/right or use the arrows to scroll the map.\nClick a glowing node to travel, and open your bag pouch (TAB / I) to use map items."],
+]
+
+var jangan_tampil_duel: bool = false
+var jangan_tampil_peta: bool = false
+var _sudah_tampil_duel_sesi: bool = false
+var _sudah_tampil_peta_sesi: bool = false
+
+var _lapisan: CanvasLayer = null
+var _sorot: Control = null
+var _panel: PanelContainer = null
+var _judul: Label = null
+var _isi: Label = null
+var _nomor: Label = null
+var _petunjuk: Label = null
+var _tombol_cek: Button = null
+var _kotak_cek: PanelContainer = null
+var _tanda_cek: Label = null
+var _label_cek: Label = null
+var _sb_cek_kosong: StyleBoxFlat = null
+var _sb_cek_isi: StyleBoxFlat = null
+
+var _scene_target: Node = null
+var _mode_aktif: String = ""
+var _daftar_langkah: Array = []
 var _langkah: int = 0
 var _rect := Rect2()
 var _waktu: float = 0.0
@@ -43,30 +63,80 @@ var _waktu: float = 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_process(false)
+	_muat_pengaturan()
+	_sinkronkan_listener()
+
+
+func _muat_pengaturan() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(FILE_PENGATURAN) == OK:
-		sudah_dilihat = bool(cfg.get_value("umum", "tutorial_duel", false))
-	if not sudah_dilihat:
+		jangan_tampil_duel = bool(cfg.get_value("umum", "jangan_tampil_tutorial_duel", false))
+		jangan_tampil_peta = bool(cfg.get_value("umum", "jangan_tampil_tutorial_peta", false))
+
+
+func _simpan_pengaturan() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(FILE_PENGATURAN)
+	cfg.set_value("umum", "jangan_tampil_tutorial_duel", jangan_tampil_duel)
+	cfg.set_value("umum", "jangan_tampil_tutorial_peta", jangan_tampil_peta)
+	cfg.set_value("umum", "tutorial_duel", jangan_tampil_duel)
+	cfg.save(FILE_PENGATURAN)
+
+
+func apakah_tutorial_aktif() -> bool:
+	return not jangan_tampil_duel or not jangan_tampil_peta
+
+
+func atur_semua_tutorial_aktif(aktif: bool) -> void:
+	jangan_tampil_duel = not aktif
+	jangan_tampil_peta = not aktif
+	if aktif:
+		_sudah_tampil_duel_sesi = false
+		_sudah_tampil_peta_sesi = false
+	_simpan_pengaturan()
+	_sinkronkan_listener()
+
+
+func reset_sesi_run() -> void:
+	_sudah_tampil_duel_sesi = false
+	_sudah_tampil_peta_sesi = false
+	_sinkronkan_listener()
+
+
+func _sinkronkan_listener() -> void:
+	var perlu_dengar: bool = apakah_tutorial_aktif()
+	var terhubung: bool = get_tree().node_added.is_connected(_saat_node_masuk)
+	if perlu_dengar and not terhubung:
 		get_tree().node_added.connect(_saat_node_masuk)
+	elif not perlu_dengar and terhubung:
+		get_tree().node_added.disconnect(_saat_node_masuk)
 
 
 func _saat_node_masuk(node: Node) -> void:
-	if sudah_dilihat or _lapisan != null or node.scene_file_path != SCENE_DUEL:
+	if _lapisan != null:
 		return
-	_duel = node
-	_mulai.call_deferred()
+	if node.scene_file_path == SCENE_DUEL and not jangan_tampil_duel and not _sudah_tampil_duel_sesi:
+		_scene_target = node
+		_mode_aktif = "duel"
+		_daftar_langkah = LANGKAH_DUEL
+		_mulai.call_deferred()
+	elif node.scene_file_path == SCENE_PETA and not jangan_tampil_peta and not _sudah_tampil_peta_sesi:
+		_scene_target = node
+		_mode_aktif = "peta"
+		_daftar_langkah = LANGKAH_PETA
+		_mulai.call_deferred()
 
 
 func _mulai() -> void:
-	if not is_instance_valid(_duel):
+	if not is_instance_valid(_scene_target):
 		return
 	get_tree().paused = true  # timer ronde berhenti selama tutorial
 	while Transisi.sedang_transisi:  # tunggu layar transisi selesai terbuka
 		await get_tree().process_frame
 	await get_tree().process_frame
-	if not is_instance_valid(_duel):
+	if not is_instance_valid(_scene_target):
 		get_tree().paused = false
-		_duel = null
+		_scene_target = null
 		return
 	_buat_overlay()
 	_tampilkan(0)
@@ -92,39 +162,133 @@ func _buat_overlay() -> void:
 	var gaya := StyleBoxFlat.new()
 	gaya.bg_color = COL_PANEL
 	gaya.border_color = COL_TEPI
-	gaya.set_border_width_all(4)
-	gaya.border_width_top = 8
-	gaya.set_content_margin_all(22)
+	gaya.set_border_width_all(3)
+	gaya.border_width_top = 6
+	gaya.content_margin_left = 16
+	gaya.content_margin_right = 16
+	gaya.content_margin_top = 12
+	gaya.content_margin_bottom = 12
 	gaya.shadow_color = Color(0, 0, 0, 0.5)
-	gaya.shadow_offset = Vector2(6, 6)
+	gaya.shadow_offset = Vector2(5, 5)
 	_panel.add_theme_stylebox_override("panel", gaya)
-	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	_lapisan.add_child(_panel)
 
 	var kotak := VBoxContainer.new()
-	kotak.add_theme_constant_override("separation", 12)
+	kotak.add_theme_constant_override("separation", 8)
 	kotak.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(kotak)
 
 	var atas := HBoxContainer.new()
+	atas.add_theme_constant_override("separation", 12)
 	atas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kotak.add_child(atas)
-	_judul = _label(PIXEL_FONT, 42, COL_SOROT)
+	_judul = _label(FONT_KECIL, 21, COL_SOROT)
 	_judul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	atas.add_child(_judul)
-	_nomor = _label(PIXEL_FONT, 21, COL_REDUP)
+	_nomor = _label(FONT_KECIL, 14, COL_REDUP)
+	_nomor.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_nomor.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	atas.add_child(_nomor)
 
-	_isi = _label(PIXEL_FONT, 21, COL_TEKS)
-	_isi.add_theme_constant_override("line_spacing", 6)
-	_isi.custom_minimum_size.x = 640
+	_isi = _label(FONT_KECIL, 14, COL_TEKS)
+	_isi.add_theme_constant_override("line_spacing", 5)
+	_isi.custom_minimum_size.x = 420
 	_isi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	kotak.add_child(_isi)
 
-	_petunjuk = _label(PIXEL_FONT, 21, COL_REDUP)
+	var pembatas := ColorRect.new()
+	pembatas.color = Color(COL_TEPI.r, COL_TEPI.g, COL_TEPI.b, 0.75)
+	pembatas.custom_minimum_size = Vector2(0.0, 2.0)
+	pembatas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kotak.add_child(pembatas)
+
+	var bawah := VBoxContainer.new()
+	bawah.add_theme_constant_override("separation", 6)
+	bawah.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kotak.add_child(bawah)
+
+	_buat_checklist(bawah)
+
+	_petunjuk = _label(FONT_KECIL, 14, COL_REDUP)
+	_petunjuk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_petunjuk.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	kotak.add_child(_petunjuk)
+	_petunjuk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bawah.add_child(_petunjuk)
+
+
+func _buat_checklist(induk: BoxContainer) -> void:
+	_sb_cek_kosong = StyleBoxFlat.new()
+	_sb_cek_kosong.bg_color = Color(0.06, 0.05, 0.07, 1.0)
+	_sb_cek_kosong.border_color = COL_TEPI
+	_sb_cek_kosong.set_border_width_all(2)
+	_sb_cek_kosong.set_corner_radius_all(0)
+
+	_sb_cek_isi = StyleBoxFlat.new()
+	_sb_cek_isi.bg_color = COL_SOROT
+	_sb_cek_isi.border_color = COL_EMAS
+	_sb_cek_isi.set_border_width_all(2)
+	_sb_cek_isi.set_corner_radius_all(0)
+
+	var pembungkus := MarginContainer.new()
+	pembungkus.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	pembungkus.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	induk.add_child(pembungkus)
+
+	var baris_cek := HBoxContainer.new()
+	baris_cek.add_theme_constant_override("separation", 8)
+	baris_cek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pembungkus.add_child(baris_cek)
+
+	_kotak_cek = PanelContainer.new()
+	_kotak_cek.custom_minimum_size = Vector2(16, 16)
+	_kotak_cek.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_kotak_cek.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kotak_cek.add_theme_stylebox_override("panel", _sb_cek_kosong)
+	baris_cek.add_child(_kotak_cek)
+
+	_tanda_cek = _label(FONT_KECIL, 14, Color(0.08, 0.06, 0.05, 1.0))
+	_tanda_cek.text = "X"
+	_tanda_cek.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tanda_cek.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tanda_cek.visible = false
+	_kotak_cek.add_child(_tanda_cek)
+
+	_label_cek = _label(FONT_KECIL, 14, COL_REDUP)
+	_label_cek.text = tr("Don't show this again")
+	_label_cek.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	baris_cek.add_child(_label_cek)
+
+	_tombol_cek = Button.new()
+	_tombol_cek.name = "DontShowAgainCheck"
+	_tombol_cek.toggle_mode = true
+	_tombol_cek.button_pressed = false
+	_tombol_cek.flat = true
+	_tombol_cek.focus_mode = Control.FOCUS_ALL
+	_tombol_cek.mouse_filter = Control.MOUSE_FILTER_STOP
+	_tombol_cek.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_tombol_cek.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tombol_cek.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var kosong := StyleBoxEmpty.new()
+	for gaya in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		_tombol_cek.add_theme_stylebox_override(gaya, kosong)
+	_tombol_cek.toggled.connect(_perbarui_tampilan_cek)
+	_tombol_cek.mouse_entered.connect(func() -> void:
+		if _label_cek != null:
+			_label_cek.add_theme_color_override("font_color", COL_TEKS))
+	_tombol_cek.mouse_exited.connect(func() -> void:
+		if _label_cek != null and _tombol_cek != null:
+			_label_cek.add_theme_color_override("font_color", COL_EMAS if _tombol_cek.button_pressed else COL_REDUP))
+	pembungkus.add_child(_tombol_cek)
+
+
+func _perbarui_tampilan_cek(dicentang: bool) -> void:
+	if _kotak_cek != null:
+		_kotak_cek.add_theme_stylebox_override("panel", _sb_cek_isi if dicentang else _sb_cek_kosong)
+	if _tanda_cek != null:
+		_tanda_cek.visible = dicentang
+	if _label_cek != null:
+		_label_cek.add_theme_color_override("font_color", COL_EMAS if dicentang else COL_REDUP)
 
 
 func _label(font: Font, ukuran: int, warna: Color) -> Label:
@@ -133,21 +297,25 @@ func _label(font: Font, ukuran: int, warna: Color) -> Label:
 		l.add_theme_font_override("font", font)
 	l.add_theme_font_size_override("font_size", ukuran)
 	l.add_theme_color_override("font_color", warna)
+	l.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
 
 func _tampilkan(i: int) -> void:
 	_langkah = i
-	var data: Array = LANGKAH[i]
-	var target := _duel.get_node_or_null(data[0]) as Control
+	var data: Array = _daftar_langkah[i]
+	var target := _scene_target.get_node_or_null(data[0]) as Control
 	_rect = target.get_global_rect().grow(10) if target else Rect2()
 	_rect = _rect.intersection(_sorot.get_viewport_rect().grow(-6.0))
 	_judul.text = data[1]
 	_isi.text = data[2]
-	_nomor.text = "%d/%d" % [i + 1, LANGKAH.size()]
-	var akhir := i == LANGKAH.size() - 1
-	_petunjuk.text = "SPACE / CLICK  FIGHT!" if akhir else "SPACE / CLICK  NEXT      ESC  SKIP"
+	_nomor.text = "%d/%d" % [i + 1, _daftar_langkah.size()]
+	var akhir := i == _daftar_langkah.size() - 1
+	if akhir:
+		_petunjuk.text = "SPACE / CLICK  FIGHT!" if _mode_aktif == "duel" else "SPACE / CLICK  GOT IT!"
+	else:
+		_petunjuk.text = "SPACE / CLICK  NEXT      ESC  SKIP"
 	_atur_posisi_panel.call_deferred()
 	_sorot.queue_redraw()
 	_panel.modulate.a = 0.0
@@ -172,6 +340,8 @@ func _atur_posisi_panel() -> void:
 
 
 func _gambar_sorot() -> void:
+	if _sorot == null:
+		return
 	var layar := _sorot.get_viewport_rect().size
 	var r := _rect
 	_sorot.draw_rect(Rect2(0, 0, layar.x, r.position.y), COL_GELAP)
@@ -210,24 +380,36 @@ func _input(event: InputEvent) -> void:
 
 
 func _lanjut() -> void:
-	if _langkah + 1 < LANGKAH.size():
+	if _langkah + 1 < _daftar_langkah.size():
 		_tampilkan(_langkah + 1)
 	else:
 		_selesai()
 
 
 func _selesai() -> void:
-	sudah_dilihat = true
-	if get_tree().node_added.is_connected(_saat_node_masuk):
-		get_tree().node_added.disconnect(_saat_node_masuk)
-	var cfg := ConfigFile.new()
-	cfg.load(FILE_PENGATURAN)
-	cfg.set_value("umum", "tutorial_duel", true)
-	cfg.save(FILE_PENGATURAN)
+	var jangan_tampil_lagi: bool = _tombol_cek != null and _tombol_cek.button_pressed
+	if _mode_aktif == "duel":
+		_sudah_tampil_duel_sesi = true
+		if jangan_tampil_lagi:
+			jangan_tampil_duel = true
+			_simpan_pengaturan()
+	elif _mode_aktif == "peta":
+		_sudah_tampil_peta_sesi = true
+		if jangan_tampil_lagi:
+			jangan_tampil_peta = true
+			_simpan_pengaturan()
+
+	_sinkronkan_listener()
 	if _lapisan != null:
 		_lapisan.queue_free()
 	_lapisan = null
 	_sorot = null
-	_duel = null
+	_panel = null
+	_tombol_cek = null
+	_kotak_cek = null
+	_tanda_cek = null
+	_label_cek = null
+	_scene_target = null
+	_mode_aktif = ""
 	set_process(false)
 	get_tree().paused = false

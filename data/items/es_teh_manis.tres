@@ -4,8 +4,21 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_ujajq"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_dt7oe"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 8
+short_label = "HEAL/SHD"
+value = 0.5
+secondary_value = 0.25
+chance = 1.0
+duration_rounds = 0
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_ujajq")
+effect = SubResource("ItemEffect_1")
 id = "R01"
 display_name = "Es Teh Manis"
 description = "After drinking heal yourself for 50% max hp, if this ability is used when you have >50% hp, it will convert into shields with 25% efficiency."

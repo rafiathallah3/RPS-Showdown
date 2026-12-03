@@ -19,130 +19,130 @@ accent_color = Color(0.76, 0.42, 0.18, 1)
 is_dark_room = true
 ambient_darkness = Color(0.16, 0.13, 0.12, 1)
 
-[node name="RugBorder" type="ColorRect" parent="Decor" index="0"]
+[node name="RugBorder" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="0" unique_id=206396573]
 offset_left = 144.0
 offset_top = 152.0
 offset_right = 336.0
 offset_bottom = 328.0
 color = Color(0.24, 0.11, 0.1, 0.9)
 
-[node name="RugCenter" type="ColorRect" parent="Decor" index="1" unique_id=432147530]
+[node name="RugCenter" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="1" unique_id=432147530]
 offset_left = 152.0
 offset_top = 160.0
 offset_right = 328.0
 offset_bottom = 320.0
 color = Color(0.35, 0.15, 0.14, 0.88)
 
-[node name="RugTornPatch" type="ColorRect" parent="Decor" index="2"]
+[node name="RugTornPatch" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="2" unique_id=500352093]
 offset_left = 266.0
 offset_top = 268.0
 offset_right = 318.0
 offset_bottom = 312.0
 color = Color(0.2, 0.15, 0.11, 0.85)
 
-[node name="RugStain" type="ColorRect" parent="Decor" index="3"]
+[node name="RugStain" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="3" unique_id=1649783276]
 offset_left = 172.0
 offset_top = 188.0
 offset_right = 214.0
 offset_bottom = 224.0
 color = Color(0.14, 0.07, 0.06, 0.52)
 
-[node name="CounterShadow" type="ColorRect" parent="Decor" index="4"]
+[node name="CounterShadow" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="4" unique_id=592972914]
 offset_left = 94.0
 offset_top = 98.0
 offset_right = 394.0
 offset_bottom = 108.0
 color = Color(0, 0, 0, 0.32)
 
-[node name="CounterTop" type="ColorRect" parent="Decor" index="5" unique_id=1614546803]
+[node name="CounterTop" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="5" unique_id=1614546803]
 offset_left = 90.0
 offset_top = 68.0
 offset_right = 390.0
 offset_bottom = 98.0
 color = Color(0.32, 0.22, 0.14, 1)
 
-[node name="CounterRustTrim" type="ColorRect" parent="Decor" index="6"]
+[node name="CounterRustTrim" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="6" unique_id=1797571419]
 offset_left = 90.0
 offset_top = 93.0
 offset_right = 390.0
 offset_bottom = 98.0
 color = Color(0.46, 0.24, 0.12, 1)
 
-[node name="CounterCrack" type="ColorRect" parent="Decor" index="7"]
+[node name="CounterCrack" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="7" unique_id=125345268]
 offset_left = 212.0
 offset_top = 72.0
 offset_right = 216.0
 offset_bottom = 94.0
 color = Color(0.12, 0.08, 0.05, 0.9)
 
-[node name="BrokenShelfWest" type="ColorRect" parent="Decor" index="8"]
+[node name="BrokenShelfWest" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="8" unique_id=79662391]
 offset_left = 34.0
 offset_top = 110.0
 offset_right = 68.0
 offset_bottom = 182.0
 color = Color(0.25, 0.17, 0.11, 0.92)
 
-[node name="BrokenShelfEast" type="ColorRect" parent="Decor" index="9"]
+[node name="BrokenShelfEast" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="9" unique_id=1683803993]
 offset_left = 410.0
 offset_top = 210.0
 offset_right = 446.0
 offset_bottom = 304.0
 color = Color(0.24, 0.16, 0.11, 0.92)
 
-[node name="SpilledPaper1" type="ColorRect" parent="Decor" index="10"]
+[node name="SpilledPaper1" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="10" unique_id=269182742]
 offset_left = 128.0
 offset_top = 114.0
 offset_right = 142.0
 offset_bottom = 124.0
 color = Color(0.72, 0.66, 0.54, 0.72)
 
-[node name="SpilledPaper2" type="ColorRect" parent="Decor" index="11"]
+[node name="SpilledPaper2" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="11" unique_id=523837650]
 offset_left = 310.0
 offset_top = 122.0
 offset_right = 322.0
 offset_bottom = 132.0
 color = Color(0.68, 0.62, 0.5, 0.65)
 
-[node name="DebrisCornerSW" type="ColorRect" parent="Decor" index="12"]
+[node name="DebrisCornerSW" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="12" unique_id=269450278]
 offset_left = 38.0
 offset_top = 382.0
 offset_right = 92.0
 offset_bottom = 428.0
 color = Color(0.16, 0.12, 0.09, 0.68)
 
-[node name="DebrisRubble1" type="ColorRect" parent="Decor" index="13"]
+[node name="DebrisRubble1" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="13" unique_id=522293823]
 offset_left = 48.0
 offset_top = 396.0
 offset_right = 62.0
 offset_bottom = 410.0
 color = Color(0.32, 0.25, 0.2, 0.9)
 
-[node name="ShopChestBehindCounter" parent="Interactables" index="1" unique_id=867502739 instance=ExtResource("2_chest")]
+[node name="ShopChestBehindCounter" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="1" unique_id=867502739 instance=ExtResource("2_chest")]
 position = Vector2(53, 213)
 chest_id = "shop_chest_counter"
 loot = Array[ExtResource("9_item_script")]([ExtResource("6_letter"), ExtResource("5_hourglass"), ExtResource("7_esteh")])
 
-[node name="ShopChestCorner" parent="Interactables" index="2" unique_id=1535226304 instance=ExtResource("2_chest")]
+[node name="ShopChestCorner" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="2" unique_id=1535226304 instance=ExtResource("2_chest")]
 position = Vector2(380, 350)
 chest_id = "shop_chest_corner"
 loot = Array[ExtResource("9_item_script")]([ExtResource("8_knife"), ExtResource("6_letter")])
 
-[node name="LooseEsTeh" parent="Interactables" index="3" unique_id=1528304713 instance=ExtResource("3_item")]
+[node name="LooseEsTeh" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="3" unique_id=1528304713 instance=ExtResource("3_item")]
 position = Vector2(100, 260)
 item_data = ExtResource("7_esteh")
 persistence_key = "abandoned_shop:loose_esteh"
 
-[node name="LoreShopLedger" parent="Interactables" index="4" unique_id=1672671665 instance=ExtResource("4_lore")]
+[node name="LoreShopLedger" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="4" unique_id=1672671665 instance=ExtResource("4_lore")]
 position = Vector2(240, 240)
 lore_id = "shop_ledger"
 lore_title = "Dusty Shop Ledger"
 lore_body = "Final Entry: Everyone traded their best relics for a shot at the Boss tower. Nobody came back to settle their tabs. Take whatever's left in the crates."
 
-[node name="LoreLoveNote" parent="Interactables" index="5" unique_id=646917326 instance=ExtResource("4_lore")]
+[node name="LoreLoveNote" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="5" unique_id=646917326 instance=ExtResource("4_lore")]
 position = Vector2(350, 165)
 lore_id = "shop_postscript"
 lore_title = "Folded Postscript"
 lore_body = "The hourglass still ticks backwards when you hold it near the Upgrader wheel. Don't sell it cheap."
 
-[node name="Player" parent="." index="6"]
+[node name="Player" parent="." index="6" unique_id=1572896258]
 moveSpeed = 199.0

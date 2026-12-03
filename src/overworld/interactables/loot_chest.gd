@@ -126,6 +126,11 @@ func interact(_player: Node2D, room: Node) -> void:
 	var daftar_loot: Array[ItemData] = []
 	if use_random_rarity_loot:
 		var jumlah_acak := randi_range(mini(drop_count_min, drop_count_max), maxi(drop_count_min, drop_count_max))
+		var telur_emas: ItemData = GameState.punya_pasif_effect(ItemEffect.EffectType.GREED_EGG)
+		if telur_emas != null and telur_emas.effect != null and randf() < telur_emas.effect.secondary_value:
+			jumlah_acak += 1
+			if room != null and room.has_method("tampilkan_toast"):
+				room.tampilkan_toast(tr("Golden Goose Egg! +1 Bonus Loot!"))
 		daftar_loot = GameState.gulung_loot_rarity(jumlah_acak)
 		GameState.atur_loot_peti(_kunci_lengkap, daftar_loot)
 	else:

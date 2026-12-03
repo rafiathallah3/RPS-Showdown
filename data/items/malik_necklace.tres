@@ -6,8 +6,21 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/items/maliks_necklace_idle_sheet.png" id="idle_sheet_tex"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 16
+short_label = "1ST DRAW"
+value = 1.0
+secondary_value = 0.0
+chance = 1.0
+duration_rounds = -1
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_0lyfm")
+effect = SubResource("ItemEffect_1")
 id = "C06"
 display_name = "Malik's Necklace"
 description = "During this battle, the first defeat turns into a draw

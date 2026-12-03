@@ -220,13 +220,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 96
+theme_override_constants/margin_top = 84
 theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 36
+theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="SettingsPanel/Margin" unique_id=1942323230]
 layout_mode = 2
-theme_override_constants/separation = 30
+theme_override_constants/separation = 16
 
 [node name="VolumeRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox" unique_id=812556188]
 layout_mode = 2
@@ -278,6 +278,18 @@ theme_override_styles/pressed = SubResource("Style_empty")
 theme_override_styles/hover = SubResource("Style_empty")
 theme_override_styles/focus = SubResource("Style_focus")
 text = "(  ENGLISH  )"
+
+[node name="TutorialRow" type="HBoxContainer" parent="SettingsPanel/Margin/VBox" unique_id=1745209111]
+layout_mode = 2
+
+[node name="TutorialLabel" type="Label" parent="SettingsPanel/Margin/VBox/TutorialRow" unique_id=1745209112]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TUTORIAL"
+
+[node name="TutorialCheck" type="CheckButton" parent="SettingsPanel/Margin/VBox/TutorialRow" unique_id=1745209113]
+layout_mode = 2
+size_flags_vertical = 4
 
 [node name="BackButton" type="TextureButton" parent="SettingsPanel/Margin/VBox" unique_id=1319474474]
 custom_minimum_size = Vector2(312, 108)

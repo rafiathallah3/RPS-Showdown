@@ -6,8 +6,21 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/items/the_forbidden_indomie_idle_sheet.png" id="idle_sheet_tex"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 11
+short_label = "FULL+50%"
+value = 0.5
+secondary_value = 20.0
+chance = 1.0
+duration_rounds = -1
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_r8hip")
+effect = SubResource("ItemEffect_1")
 id = "R08"
 display_name = "The Forbidden Indomie"
 description = "Full heal and +50% damage until the battle ends, but Max HP is permanently reduced for the remainder of the run"

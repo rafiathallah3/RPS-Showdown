@@ -4,8 +4,21 @@
 [ext_resource type="Texture2D" uid="uid://dxndxofjei2gu" path="res://assets/sprites/items/mirror_of_thorns.png" id="1_ckgn0"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_e7373"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 19
+short_label = "THORNS"
+value = 1.0
+secondary_value = 0.0
+chance = 1.0
+duration_rounds = -1
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_1yw07")
+effect = SubResource("ItemEffect_1")
 id = "R05"
 display_name = "Mirror of Thorns"
 description = "The opponent receive same amount of damage after giving damage to the player. But does nothing if the player do damage to the opponent. 

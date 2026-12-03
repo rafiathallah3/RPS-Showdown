@@ -4,8 +4,21 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_rqelj"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_qer64"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 18
+short_label = "REV 50%"
+value = 0.5
+secondary_value = 0.0
+chance = 1.0
+duration_rounds = -1
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_rqelj")
+effect = SubResource("ItemEffect_1")
 id = "R04"
 display_name = "Grandma's Last Recipe"
 description = "Used at the start of a battle. If your HP reaches zero during this battle, you will revive with 50% of your HP

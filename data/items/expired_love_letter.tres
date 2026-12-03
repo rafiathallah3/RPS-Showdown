@@ -4,8 +4,21 @@
 [ext_resource type="Texture2D" uid="uid://dn3cap37tjiqg" path="res://assets/sprites/items/expired_love_letter.png" id="1_kf4fl"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_ij8nm"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 9
+short_label = "+35% CRIT"
+value = 0.0
+secondary_value = 2.0
+chance = 0.35
+duration_rounds = -1
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_56g5g")
+effect = SubResource("ItemEffect_1")
 id = "R02"
 display_name = "Expire Love Letter"
 description = "Enemies will receive higher chance of getting critical attack"

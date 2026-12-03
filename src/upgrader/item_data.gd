@@ -12,7 +12,18 @@ enum ItemType { ACTIVE, PASSIVE, MAP }
 @export_range(0.1, 60.0, 0.1) var idle_fps: float = 8.0
 @export var tier: TierData
 @export var item_type: ItemType = ItemType.ACTIVE
+@export var effect: ItemEffect
 @export var upgrade_power_override: float = -1.0
+
+
+func get_effect_type() -> int:
+	return effect.effect_type if effect != null else ItemEffect.EffectType.NONE
+
+
+func get_short_label() -> String:
+	if effect != null and effect.short_label.strip_edges() != "":
+		return effect.short_label.strip_edges()
+	return display_name.strip_edges().to_upper() if display_name.strip_edges() != "" else "ITEM"
 
 
 func is_passive() -> bool:

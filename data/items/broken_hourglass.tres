@@ -6,8 +6,21 @@
 
 [ext_resource type="Texture2D" path="res://assets/sprites/items/broken_hourglass_idle_sheet.png" id="idle_sheet_tex"]
 
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 2
+short_label = "+3S TIME"
+value = 3.0
+secondary_value = 0.0
+chance = 1.0
+duration_rounds = 0
+cooldown_rounds = 0
+
 [resource]
 script = ExtResource("1_165ji")
+effect = SubResource("ItemEffect_1")
 id = "C02"
 display_name = "Broken Hourglass"
 description = "Give +3 Seconds to the fight timer "

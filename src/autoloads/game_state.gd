@@ -74,6 +74,10 @@ var karakter_lawan_aktif: String = ""   # id karakter rival yang sedang dilawan 
 var run_aktif: bool = false
 ## false begitu HP pemain berkurang sekali saja di duel mana pun (syarat membuka Iman).
 var run_tanpa_luka: bool = true
+## Pengurangan Max HP permanen selama 1 run (efek The Forbidden Indomie).
+var pengurangan_max_hp_run: int = 0
+## HP pemain yang dibawa antar pertarungan dalam 1 run (-1 = penuh sesuai max HP).
+var hp_pemain_run: int = -1
 ## Recon Lens gratis hanya sekali per run (lihat city_map_nodes.gd).
 var lensa_awal_diberikan: bool = false
 ## Kalung Malik disimpan terpisah dari inventory supaya tidak muncul sebagai item duel.
@@ -156,6 +160,7 @@ func mulai_run(id_karakter: String) -> void:
 	_karakter.simpan()
 	run_aktif = true
 	run_tanpa_luka = true
+	hp_pemain_run = -1
 	karakter_berganti.emit(id_karakter)
 	peta_node.clear()          # peta dibuat ulang: miniboss tergantung karakter yang dipilih
 	buat_peta()
@@ -286,9 +291,13 @@ func reset_semua_data() -> void:
 	lore_terbaca.clear()
 	run_aktif = false
 	run_tanpa_luka = true
+	pengurangan_max_hp_run = 0
+	hp_pemain_run = -1
 	punya_kalung_malik = false
 	kalung_malik_muncul = false
 	lensa_awal_diberikan = true    # Recon Lens run ini sudah diberikan di atas, peta tidak menambah lagi
+	if Tutorial != null:
+		Tutorial.reset_sesi_run()
 
 
 ## Kalah duel = run selesai. Kembali ke menu utama (pilih karakter lagi saat main).
@@ -381,6 +390,36 @@ func ambil_item_equip() -> Array[ItemData]:
 
 func ambil_item_passive() -> Array[ItemData]:
 	return _inv.ambil_item_passive()
+
+
+func kurangi_max_hp_run(jumlah: int) -> void:
+	if jumlah > 0:
+		pengurangan_max_hp_run += jumlah
+		if hp_pemain_run >= 0:
+			hp_pemain_run = mini(hp_pemain_run, ambil_max_hp_pemain())
+
+
+func ambil_max_hp_pemain(dasar: int = CombatRules.DEFAULT_MAX_HP) -> int:
+	return maxi(CombatRules.MIN_MAX_HP, dasar - pengurangan_max_hp_run)
+
+
+func ambil_hp_pemain_run(dasar: int = CombatRules.DEFAULT_MAX_HP) -> int:
+	var hp_maks: int = ambil_max_hp_pemain(dasar)
+	if hp_pemain_run < 0:
+		return hp_maks
+	return clampi(hp_pemain_run, 1, hp_maks)
+
+
+func simpan_hp_pemain_run(hp: int, dasar: int = CombatRules.DEFAULT_MAX_HP) -> void:
+	var hp_maks: int = ambil_max_hp_pemain(dasar)
+	hp_pemain_run = clampi(hp, 0, hp_maks)
+
+
+func punya_pasif_effect(effect_type: int) -> ItemData:
+	for item: ItemData in ambil_item_passive():
+		if item != null and item.get_effect_type() == effect_type:
+			return item
+	return null
 
 
 func ambil_jumlah_total_item() -> int:
