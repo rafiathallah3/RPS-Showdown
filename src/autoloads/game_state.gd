@@ -80,7 +80,7 @@ var lensa_awal_diberikan: bool = false
 var punya_kalung_malik: bool = false
 ## Kalung Malik sudah keluar di run ini (maks sekali).
 var kalung_malik_muncul: bool = false
-var peluang_kalung: float = 0.15   ## 15% per peti / kristal
+var peluang_kalung: float = 0.04   ## 4% per peti / event item kristal, maks sekali per run
 ## Tahap layar akhir run: "deus" (cutscene Deus kalah), "hasil" (notif + kembali ke menu).
 var tahap_akhir: String = ""
 var _duel_dipantau: Node = null
@@ -407,8 +407,22 @@ func ambil_semua_item() -> Array[ItemData]:
 	return _inv.ambil_semua_item()
 
 
+## Loot acak peti TIDAK pernah berisi kalung Malik. Kalung adalah satu-satunya item tier Unique,
+## jadi tanpa filter ini setiap kali tier Unique terundi kalung pasti keluar (bisa 4-5 kali per run).
+## Kalung hanya keluar lewat undi_kalung_malik() (langka, maks sekali per run).
 func gulung_loot_rarity(jumlah: int) -> Array[ItemData]:
-	return _inv.gulung_loot_rarity(jumlah)
+	var hasil: Array[ItemData] = []
+	for item in _inv.gulung_loot_rarity(jumlah):
+		if item.id != ID_KALUNG:
+			hasil.append(item)
+	# ganti slot kalung dengan undian ulang supaya jumlah loot tetap
+	var coba: int = 0
+	while hasil.size() < jumlah and coba < 20:
+		coba += 1
+		for item in _inv.gulung_loot_rarity(1):
+			if item.id != ID_KALUNG and not item in hasil:
+				hasil.append(item)
+	return hasil
 
 
 # ---------- Status Dunia (Peti, Item, Lore) ----------

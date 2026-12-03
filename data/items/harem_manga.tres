@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://do7ng348sjkh0"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_mho6c"]
-[ext_resource type="Texture2D" uid="uid://d3ne2lxvxdase" path="res://assets/sprites/items/isekai_harem_manga.png" id="1_unjfk"]
+[ext_resource type="Texture2D" uid="uid://cavecmho46inb" path="res://assets/sprites/items/isekai_harem_manga.png" id="1_unjfk"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_10feo"]
 
 [resource]

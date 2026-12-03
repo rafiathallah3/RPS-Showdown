@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://clqtcsrqxkf5a"]
 
-[ext_resource type="Texture2D" uid="uid://m20fs78vvvd2" path="res://assets/sprites/items/the_hollow_crown.png" id="1_oo4ko"]
+[ext_resource type="Texture2D" uid="uid://buvvk1v4hkvj1" path="res://assets/sprites/items/the_hollow_crown.png" id="1_oo4ko"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_u6846"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_ka8d8"]
 

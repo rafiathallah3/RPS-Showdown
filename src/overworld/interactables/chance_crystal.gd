@@ -1,7 +1,8 @@
-extends Area2D
-## Kristal di ruang Chance (pengganti lucky block). Melayang di atas alas; tekan E -> kristal retak & pecah,
-## lalu melempar satu item acak ke lantai. Setelah item diambil, kembali ke peta.
-## Kalung Malik: lewat GameState.undi_kalung_malik() (15%, maksimal sekali per run).
+extends "res://src/overworld/interactables/lucky_block.gd"
+## Kristal di ruang Chance. Logika event memakai lucky_block.gd milik Farrell (file itu tidak diubah):
+## tekan E -> kristal retak & pecah -> satu event acak dari daftar lucky block
+## (kick / kembali ke peta / ambush battle), ditambah satu event "item": kristal menjatuhkan item acak.
+## Kalung Malik hanya bisa keluar lewat event item, lewat GameState.undi_kalung_malik() (langka, maks sekali per run).
 
 const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
 const SHEET_IDLE: Texture2D = preload("res://assets/sprites/chance/kristal_idle_sheet.png")
@@ -11,32 +12,88 @@ const DIR_ITEM: String = "res://data/items/"
 const SKALA: float = 2.0
 const DURASI_IDLE: Array[float] = [0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16]
 const DURASI_PECAH: Array[float] = [0.12, 0.12, 0.14, 0.06, 0.07, 0.07, 0.08, 0.09, 0.1]
+## Bobot event "item" (sama seperti "chance" di lucky_block.gd).
+const PELUANG_ITEM: float = 33.3
 
-@onready var promptLabel: Label = $InteractPrompt
-
-var prompt: InteractPrompt = null
-var playerInRange: bool = false
-var playerBody: Node2D = null
-var _sudahPecah: bool = false
 var _visual: Node2D
 var _kristal: AnimatedSprite2D
-var _cahaya: PointLight2D
 
 
 func _ready() -> void:
-	promptLabel.visible = false
-	var kotakLama := get_node_or_null("ColorRect")   # blok pink placeholder lama
-	if kotakLama:
-		kotakLama.visible = false
-	_buatVisual()
-	prompt = InteractPrompt.new()
-	prompt.target = self
-	add_child(prompt)
-	body_entered.connect(_onBodyEntered)
-	body_exited.connect(_onBodyExited)
+	var kotak_lama := get_node_or_null("ColorRect")   # blok pink placeholder lama
+	if kotak_lama:
+		kotak_lama.visible = false
+	_buat_visual()
+	# event berjalan tepat setelah animasi pecah selesai
+	var total_pecah: float = 0.0
+	for d in DURASI_PECAH:
+		total_pecah += d
+	event_delay = total_pecah
+	super()
 
 
-func _buatVisual() -> void:
+## Daftar event lucky block + event item milik kristal.
+func _ambil_daftar_event() -> Array[Dictionary]:
+	var daftar: Array[Dictionary] = super()
+	daftar.append({
+		"id": "item",
+		"label": "The crystal drops an item!",
+		"chance": PELUANG_ITEM,
+	})
+	return daftar
+
+
+func picu_lucky_block() -> void:
+	if sudah_terpicu:
+		return
+	_kristal.play("pecah")
+	super()
+
+
+func _jalankan_event(id_event: String) -> void:
+	_kristal.visible = false
+	if id_event == "item":
+		_jatuhkan_item()
+	else:
+		super(id_event)
+
+
+func _jatuhkan_item() -> void:
+	# lucky block membekukan pemain saat event dipicu; untuk item pemain harus bisa berjalan mengambilnya
+	if is_instance_valid(_badan_pemain) and "boleh_bergerak" in _badan_pemain:
+		_badan_pemain.set("boleh_bergerak", true)
+	var item := _pilih_item()
+	if item == null:
+		await get_tree().create_timer(1.0, false).timeout
+		GameState.selesai_kejadian()
+		return
+	var item_dunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
+	item_dunia.item_data = item
+	get_parent().add_child(item_dunia)
+	var tujuan := global_position + Vector2(randf_range(-50, 50), 56)
+	item_dunia.luncurkan_dari_peti(global_position + Vector2(0, -60), tujuan, 48.0, 0.45)
+	await GameState.inventory_berubah
+	await get_tree().create_timer(0.9, false).timeout
+	GameState.selesai_kejadian()
+
+
+## Item acak dari data/items. Kalung Malik hanya lewat undian khusus (langka, sekali per run).
+func _pilih_item() -> ItemData:
+	var kalung := GameState.undi_kalung_malik()
+	if kalung != null:
+		return kalung
+	var biasa: Array[ItemData] = []
+	for f in DirAccess.get_files_at(DIR_ITEM):
+		f = f.trim_suffix(".remap")
+		if not f.ends_with(".tres"):
+			continue
+		var r := load(DIR_ITEM + f)
+		if r is ItemData and r.id != GameState.ID_KALUNG:
+			biasa.append(r)
+	return biasa.pick_random() if not biasa.is_empty() else null
+
+
+func _buat_visual() -> void:
 	# node ini di-scale di scene; visual dibuat di skala dunia supaya piksel tetap 2x2
 	_visual = Node2D.new()
 	_visual.scale = Vector2(1.0 / scale.x, 1.0 / scale.y)
@@ -77,62 +134,3 @@ func _buatVisual() -> void:
 	_kristal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_visual.add_child(_kristal)
 	_kristal.play("idle")
-
-
-func _onBodyEntered(body: Node2D) -> void:
-	if body.is_in_group("player") and not _sudahPecah:
-		playerInRange = true
-		playerBody = body
-		prompt.tampilkan("Interact")
-
-
-func _onBodyExited(body: Node2D) -> void:
-	if body == playerBody:
-		playerInRange = false
-		playerBody = null
-		prompt.sembunyikan()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if playerInRange and not _sudahPecah and event.is_action_pressed("interact"):
-		get_viewport().set_input_as_handled()
-		pecahkan()
-
-
-func pecahkan() -> void:
-	_sudahPecah = true
-	playerInRange = false
-	prompt.sembunyikan()
-	set_deferred("monitoring", false)
-	_kristal.play("pecah")
-	await _kristal.animation_finished
-	_kristal.visible = false
-	var item := _pilihItem()
-	if item == null:
-		await get_tree().create_timer(1.0, false).timeout
-		GameState.selesai_kejadian()
-		return
-	var itemDunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
-	itemDunia.item_data = item
-	get_parent().add_child(itemDunia)
-	var tujuan := global_position + Vector2(randf_range(-50, 50), 56)
-	itemDunia.launch_from_chest(global_position + Vector2(0, -60), tujuan, 48.0, 0.45)
-	await GameState.inventory_berubah
-	await get_tree().create_timer(0.9, false).timeout
-	GameState.selesai_kejadian()
-
-
-## Item acak dari data/items. Kalung Malik hanya 15% dan sekali per run.
-func _pilihItem() -> ItemData:
-	var kalung := GameState.undi_kalung_malik()
-	if kalung != null:
-		return kalung
-	var biasa: Array[ItemData] = []
-	for f in DirAccess.get_files_at(DIR_ITEM):
-		f = f.trim_suffix(".remap")
-		if not f.ends_with(".tres"):
-			continue
-		var r := load(DIR_ITEM + f)
-		if r is ItemData and r.id != GameState.ID_KALUNG:
-			biasa.append(r)
-	return biasa.pick_random() if not biasa.is_empty() else null

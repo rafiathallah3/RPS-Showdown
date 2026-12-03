@@ -33,6 +33,11 @@ var _area_peta: Rect2 = Rect2(0, 0, 1152, 648)
 
 # UI Inventory bersama & state reveal satu node
 var lapisan_inventory: CanvasLayer = null
+# Tombol BAG bergambar pouch pixel art (aspeirte/ui_tas_pouch)
+const SKALA_TAS: int = 3          ## sama dengan SKALA_LATAR peta
+var _gambar_tas: TextureRect = null
+var _lencana_tas: Label = null
+var _tween_tas: Tween = null
 var inventory_ui: InventoryUI = null
 var _banner_status: PanelContainer = null
 var bagian_siap: String = ""
@@ -139,13 +144,69 @@ func _atur_tombol_inventory() -> void:
 		return
 	if not tombol_inventory.pressed.is_connected(_saat_toggle_inventory_ditekan):
 		tombol_inventory.pressed.connect(_saat_toggle_inventory_ditekan)
+	_ubah_tombol_jadi_pouch()
+
+
+## Tombol teks "BAG" diganti gambar pouch; jumlah item tampil di lencana merah di pojok.
+func _ubah_tombol_jadi_pouch() -> void:
+	var kosong := StyleBoxEmpty.new()
+	for gaya in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		tombol_inventory.add_theme_stylebox_override(gaya, kosong)
+	tombol_inventory.text = ""
+	tombol_inventory.flat = true
+	tombol_inventory.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tombol_inventory.tooltip_text = tr("BAG")
+	var tekstur: Texture2D = load(FOLDER_PETA + "bag_pouch_kosong.png")
+	var ukuran := tekstur.get_size() * SKALA_TAS
+	tombol_inventory.size = ukuran
+	tombol_inventory.custom_minimum_size = ukuran
+	_gambar_tas = TextureRect.new()
+	_gambar_tas.texture = tekstur
+	_gambar_tas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_gambar_tas.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_gambar_tas.size = ukuran
+	_gambar_tas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tombol_inventory.add_child(_gambar_tas)
+	_lencana_tas = Label.new()
+	_lencana_tas.add_theme_font_override("font", FONT_KECIL)
+	_lencana_tas.add_theme_color_override("font_color", Color("e8dcc0"))
+	_lencana_tas.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_lencana_tas.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var latar := StyleBoxFlat.new()
+	latar.bg_color = Color("9c1f1f")
+	latar.border_color = Color("16120f")
+	latar.set_border_width_all(2)
+	latar.set_content_margin_all(2)
+	latar.content_margin_left = 5
+	latar.content_margin_right = 5
+	_lencana_tas.add_theme_stylebox_override("normal", latar)
+	_lencana_tas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lencana_tas.position = Vector2(ukuran.x - 30, 2)
+	tombol_inventory.add_child(_lencana_tas)
+	tombol_inventory.mouse_entered.connect(_animasi_tas.bind(true))
+	tombol_inventory.mouse_exited.connect(_animasi_tas.bind(false))
+
+
+func _animasi_tas(masuk: bool) -> void:
+	if _gambar_tas == null:
+		return
+	if _tween_tas != null and _tween_tas.is_valid():
+		_tween_tas.kill()
+	_tween_tas = create_tween().set_parallel(true)
+	_tween_tas.tween_property(_gambar_tas, "position:y", -4.0 if masuk else 0.0, 0.08)
+	_tween_tas.tween_property(_gambar_tas, "modulate", Color(1.18, 1.14, 1.08) if masuk else Color.WHITE, 0.08)
 
 
 func _perbarui_label_tombol_inventory() -> void:
 	if tombol_inventory == null:
 		return
 	var total := GameState.ambil_jumlah_total_item()
-	tombol_inventory.text = "%s (%d)" % [tr("BAG"), total] if total > 0 else tr("BAG")
+	if _gambar_tas == null:
+		tombol_inventory.text = "%s (%d)" % [tr("BAG"), total] if total > 0 else tr("BAG")
+		return
+	_gambar_tas.texture = load(FOLDER_PETA + ("bag_pouch_isi.png" if total > 0 else "bag_pouch_kosong.png"))
+	_lencana_tas.text = str(total)
+	_lencana_tas.visible = total > 0
 
 
 func _saat_tombol_keluar_ditekan() -> void:

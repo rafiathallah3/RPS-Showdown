@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dutg5sasuuih2"]
 
-[ext_resource type="Texture2D" uid="uid://y8g284gxxotl" path="res://assets/sprites/items/grandmas_last_recipe.png" id="1_guc4p"]
+[ext_resource type="Texture2D" uid="uid://dvebole01rln0" path="res://assets/sprites/items/grandmas_last_recipe.png" id="1_guc4p"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_rqelj"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_qer64"]
 

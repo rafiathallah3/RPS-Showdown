@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://o3dd5qhc7j82"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_0vkv6"]
-[ext_resource type="Texture2D" uid="uid://7w2woik1wl2s" path="res://assets/sprites/items/dads_old_wristwatch.png" id="1_456cy"]
+[ext_resource type="Texture2D" uid="uid://crtdb02ehj7e1" path="res://assets/sprites/items/dads_old_wristwatch.png" id="1_456cy"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_8lckd"]
 
 [resource]

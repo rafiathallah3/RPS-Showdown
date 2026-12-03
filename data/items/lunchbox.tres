@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://tc78ni3dlyy6"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_njcaw"]
-[ext_resource type="Texture2D" uid="uid://bh6g2uvhs0e5a" path="res://assets/sprites/items/suspicious_lunchbox.png" id="1_qqgiy"]
+[ext_resource type="Texture2D" uid="uid://dklac85o8xgxe" path="res://assets/sprites/items/suspicious_lunchbox.png" id="1_qqgiy"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_tmqu8"]
 
 [resource]

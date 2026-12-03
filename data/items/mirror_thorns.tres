@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b82kkbbi64vfq"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_1yw07"]
-[ext_resource type="Texture2D" uid="uid://bdyb5niclvw4b" path="res://assets/sprites/items/mirror_of_thorns.png" id="1_ckgn0"]
+[ext_resource type="Texture2D" uid="uid://dxndxofjei2gu" path="res://assets/sprites/items/mirror_of_thorns.png" id="1_ckgn0"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_e7373"]
 
 [resource]

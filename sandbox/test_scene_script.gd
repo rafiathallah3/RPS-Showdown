@@ -152,17 +152,17 @@ func siapkanTombolKembaliDunia() -> void:
 	add_child(tombolKembaliDunia)
 
 func _onTombolMainLagiPressed() -> void:
-	if pemainMenang and GameState.idLawanAktif != "":
-		GameState.kembaliKeDunia(true)
+	if pemainMenang and GameState.id_lawan_aktif != "":
+		GameState.kembali_ke_dunia(true)
 	else:
 		startMatch()
 
 func _onTombolKembaliDuniaPressed() -> void:
-	GameState.kalahTotal()
+	GameState.kalah_total()
 
 func updateHPLabels() -> void:
 	labelDarahPemain.text = "YOU HP: %d / %d" % [darahPemain, darahMaksimal]
-	var namaMusuh := GameState.namaLawanAktif if GameState.namaLawanAktif != "" else "ENEMY"
+	var namaMusuh: String = GameState.nama_lawan_aktif if GameState.nama_lawan_aktif != "" else "ENEMY"
 	labelDarahLawan.text = "%s HP: %d / %d" % [namaMusuh, darahLawan, darahMaksimal]
 	if labelDarahLawan.size.x < 340.0:
 		var pusatLawanX: float = labelDarahLawan.position.x + labelDarahLawan.size.x * 0.5
@@ -279,7 +279,7 @@ func _onRoundTimerTimeout() -> void:
 		pertandinganSelesai = true
 		pemainMenang = true
 		labelStatusItem.text = "VICTORY! You defeated the opponent!"
-		tombolMainLagi.text = "Return to World" if GameState.idLawanAktif != "" else "Play Again"
+		tombolMainLagi.text = "Return to World" if GameState.id_lawan_aktif != "" else "Play Again"
 		tombolMainLagi.visible = true
 	elif darahPemain <= 0:
 		pertandinganSelesai = true
@@ -287,7 +287,7 @@ func _onRoundTimerTimeout() -> void:
 		labelStatusItem.text = "DEFEAT! Better luck next time!"
 		tombolMainLagi.text = "Rematch"
 		tombolMainLagi.visible = true
-		if tombolKembaliDunia != null and GameState.idLawanAktif != "":
+		if tombolKembaliDunia != null and GameState.id_lawan_aktif != "":
 			tombolKembaliDunia.visible = true
 	else:
 		timerReset.wait_time = waktuTampilHasil
