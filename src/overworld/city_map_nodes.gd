@@ -2,90 +2,99 @@ extends Control
 
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
 
-@onready var nodeContainer: Control = $nodeContainer
-@onready var lineContainer: Node2D = $lineContainer
-@onready var quitButton: AnimatedMenuButton = $quit
+@onready var wadah_node: Control = $nodeContainer
+@onready var wadah_garis: Node2D = $lineContainer
+@onready var tombol_keluar: AnimatedMenuButton = $quit
 
-@onready var uiLayer: Control = get_node_or_null("uiLayer")
-@onready var inventoryButton: Button = get_node_or_null("uiLayer/inventoryButton")
-@onready var inventoryPanel: Control = get_node_or_null("uiLayer/inventoryPanel")
-@onready var statusLabel: Label = get_node_or_null("uiLayer/statusLabel")
+@onready var lapisan_ui: Control = get_node_or_null("uiLayer")
+@onready var tombol_inventory: Button = get_node_or_null("uiLayer/inventoryButton")
+@onready var panel_inventory_lama: Control = get_node_or_null("uiLayer/inventoryPanel")
+@onready var label_status: Label = get_node_or_null("uiLayer/statusLabel")
 
-## Space kept free around the map (so nodes never touch the screen edge).
+## Ruang kosong di tepi layar agar node tidak menempel ke pinggir.
 const MARGIN_PETA: Vector2 = Vector2(30, 30)
 const UKURAN_NODE: float = 80.0
 const SKALA_NODE_BOS: float = 1.4
 
-# Set by hitungSkalaPeta(): 1.0 = normal size, smaller = map is shrunk to fit the screen.
-var skalaPeta: float = 1.0
-var jangkarPeta: Vector2 = Vector2.ZERO
+# Diatur oleh hitung_skala_peta(): 1.0 = normal, lebih kecil = peta diperkecil agar muat.
+var skala_peta: float = 1.0
+var jangkar_peta: Vector2 = Vector2.ZERO
 
-# Shared Inventory UI & single-node reveal state
-var inventory_layer: CanvasLayer = null
+# UI Inventory bersama & state reveal satu node
+var lapisan_inventory: CanvasLayer = null
 var inventory_ui: InventoryUI = null
-var _status_banner: PanelContainer = null
-var armed_section: String = ""
-var armed_index: int = -1
-var isTargetingHiddenNode: bool = false
+var _banner_status: PanelContainer = null
+var bagian_siap: String = ""
+var indeks_siap: int = -1
+var sedang_pilih_node_tersembunyi: bool = false
+
 
 func _ready() -> void:
-	quitButton.activated.connect(_onQuitButtonPressed)  # setelah animasi klik selesai
+	tombol_keluar.activated.connect(_saat_tombol_keluar_ditekan)
 
-	if inventoryPanel != null:
-		inventoryPanel.visible = false
+	if panel_inventory_lama != null:
+		panel_inventory_lama.visible = false
 
-	_setup_inventory_ui()
-	_style_inventory_button()
-	_setup_status_banner()
+	_siapkan_inventory_ui()
+	_atur_tombol_inventory()
+	_siapkan_banner_status()
 
-	if not GameState.inventory_changed.is_connected(_onInventoryChanged):
-		GameState.inventory_changed.connect(_onInventoryChanged)
+	if not GameState.inventory_berubah.is_connected(_saat_inventory_berubah):
+		GameState.inventory_berubah.connect(_saat_inventory_berubah)
 
-	# Quick placeholder item for testing if inventory is empty
+	# DEBUG: placeholder item reveal untuk pengujian bila inventory kosong
 	if GameState.inventory.is_empty():
-		GameState.add_item(GameState.buatItemPlaceholderReveal())
+		GameState.tambah_item(GameState.buat_item_placeholder_reveal())
 
-	if GameState.petaNode.is_empty():
-		GameState.buatPeta()
+	if GameState.peta_node.is_empty():
+		GameState.buat_peta()
 
-	drawMap()
-	_update_inventory_button_label()
-	_setStatus("Left-click a connected node to travel, or press TAB / I to open Bag.")
+	gambar_peta()
+	_perbarui_label_tombol_inventory()
+	_atur_status(tr("Left-click a connected node to travel, or press TAB / I to open Bag."))
+
+
+func _exit_tree() -> void:
+	if GameState.inventory_berubah.is_connected(_saat_inventory_berubah):
+		GameState.inventory_berubah.disconnect(_saat_inventory_berubah)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode in [KEY_TAB, KEY_I]:
 			if inventory_ui != null and not inventory_ui.is_open:
-				_onToggleInventoryPressed()
+				_saat_toggle_inventory_ditekan()
 				get_viewport().set_input_as_handled()
-		elif event.keycode == KEY_ESCAPE and isTargetingHiddenNode:
-			_cancelNodeTargeting()
+		elif event.keycode == KEY_ESCAPE and sedang_pilih_node_tersembunyi:
+			_batalkan_pilih_node()
 			get_viewport().set_input_as_handled()
 
-func _setup_inventory_ui() -> void:
-	inventory_layer = CanvasLayer.new()
-	inventory_layer.name = "InventoryLayer"
-	inventory_layer.layer = 30
-	add_child(inventory_layer)
+
+func _siapkan_inventory_ui() -> void:
+	lapisan_inventory = CanvasLayer.new()
+	lapisan_inventory.name = "InventoryLayer"
+	lapisan_inventory.layer = 30
+	add_child(lapisan_inventory)
 
 	inventory_ui = InventoryUI.new()
 	inventory_ui.allow_drop = false
 	inventory_ui.map_mode = true
-	inventory_ui.use_item_requested.connect(_onUseItemRequested)
-	inventory_ui.status_message.connect(_setStatus)
-	inventory_layer.add_child(inventory_ui)
+	inventory_ui.use_item_requested.connect(_saat_pakai_item_diminta)
+	inventory_ui.status_message.connect(_atur_status)
+	lapisan_inventory.add_child(inventory_ui)
 
-func _setup_status_banner() -> void:
-	if uiLayer == null:
+
+func _siapkan_banner_status() -> void:
+	if lapisan_ui == null:
 		return
-	_status_banner = PanelContainer.new()
-	_status_banner.name = "StatusBanner"
-	_status_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_banner.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	_status_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_status_banner.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_status_banner.offset_top = -54.0
-	_status_banner.offset_bottom = -16.0
+	_banner_status = PanelContainer.new()
+	_banner_status.name = "StatusBanner"
+	_banner_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_status.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_banner_status.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_banner_status.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_banner_status.offset_top = -54.0
+	_banner_status.offset_bottom = -16.0
 
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color("#322a25")
@@ -97,204 +106,223 @@ func _setup_status_banner() -> void:
 	sb.content_margin_right = 16
 	sb.content_margin_top = 6
 	sb.content_margin_bottom = 6
-	_status_banner.add_theme_stylebox_override("panel", sb)
+	_banner_status.add_theme_stylebox_override("panel", sb)
 
-	statusLabel = Label.new()
-	statusLabel.add_theme_font_override("font", PIXEL_FONT)
-	statusLabel.add_theme_font_size_override("font_size", 14)
-	statusLabel.add_theme_color_override("font_color", Color("#c4b392"))
-	statusLabel.add_theme_color_override("font_shadow_color", Color("#0f0d0c"))
-	statusLabel.add_theme_constant_override("shadow_offset_x", 2)
-	statusLabel.add_theme_constant_override("shadow_offset_y", 2)
-	statusLabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	statusLabel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_status_banner.add_child(statusLabel)
-	uiLayer.add_child(_status_banner)
+	label_status = Label.new()
+	label_status.add_theme_font_override("font", PIXEL_FONT)
+	label_status.add_theme_font_size_override("font_size", 14)
+	label_status.add_theme_color_override("font_color", Color("#c4b392"))
+	label_status.add_theme_color_override("font_shadow_color", Color("#0f0d0c"))
+	label_status.add_theme_constant_override("shadow_offset_x", 2)
+	label_status.add_theme_constant_override("shadow_offset_y", 2)
+	label_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_banner_status.add_child(label_status)
+	lapisan_ui.add_child(_banner_status)
 
-func _style_inventory_button() -> void:
-	if inventoryButton == null:
+
+func _atur_tombol_inventory() -> void:
+	if tombol_inventory == null:
 		return
-	if not inventoryButton.pressed.is_connected(_onToggleInventoryPressed):
-		inventoryButton.pressed.connect(_onToggleInventoryPressed)
+	if not tombol_inventory.pressed.is_connected(_saat_toggle_inventory_ditekan):
+		tombol_inventory.pressed.connect(_saat_toggle_inventory_ditekan)
 
-func _update_inventory_button_label() -> void:
-	if inventoryButton == null:
+
+func _perbarui_label_tombol_inventory() -> void:
+	if tombol_inventory == null:
 		return
-	var total := GameState.get_total_item_count()
-	inventoryButton.text = "%s (%d)" % [tr("BAG"), total] if total > 0 else tr("BAG")
+	var total := GameState.ambil_jumlah_total_item()
+	tombol_inventory.text = "%s (%d)" % [tr("BAG"), total] if total > 0 else tr("BAG")
 
-func _onQuitButtonPressed() -> void:
-	GameState.keluarKeMenu()
 
-func _onToggleInventoryPressed() -> void:
+func _saat_tombol_keluar_ditekan() -> void:
+	GameState.keluar_ke_menu()
+
+
+func _saat_toggle_inventory_ditekan() -> void:
 	if inventory_ui == null:
 		return
 	if inventory_ui.is_open:
 		inventory_ui.close_inventory()
 	else:
-		if isTargetingHiddenNode:
-			_cancelNodeTargeting()
+		if sedang_pilih_node_tersembunyi:
+			_batalkan_pilih_node()
 		inventory_ui.open_inventory()
 
-func _onInventoryChanged(_item: ItemData) -> void:
-	_update_inventory_button_label()
 
-func _setStatus(text: String) -> void:
-	if statusLabel != null:
-		statusLabel.text = text.to_upper()
-		if isTargetingHiddenNode:
-			statusLabel.add_theme_color_override("font_color", Color(0.95, 0.78, 0.28, 1.0))
+func _saat_inventory_berubah(_item: ItemData) -> void:
+	_perbarui_label_tombol_inventory()
+
+
+func _atur_status(teks: String) -> void:
+	if label_status != null:
+		label_status.text = teks.to_upper()
+		if sedang_pilih_node_tersembunyi:
+			label_status.add_theme_color_override("font_color", Color(0.95, 0.78, 0.28, 1.0))
 		else:
-			statusLabel.add_theme_color_override("font_color", Color(0.91, 0.85, 0.71, 1.0))
+			label_status.add_theme_color_override("font_color", Color(0.91, 0.85, 0.71, 1.0))
 
-func _cancelNodeTargeting() -> void:
-	isTargetingHiddenNode = false
-	armed_section = ""
-	armed_index = -1
-	_setStatus("Cancelled node reveal.")
-	drawMap()
 
-func _onUseItemRequested(section: String, index: int, item: ItemData) -> void:
+func _batalkan_pilih_node() -> void:
+	sedang_pilih_node_tersembunyi = false
+	bagian_siap = ""
+	indeks_siap = -1
+	_atur_status(tr("Cancelled node reveal."))
+	gambar_peta()
+
+
+func _saat_pakai_item_diminta(bagian: String, indeks: int, item: ItemData) -> void:
 	if item == null:
 		return
-	if GameState.is_reveal_item(item):
-		armed_section = section
-		armed_index = index
-		isTargetingHiddenNode = true
-		_setStatus("Click a hidden '?' node to reveal ONLY that node (Esc to cancel).")
-		drawMap()
+	if GameState.adalah_item_reveal(item):
+		bagian_siap = bagian
+		indeks_siap = indeks
+		sedang_pilih_node_tersembunyi = true
+		_atur_status(tr("Click a hidden '?' node to reveal ONLY that node (Esc to cancel)."))
+		gambar_peta()
 
-## Works out how much the map must shrink so that EVERY node fits on screen.
-## The map is scaled around the Start node, so Start stays where it is.
-func hitungSkalaPeta() -> void:
-	skalaPeta = 1.0
-	if GameState.petaNode.is_empty():
+
+## Menghitung skala peta agar SEMUA node muat di layar, berpusat pada node Start.
+func hitung_skala_peta() -> void:
+	skala_peta = 1.0
+	if GameState.peta_node.is_empty():
 		return
-	jangkarPeta = GameState.petaNode[0].position
+	jangkar_peta = GameState.peta_node[0].position
 	var area: Vector2 = get_viewport_rect().size
 	var r: float = UKURAN_NODE * 0.5
 	var s: float = 1.0
-	for mapNode in GameState.petaNode:
-		var d: Vector2 = mapNode.position - jangkarPeta
+	for data_node in GameState.peta_node:
+		var d: Vector2 = data_node.position - jangkar_peta
 		if d.x + r > 0.0:
-			s = minf(s, (area.x - MARGIN_PETA.x - jangkarPeta.x) / (d.x + r))
+			s = minf(s, (area.x - MARGIN_PETA.x - jangkar_peta.x) / (d.x + r))
 		if d.x - r < 0.0:
-			s = minf(s, (jangkarPeta.x - MARGIN_PETA.x) / (r - d.x))
+			s = minf(s, (jangkar_peta.x - MARGIN_PETA.x) / (r - d.x))
 		if d.y + r > 0.0:
-			s = minf(s, (area.y - MARGIN_PETA.y - jangkarPeta.y) / (d.y + r))
+			s = minf(s, (area.y - MARGIN_PETA.y - jangkar_peta.y) / (d.y + r))
 		if d.y - r < 0.0:
-			s = minf(s, (jangkarPeta.y - MARGIN_PETA.y) / (r - d.y))
-	skalaPeta = maxf(s, 0.2)
+			s = minf(s, (jangkar_peta.y - MARGIN_PETA.y) / (r - d.y))
+	skala_peta = maxf(s, 0.2)
 
-func posisiLayar(posisiAsli: Vector2) -> Vector2:
-	return jangkarPeta + (posisiAsli - jangkarPeta) * skalaPeta
 
-func drawMap() -> void:
-	hitungSkalaPeta()
-	for child in nodeContainer.get_children():
-		child.queue_free()
-	for child in lineContainer.get_children():
-		child.queue_free()
+func posisi_layar(posisi_asli: Vector2) -> Vector2:
+	return jangkar_peta + (posisi_asli - jangkar_peta) * skala_peta
 
-	# Draw ALL connection lines, regardless of reveal state, so the full map shape is visible
-	for mapNode in GameState.petaNode:
-		for connectedId in mapNode.connections:
-			var connectedNode: MapNodeData = GameState.petaNode[connectedId]
-			drawConnectionLine(posisiLayar(mapNode.position), posisiLayar(connectedNode.position))
 
-	# Draw ALL node buttons, regardless of reveal state
-	for mapNode in GameState.petaNode:
-		createNodeButton(mapNode)
+func gambar_peta() -> void:
+	hitung_skala_peta()
+	for anak in wadah_node.get_children():
+		anak.queue_free()
+	for anak in wadah_garis.get_children():
+		anak.queue_free()
 
-func drawConnectionLine(fromPos: Vector2, toPos: Vector2) -> void:
-	var line := Line2D.new()
-	line.add_point(fromPos)
-	line.add_point(toPos)
-	line.width = maxf(1.5, 3.0 * skalaPeta)
-	line.default_color = Color.WHITE
-	lineContainer.add_child(line)
+	# Gambar SEMUA garis koneksi agar bentuk peta terlihat utuh
+	for data_node in GameState.peta_node:
+		for id_terhubung in data_node.connections:
+			if id_terhubung >= 0 and id_terhubung < GameState.peta_node.size():
+				var node_terhubung: MapNodeData = GameState.peta_node[id_terhubung]
+				gambar_garis_koneksi(posisi_layar(data_node.position), posisi_layar(node_terhubung.position))
 
-func createNodeButton(mapNode: MapNodeData) -> void:
-	var button := Button.new()
-	var nodeSize := Vector2(UKURAN_NODE, UKURAN_NODE) * skalaPeta
-	if GameState.DATA_BOS.has(mapNode.bos):
-		nodeSize *= SKALA_NODE_BOS   # node boss lebih besar supaya menonjol
-	button.position = posisiLayar(mapNode.position) - nodeSize * 0.5
-	button.size = nodeSize
-	button.add_theme_font_size_override("font_size", maxi(8, int(button.get_theme_font_size("font_size") * skalaPeta)))
+	# Gambar SEMUA tombol node
+	for data_node in GameState.peta_node:
+		buat_tombol_node(data_node)
 
-	var isCleared: bool = GameState.apakahLawanKalah("node_%d" % mapNode.id)
 
-	if mapNode.revealed and GameState.DATA_BOS.has(mapNode.bos):
-		button.text = GameState.DATA_BOS[mapNode.bos]["nama"].to_upper()   # nama boss di node-nya
-		applyNodeStyle(button, getColorForType(mapNode.type))
-	elif mapNode.revealed:
-		button.text = getLabelForType(mapNode.type)
-		applyNodeStyle(button, getColorForType(mapNode.type))
+func gambar_garis_koneksi(pos_asal: Vector2, pos_tujuan: Vector2) -> void:
+	var garis := Line2D.new()
+	garis.add_point(pos_asal)
+	garis.add_point(pos_tujuan)
+	garis.width = maxf(1.5, 3.0 * skala_peta)
+	garis.default_color = Color.WHITE
+	wadah_garis.add_child(garis)
+
+
+func buat_tombol_node(data_node: MapNodeData) -> void:
+	var tombol := Button.new()
+	var ukuran_node := Vector2(UKURAN_NODE, UKURAN_NODE) * skala_peta
+	if GameState.DATA_BOS.has(data_node.bos):
+		ukuran_node *= SKALA_NODE_BOS  # node boss lebih besar supaya menonjol
+	tombol.position = posisi_layar(data_node.position) - ukuran_node * 0.5
+	tombol.size = ukuran_node
+
+	var sudah_selesai: bool = GameState.apakah_lawan_kalah("node_%d" % data_node.id)
+
+	if data_node.revealed and GameState.DATA_BOS.has(data_node.bos):
+		tombol.text = GameState.DATA_BOS[data_node.bos]["nama"].to_upper()
+		terapkan_gaya_node(tombol, _ambil_warna_tipe(data_node.type))
+	elif data_node.revealed:
+		tombol.text = _ambil_label_tipe(data_node.type)
+		terapkan_gaya_node(tombol, _ambil_warna_tipe(data_node.type))
 	else:
-		button.text = "?"
-		applyNodeStyle(button, Color(0.35, 0.35, 0.35))
+		tombol.text = "?"
+		terapkan_gaya_node(tombol, Color(0.35, 0.35, 0.35))
 
-	if isTargetingHiddenNode:
-		if not mapNode.revealed:
-			button.disabled = false
-			button.pressed.connect(_onRevealTargetNodePressed.bind(mapNode.id))
+	if sedang_pilih_node_tersembunyi:
+		if not data_node.revealed:
+			tombol.disabled = false
+			tombol.pressed.connect(_saat_target_reveal_ditekan.bind(data_node.id))
 		else:
-			button.disabled = true
+			tombol.disabled = true
 	else:
-		if mapNode.id == GameState.nodeSaatIni or isCleared:
-			button.disabled = true
-		elif mapNode.id in GameState.petaNode[GameState.nodeSaatIni].connections:
-			button.pressed.connect(_onNodeButtonPressed.bind(mapNode.id))
+		var node_aktif_valid := GameState.node_saat_ini >= 0 and GameState.node_saat_ini < GameState.peta_node.size()
+		if data_node.id == GameState.node_saat_ini or sudah_selesai:
+			tombol.disabled = true
+		elif node_aktif_valid and data_node.id in GameState.peta_node[GameState.node_saat_ini].connections:
+			tombol.pressed.connect(_saat_tombol_node_ditekan.bind(data_node.id))
 		else:
-			button.disabled = true
+			tombol.disabled = true
 
-	nodeContainer.add_child(button)
+	wadah_node.add_child(tombol)
+	tombol.add_theme_font_size_override("font_size", maxi(8, int(tombol.get_theme_font_size("font_size") * skala_peta)))
 
-func _onRevealTargetNodePressed(nodeId: int) -> void:
-	if not isTargetingHiddenNode:
+
+func _saat_target_reveal_ditekan(node_id: int) -> void:
+	if not sedang_pilih_node_tersembunyi:
 		return
 
-	if GameState.reveal_single_node(nodeId):
-		if armed_section != "" and armed_index >= 0:
-			GameState.remove_slot_item(armed_section, armed_index)
-		_setStatus("Revealed node #%d!" % nodeId)
+	if GameState.buka_satu_node(node_id):
+		if bagian_siap != "" and indeks_siap >= 0:
+			GameState.hapus_item_slot(bagian_siap, indeks_siap)
+		_atur_status(tr("Revealed node #%d!") % node_id)
 	else:
-		_setStatus("That node is already revealed.")
+		_atur_status(tr("That node is already revealed."))
 
-	isTargetingHiddenNode = false
-	armed_section = ""
-	armed_index = -1
-	_update_inventory_button_label()
-	drawMap()
+	sedang_pilih_node_tersembunyi = false
+	bagian_siap = ""
+	indeks_siap = -1
+	_perbarui_label_tombol_inventory()
+	gambar_peta()
 
-func applyNodeStyle(button: Button, color: Color) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = color
-	var borderTebal: int = maxi(1, roundi(3.0 * skalaPeta))
-	style.set_corner_radius_all(int(UKURAN_NODE * SKALA_NODE_BOS * skalaPeta))
-	style.border_width_left = borderTebal
-	style.border_width_right = borderTebal
-	style.border_width_top = borderTebal
-	style.border_width_bottom = borderTebal
-	style.border_color = Color.WHITE
 
-	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("hover", style)
-	button.add_theme_stylebox_override("pressed", style)
-	button.add_theme_stylebox_override("disabled", style)
+func terapkan_gaya_node(tombol: Button, warna: Color) -> void:
+	var gaya := StyleBoxFlat.new()
+	gaya.bg_color = warna
+	var border_tebal: int = maxi(1, roundi(3.0 * skala_peta))
+	gaya.set_corner_radius_all(int(UKURAN_NODE * SKALA_NODE_BOS * skala_peta))
+	gaya.border_width_left = border_tebal
+	gaya.border_width_right = border_tebal
+	gaya.border_width_top = border_tebal
+	gaya.border_width_bottom = border_tebal
+	gaya.border_color = Color.WHITE
 
-func getLabelForType(type: MapNodeData.Type) -> String:
-	match type:
+	tombol.add_theme_stylebox_override("normal", gaya)
+	tombol.add_theme_stylebox_override("hover", gaya)
+	tombol.add_theme_stylebox_override("pressed", gaya)
+	tombol.add_theme_stylebox_override("disabled", gaya)
+
+
+func _ambil_label_tipe(tipe: MapNodeData.Type) -> String:
+	match tipe:
 		MapNodeData.Type.START: return "Start"
 		MapNodeData.Type.BATTLE: return "Battle"
 		MapNodeData.Type.SAFEZONE: return "Safe"
 		MapNodeData.Type.CHANCE: return "Chance"
 		MapNodeData.Type.BOSS: return "BOSS"
+		MapNodeData.Type.MINIBOSS: return "MINI"
 	return "?"
 
-func getColorForType(type: MapNodeData.Type) -> Color:
-	match type:
+
+func _ambil_warna_tipe(tipe: MapNodeData.Type) -> Color:
+	match tipe:
 		MapNodeData.Type.START: return Color(0.3, 0.4, 0.9)
 		MapNodeData.Type.BATTLE: return Color(0.85, 0.2, 0.2)
 		MapNodeData.Type.SAFEZONE: return Color(0.2, 0.75, 0.3)
@@ -303,17 +331,21 @@ func getColorForType(type: MapNodeData.Type) -> Color:
 		MapNodeData.Type.MINIBOSS: return Color(0.45, 0.12, 0.35)
 	return Color.GRAY
 
-func _onNodeButtonPressed(nodeId: int) -> void:
-	GameState.pindahKeNode(nodeId)
-	var nodeType: MapNodeData.Type = GameState.petaNode[nodeId].type
 
-	match nodeType:
+func _saat_tombol_node_ditekan(node_id: int) -> void:
+	if node_id < 0 or node_id >= GameState.peta_node.size():
+		return
+	GameState.pindah_ke_node(node_id)
+	var tipe_node: MapNodeData.Type = GameState.peta_node[node_id].type
+
+	match tipe_node:
 		MapNodeData.Type.BATTLE:
-			GameState.mulaiPertarunganDariPeta(nodeId)
+			GameState.mulai_pertarungan_dari_peta(node_id)
 		MapNodeData.Type.BOSS, MapNodeData.Type.MINIBOSS:
-			GameState.masukRuangBos(nodeId)   # ruangan boss + dialog dulu, baru duel
+			GameState.masuk_ruang_bos(node_id)
 		MapNodeData.Type.SAFEZONE:
-			var room_idx := nodeId % GameState.ROOM_SCENES.size()
-			GameState.enter_exploration_room(GameState.ROOM_SCENES[room_idx])
+			if not GameState.SCENE_RUANG_EKSPLORASI.is_empty():
+				var idx_ruang := node_id % GameState.SCENE_RUANG_EKSPLORASI.size()
+				GameState.masuk_ruang_eksplorasi(GameState.SCENE_RUANG_EKSPLORASI[idx_ruang])
 		MapNodeData.Type.CHANCE:
-			GameState.mulaiKejadianDariPeta(nodeId)
+			GameState.mulai_kejadian_dari_peta(node_id)

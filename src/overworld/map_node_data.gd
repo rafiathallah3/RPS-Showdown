@@ -12,7 +12,7 @@ var revealed: bool = false
 ## id boss di node ini ("valentine", "cataclysm", "deus"), kosong = node biasa.
 var bos: String = ""
 
-func _init(nodeId: int, nodeType: Type, nodePosition: Vector2) -> void:
-	id = nodeId
-	type = nodeType
-	position = nodePosition
+func _init(node_id: int, node_type: Type, node_position: Vector2) -> void:
+	id = node_id
+	type = node_type
+	position = node_position

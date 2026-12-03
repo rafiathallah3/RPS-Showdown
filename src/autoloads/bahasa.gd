@@ -22,27 +22,31 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var cfg := ConfigFile.new()
 	if cfg.load(FILE_PENGATURAN) == OK:
-		kode = cfg.get_value("umum", "bahasa", "en")
+		var nilai: Variant = cfg.get_value("umum", "bahasa", "en")
+		if nilai is String:
+			kode = nilai
 	if not kode in DAFTAR:
 		kode = "en"
 	TranslationServer.set_locale(kode)
-	get_tree().node_added.connect(_tukarTekstur)
+	get_tree().node_added.connect(_tukar_tekstur)
 
 
-func namaBahasa() -> String:
+func nama_bahasa() -> String:
 	return NAMA[kode]
 
 
-func setel(kodeBaru: String) -> void:
-	if kodeBaru == kode or not kodeBaru in DAFTAR:
+func setel(kode_baru: String) -> void:
+	if kode_baru == kode or not kode_baru in DAFTAR:
 		return
-	kode = kodeBaru
+	kode = kode_baru
 	TranslationServer.set_locale(kode)
 	var cfg := ConfigFile.new()
 	cfg.load(FILE_PENGATURAN)
 	cfg.set_value("umum", "bahasa", kode)
-	cfg.save(FILE_PENGATURAN)
-	_tukarSemua(get_tree().root)
+	var err := cfg.save(FILE_PENGATURAN)
+	if err != OK:
+		push_warning("Bahasa: gagal menyimpan pengaturan bahasa (%d)" % err)
+	_tukar_semua(get_tree().root)
 	bahasa_berganti.emit(kode)
 
 
@@ -51,30 +55,34 @@ func berikutnya(arah: int = 1) -> void:
 	setel(DAFTAR[wrapi(DAFTAR.find(kode) + arah, 0, DAFTAR.size())])
 
 
-func _tukarSemua(node: Node) -> void:
-	_tukarTekstur(node)
+func _tukar_semua(node: Node) -> void:
+	_tukar_tekstur(node)
 	for anak in node.get_children():
-		_tukarSemua(anak)
+		_tukar_semua(anak)
 
 
-func _tukarTekstur(node: Node) -> void:
+func _tukar_tekstur(node: Node) -> void:
+	if not (node is CanvasItem):
+		return
 	var berubah := false
 	for prop in PROP_TEKSTUR:
-		var tekstur = node.get(prop)
+		var tekstur: Variant = node.get(prop)
 		if not tekstur is Texture2D or not tekstur.resource_path.begins_with(DIR_UI):
 			continue
-		var pathBaru := _pathUntuk(tekstur.resource_path)
-		if pathBaru != tekstur.resource_path:
-			node.set(prop, load(pathBaru))
+		var path_baru := _path_untuk(tekstur.resource_path)
+		if path_baru != tekstur.resource_path:
+			node.set(prop, load(path_baru))
 			berubah = true
-	if berubah and node.has_method("muatUlangSheet"):
-		node.muatUlangSheet()
+	if berubah and node.has_method("muat_ulang_sheet"):
+		node.call("muat_ulang_sheet")
 
 
-func _pathUntuk(path: String) -> String:
+func _path_untuk(path: String) -> String:
 	var rel := path.trim_prefix(DIR_UI)
 	if rel.begins_with("i18n/"):
-		rel = rel.substr(rel.find("/", 5) + 1)   # buang "i18n/<kode>/"
+		var idx_slash := rel.find("/", 5)
+		if idx_slash != -1:
+			rel = rel.substr(idx_slash + 1)  # buang "i18n/<kode>/"
 	var kandidat := DIR_I18N + kode + "/" + rel
 	if ResourceLoader.exists(kandidat):
 		return kandidat

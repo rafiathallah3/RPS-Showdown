@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dy7ufol17xf0j"]
 
-[ext_resource type="Texture2D" uid="uid://46x1n56ymrxp" path="res://Assets/sprites/items/triple_shot_espresso.png" id="1_fb8hc"]
+[ext_resource type="Texture2D" uid="uid://46x1n56ymrxp" path="res://assets/sprites/items/triple_shot_espresso.png" id="1_fb8hc"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_nghtl"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_tycbb"]
 

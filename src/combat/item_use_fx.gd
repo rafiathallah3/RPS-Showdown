@@ -12,9 +12,10 @@ const NAMA_NODE: String = "ItemUseFx"
 const ALIAS: Dictionary = {
 	"hourglass": "broken_hourglass",
 	"love_letter": "expired_love_letter",
+	"rusty_knife": "rusted_knife",
 }
 
-var _jumlahFrame: int = 0
+var _jumlah_frame: int = 0
 var _waktu: float = 0.0
 
 
@@ -32,7 +33,7 @@ func putar(sheet: Texture2D, pusat: Vector2) -> void:
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	size = Vector2.ONE * UKURAN_FRAME * SKALA
 	position = (pusat - size * 0.5).round()
-	_jumlahFrame = floori(sheet.get_width() / float(UKURAN_FRAME))
+	_jumlah_frame = floori(sheet.get_width() / float(UKURAN_FRAME))
 	var atlas := AtlasTexture.new()
 	atlas.atlas = sheet
 	atlas.region = Rect2(0, 0, UKURAN_FRAME, UKURAN_FRAME)
@@ -42,7 +43,7 @@ func putar(sheet: Texture2D, pusat: Vector2) -> void:
 func _process(delta: float) -> void:
 	_waktu += delta
 	var frame: int = floori(_waktu / DETIK_PER_FRAME)
-	if frame >= _jumlahFrame:
+	if frame >= _jumlah_frame or not (texture is AtlasTexture):
 		queue_free()
 		return
 	(texture as AtlasTexture).region.position.x = frame * UKURAN_FRAME

@@ -25,10 +25,11 @@ const FADE: float = 0.5
 
 var _indeks: int = -1
 var _mengetik: bool = false
-var _tungguLanjut: float = 0.0
+var _tunggu_lanjut: float = 0.0
 var _berganti: bool = false
 var _selesai: bool = false
-var _tweenKetik: Tween
+var _tween_ketik: Tween = null
+var _tween_fade: Tween = null
 
 @onready var _gambar: TextureRect = $Gambar
 @onready var _subtitle: Label = $Subtitle
@@ -36,15 +37,15 @@ var _tweenKetik: Tween
 
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_aturUkuran)
-	_aturUkuran()
+	get_viewport().size_changed.connect(_atur_ukuran)
+	_atur_ukuran()
 	_gambar.modulate.a = 0.0
 	_subtitle.text = ""
 	_lanjut()
 
 
-func _aturUkuran() -> void:
-	# skala bilangan bulat supaya pikselnya tetap tajam
+func _atur_ukuran() -> void:
+	# Skala bilangan bulat supaya piksel tetap tajam
 	var layar := get_viewport_rect().size
 	var k: float = maxf(1.0, floorf(minf(layar.x / UKURAN_GAMBAR.x, layar.y / UKURAN_GAMBAR.y)))
 	_gambar.size = UKURAN_GAMBAR * k
@@ -54,8 +55,8 @@ func _aturUkuran() -> void:
 func _process(delta: float) -> void:
 	if _berganti or _selesai or _mengetik:
 		return
-	_tungguLanjut -= delta
-	if _tungguLanjut <= 0.0:
+	_tunggu_lanjut -= delta
+	if _tunggu_lanjut <= 0.0:
 		_lanjut()
 
 
@@ -68,7 +69,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (tekan and event.keycode in [KEY_SPACE, KEY_E, KEY_ENTER, KEY_KP_ENTER]) \
 			or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		if _mengetik:
-			_selesaiKetik()
+			_selesai_ketik()
 		elif not _berganti:
 			_lanjut()
 	else:
@@ -81,39 +82,46 @@ func _lanjut() -> void:
 		_akhiri()
 		return
 	_berganti = true
-	var t := create_tween()
+	if _tween_fade != null and _tween_fade.is_running():
+		_tween_fade.kill()
+	_tween_fade = create_tween()
 	if _indeks >= 0:
-		t.tween_property(_gambar, "modulate:a", 0.0, FADE)
-		t.parallel().tween_property(_subtitle, "modulate:a", 0.0, FADE)
-	t.tween_callback(func() -> void:
+		_tween_fade.tween_property(_gambar, "modulate:a", 0.0, FADE)
+		_tween_fade.parallel().tween_property(_subtitle, "modulate:a", 0.0, FADE)
+	_tween_fade.tween_callback(func() -> void:
 		_indeks += 1
 		_gambar.texture = PANEL[_indeks]
 		_subtitle.text = TEKS[_indeks]
 		_subtitle.visible_ratio = 0.0
 		_subtitle.modulate.a = 1.0)
-	t.tween_property(_gambar, "modulate:a", 1.0, FADE)
-	t.tween_callback(_mulaiKetik)
+	_tween_fade.tween_property(_gambar, "modulate:a", 1.0, FADE)
+	_tween_fade.tween_callback(_mulai_ketik)
 
 
-func _mulaiKetik() -> void:
+func _mulai_ketik() -> void:
 	_berganti = false
 	_mengetik = true
-	_tweenKetik = create_tween()
-	_tweenKetik.tween_property(_subtitle, "visible_ratio", 1.0, TEKS[_indeks].length() * DETIK_PER_HURUF)
-	_tweenKetik.tween_callback(_selesaiKetik)
+	var jumlah_huruf: int = maxi(_subtitle.get_total_character_count(), 1)
+	_tween_ketik = create_tween()
+	_tween_ketik.tween_property(_subtitle, "visible_ratio", 1.0, jumlah_huruf * DETIK_PER_HURUF)
+	_tween_ketik.tween_callback(_selesai_ketik)
 
 
-func _selesaiKetik() -> void:
-	if _tweenKetik != null and _tweenKetik.is_valid():
-		_tweenKetik.kill()
+func _selesai_ketik() -> void:
+	if _tween_ketik != null and _tween_ketik.is_valid():
+		_tween_ketik.kill()
 	_subtitle.visible_ratio = 1.0
 	_mengetik = false
-	_tungguLanjut = JEDA_SETELAH_TEKS
+	_tunggu_lanjut = JEDA_SETELAH_TEKS
 
 
 func _akhiri() -> void:
 	if _selesai:
 		return
 	_selesai = true
+	if _tween_fade != null and _tween_fade.is_valid():
+		_tween_fade.kill()
+	if _tween_ketik != null and _tween_ketik.is_valid():
+		_tween_ketik.kill()
 	_hint.visible = false
-	Transisi.pindahKeFile(GameState.SCENE_DUNIA)
+	Transisi.pindah_ke_file(GameState.SCENE_PETA)

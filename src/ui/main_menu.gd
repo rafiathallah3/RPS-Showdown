@@ -1,117 +1,122 @@
 extends Control
-## Main menu: PLAY -> overworld, SETTINGS / CREDITS -> panels, QUIT -> close the game.
+## Main menu: PLAY -> overworld, SETTINGS / CREDITS -> panel, QUIT -> keluar game.
 
+@onready var _tengah: Control = $Center
 @onready var judul: TextureRect = $Center/Menu/TitleHolder/Title
-@onready var tombolMain: AnimatedMenuButton = $Center/Menu/Buttons/PlayButton
-@onready var tombolSetting: AnimatedMenuButton = $Center/Menu/Buttons/SettingsButton
-@onready var tombolKredit: AnimatedMenuButton = $Center/Menu/Buttons/CreditsButton
-@onready var tombolKeluar: AnimatedMenuButton = $Center/Menu/Buttons/QuitButton
-@onready var panelSetting: TextureRect = $SettingsPanel
-@onready var panelKredit: TextureRect = $CreditsPanel
-@onready var sliderVolume: HSlider = $SettingsPanel/Margin/VBox/VolumeRow/VolumeSlider
-@onready var cekFullscreen: CheckButton = $SettingsPanel/Margin/VBox/FullscreenRow/FullscreenCheck
-@onready var tombolBahasa: Button = $SettingsPanel/Margin/VBox/LanguageRow/LanguageButton
-@onready var kembaliSetting: AnimatedMenuButton = $SettingsPanel/Margin/VBox/BackButton
-@onready var kembaliKredit: AnimatedMenuButton = $CreditsPanel/Margin/VBox/BackButton
+@onready var tombol_main: AnimatedMenuButton = $Center/Menu/Buttons/PlayButton
+@onready var tombol_setting: AnimatedMenuButton = $Center/Menu/Buttons/SettingsButton
+@onready var tombol_kredit: AnimatedMenuButton = $Center/Menu/Buttons/CreditsButton
+@onready var tombol_keluar: AnimatedMenuButton = $Center/Menu/Buttons/QuitButton
+@onready var panel_setting: TextureRect = $SettingsPanel
+@onready var panel_kredit: TextureRect = $CreditsPanel
+@onready var slider_volume: HSlider = $SettingsPanel/Margin/VBox/VolumeRow/VolumeSlider
+@onready var cek_fullscreen: CheckButton = $SettingsPanel/Margin/VBox/FullscreenRow/FullscreenCheck
+@onready var tombol_bahasa: Button = $SettingsPanel/Margin/VBox/LanguageRow/LanguageButton
+@onready var kembali_setting: AnimatedMenuButton = $SettingsPanel/Margin/VBox/BackButton
+@onready var kembali_kredit: AnimatedMenuButton = $CreditsPanel/Margin/VBox/BackButton
 
 var _waktu: float = 0.0
-var _tombolAsal: Control = null  # menu button that opened the current panel, gets focus back
+var _tombol_asal: Control = null  # tombol menu yang membuka panel saat ini
+var _tween_panel: Tween = null
 
 
 func _ready() -> void:
-	tombolMain.activated.connect(_onMain)
-	tombolSetting.activated.connect(_onSetting)
-	tombolKredit.activated.connect(_onKredit)
-	tombolKeluar.activated.connect(_onKeluar)
-	kembaliSetting.activated.connect(_tutupPanel)
-	kembaliKredit.activated.connect(_tutupPanel)
-	sliderVolume.value = db_to_linear(AudioServer.get_bus_volume_db(0))
-	sliderVolume.value_changed.connect(_onVolumeBerubah)
-	cekFullscreen.button_pressed = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	cekFullscreen.toggled.connect(_onFullscreen)
-	tombolBahasa.pressed.connect(Bahasa.berikutnya)
-	tombolBahasa.gui_input.connect(_onInputBahasa)
-	Bahasa.bahasa_berganti.connect(_perbaruiBahasa)
-	_perbaruiBahasa()
-	panelSetting.hide()
-	panelKredit.hide()
+	tombol_main.activated.connect(_saat_main)
+	tombol_setting.activated.connect(_saat_setting)
+	tombol_kredit.activated.connect(_saat_kredit)
+	tombol_keluar.activated.connect(_saat_keluar)
+	kembali_setting.activated.connect(_tutup_panel)
+	kembali_kredit.activated.connect(_tutup_panel)
+	slider_volume.value = db_to_linear(AudioServer.get_bus_volume_db(0))
+	slider_volume.value_changed.connect(_saat_volume_berubah)
+	var mode := DisplayServer.window_get_mode()
+	cek_fullscreen.button_pressed = mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	cek_fullscreen.toggled.connect(_saat_fullscreen)
+	tombol_bahasa.pressed.connect(Bahasa.berikutnya)
+	tombol_bahasa.gui_input.connect(_saat_input_bahasa)
+	Bahasa.bahasa_berganti.connect(_perbarui_bahasa)
+	_perbarui_bahasa()
+	panel_setting.hide()
+	panel_kredit.hide()
 
 
 func _process(delta: float) -> void:
 	_waktu += delta
-	# title bobs gently, snapped to whole pixels
+	# Judul bergoyang halus, snapped ke piksel bulat
 	judul.position.y = round(sin(_waktu * 2.0) * 3.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel") and (panelSetting.visible or panelKredit.visible):
-		_tutupPanel()
+	if event.is_action_pressed("ui_cancel") and (panel_setting.visible or panel_kredit.visible):
+		_tutup_panel()
 		get_viewport().set_input_as_handled()
 		return
-	# first arrow/stick press with nothing focused picks PLAY, so the menu works without a mouse
+	# Tekan panah pertama saat belum ada fokus langsung pilih PLAY
 	if get_viewport().gui_get_focus_owner() == null and (event.is_action_pressed("ui_down") or event.is_action_pressed("ui_up")):
-		if not panelSetting.visible and not panelKredit.visible:
-			tombolMain.grab_focus()
+		if not panel_setting.visible and not panel_kredit.visible:
+			tombol_main.grab_focus()
 			get_viewport().set_input_as_handled()
 
 
-func _onMain() -> void:
-	if Transisi.sedangTransisi:
+func _saat_main() -> void:
+	if Transisi.sedang_transisi:
 		return
-	GameState.resetSemuaData()
-	GameState.pindahDenganLoading(GameState.SCENE_CUTSCENE)  # loading -> cutscene lore -> peta
+	GameState.reset_semua_data()
+	GameState.pindah_dengan_loading(GameState.SCENE_CUTSCENE)  # loading -> cutscene lore -> peta
 
 
-func _onSetting() -> void:
-	_bukaPanel(panelSetting, tombolSetting)
-	sliderVolume.grab_focus()
+func _saat_setting() -> void:
+	_buka_panel(panel_setting, tombol_setting)
+	slider_volume.grab_focus()
 
 
-func _onKredit() -> void:
-	_bukaPanel(panelKredit, tombolKredit)
-	kembaliKredit.grab_focus()
+func _saat_kredit() -> void:
+	_buka_panel(panel_kredit, tombol_kredit)
+	kembali_kredit.grab_focus()
 
 
-func _onKeluar() -> void:
+func _saat_keluar() -> void:
 	get_tree().quit()
 
 
-func _bukaPanel(panel: TextureRect, asal: Control) -> void:
-	_tombolAsal = asal
-	$Center.hide()
+func _buka_panel(panel: TextureRect, asal: Control) -> void:
+	_tombol_asal = asal
+	_tengah.hide()
 	panel.show()
-	# small pop so the panel doesn't just blink in
+	panel.pivot_offset = panel.size * 0.5
 	panel.scale = Vector2(0.85, 0.85)
 	panel.modulate.a = 0.0
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(panel, "modulate:a", 1.0, 0.1)
+	if _tween_panel != null and _tween_panel.is_running():
+		_tween_panel.kill()
+	_tween_panel = create_tween().set_parallel(true)
+	_tween_panel.tween_property(panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_panel.tween_property(panel, "modulate:a", 1.0, 0.1)
 
 
-func _tutupPanel() -> void:
-	panelSetting.hide()
-	panelKredit.hide()
-	$Center.show()
-	(_tombolAsal if _tombolAsal else tombolMain).grab_focus()
+func _tutup_panel() -> void:
+	panel_setting.hide()
+	panel_kredit.hide()
+	_tengah.show()
+	(_tombol_asal if _tombol_asal else tombol_main).grab_focus()
 
 
-func _onVolumeBerubah(nilai: float) -> void:
+func _saat_volume_berubah(nilai: float) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(nilai, 0.0001)))
 
 
-func _onFullscreen(aktif: bool) -> void:
+func _saat_fullscreen(aktif: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if aktif else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
-func _perbaruiBahasa(_kode: String = "") -> void:
-	tombolBahasa.text = "(  %s  )" % Bahasa.namaBahasa()
+func _perbarui_bahasa(_kode: String = "") -> void:
+	tombol_bahasa.text = "(  %s  )" % Bahasa.nama_bahasa()
 
 
 ## Kiri / kanan di tombol bahasa langsung mengganti bahasa.
-func _onInputBahasa(event: InputEvent) -> void:
+func _saat_input_bahasa(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_left"):
 		Bahasa.berikutnya(-1)
-		tombolBahasa.accept_event()
+		tombol_bahasa.accept_event()
 	elif event.is_action_pressed("ui_right"):
 		Bahasa.berikutnya(1)
-		tombolBahasa.accept_event()
+		tombol_bahasa.accept_event()

@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://45kmlevo26sw"]
 
-[ext_resource type="Texture2D" uid="uid://be5qa01f6kobj" path="res://Assets/sprites/items/suspicious_warm_bread.png" id="1_dq12k"]
+[ext_resource type="Texture2D" uid="uid://be5qa01f6kobj" path="res://assets/sprites/items/suspicious_warm_bread.png" id="1_dq12k"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_k4nxe"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_w4dgj"]
 

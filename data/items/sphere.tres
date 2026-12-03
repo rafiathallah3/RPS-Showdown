@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b0p6g3d6tbtfk"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_5vdrf"]
-[ext_resource type="Texture2D" uid="uid://bu2hwxo8y70dg" path="res://Assets/sprites/items/sphere_energy.png" id="1_6dbpa"]
+[ext_resource type="Texture2D" uid="uid://bu2hwxo8y70dg" path="res://assets/sprites/items/sphere_energy.png" id="1_6dbpa"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_frimx"]
 
 [resource]

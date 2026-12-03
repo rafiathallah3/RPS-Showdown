@@ -15,22 +15,22 @@ const BG_KOTA: Texture2D = preload("res://assets/ui/main_menu/bg.png")
 
 
 func _ready() -> void:
-	get_tree().node_added.connect(_cekNode)
+	get_tree().node_added.connect(_cek_node)
 	# scene pertama (intro) bisa sudah dimuat sebelum autoload ini siap -> cek juga scene yang sedang terbuka
-	_cekSceneSekarang.call_deferred()
+	_cek_scene_sekarang.call_deferred()
 
 
-func _cekSceneSekarang() -> void:
+func _cek_scene_sekarang() -> void:
 	var s := get_tree().current_scene
 	if s:
-		_cekNode(s)
+		_cek_node(s)
 
 
-func _cekNode(n: Node) -> void:
+func _cek_node(n: Node) -> void:
 	if n.scene_file_path == SCENE_MENU:
 		_pasang.call_deferred(n)
 	elif n.scene_file_path == SCENE_INTRO:
-		_pasangIntro.call_deferred(n)
+		_pasang_intro.call_deferred(n)
 
 
 func _pasang(menu: Node) -> void:
@@ -51,26 +51,26 @@ func _pasang(menu: Node) -> void:
 
 ## Intro: frame idle (judul + PRESS ANY BUTTON) memakai kota yang sama dengan bg.png.
 ## Lapisan ditaruh di dalam "Stage" (ikut skala intro) dan baru muncul setelah animasi intro selesai.
-func _pasangIntro(intro: Node) -> void:
+func _pasang_intro(intro: Node) -> void:
 	if not is_instance_valid(intro) or intro.has_node("Stage/LatarAnimasi"):
 		return
 	var panggung := intro.get_node_or_null("Stage") as Control
-	var sheetIdle = intro.get("sheetIdle")
-	if panggung == null or not (sheetIdle is Texture2D):
+	var sheet_idle: Variant = intro.get("sheetIdle")
+	if panggung == null or not (sheet_idle is Texture2D):
 		return
 	var lapisan := LapisanLatar.new()
 	lapisan.name = "LatarAnimasi"
 	lapisan.size = Vector2(BG_KOTA.get_width(), BG_KOTA.get_height())
-	var durasiIdle = intro.get("DURASI_IDLE")
-	var jumlahFrame: int = durasiIdle.size() if durasiIdle is Array else 0
-	lapisan.siapkan(BG_KOTA, _topengJudul(sheetIdle, BG_KOTA, jumlahFrame))
+	var durasi_idle: Variant = intro.get("DURASI_IDLE")
+	var jumlah_frame: int = durasi_idle.size() if durasi_idle is Array else 0
+	lapisan.siapkan(BG_KOTA, _topeng_judul(sheet_idle, BG_KOTA, jumlah_frame))
 	lapisan.visible = false
 	lapisan.syaratTampil = func() -> bool: return is_instance_valid(intro) and intro.get("_fase") != "intro"
 	panggung.add_child(lapisan)
 
 
 ## Pixel yang berbeda dari bg.png di salah satu frame idle = judul / tulisan -> jangan ditimpa.
-func _topengJudul(sheet: Texture2D, latar: Texture2D, jumlahFrame: int = 0) -> PackedByteArray:
+func _topeng_judul(sheet: Texture2D, latar: Texture2D, jumlah_frame: int = 0) -> PackedByteArray:
 	var img := sheet.get_image()
 	var bg := latar.get_image()
 	if img.is_compressed(): img.decompress()
@@ -81,9 +81,9 @@ func _topengJudul(sheet: Texture2D, latar: Texture2D, jumlahFrame: int = 0) -> P
 	hasil.resize(w * h)
 	var kolom: int = floori(float(img.get_width()) / w)
 	var maks: int = kolom * floori(float(img.get_height()) / h)
-	if jumlahFrame <= 0 or jumlahFrame > maks:
-		jumlahFrame = maks
-	for i in jumlahFrame:                  # slot kosong di sheet (transparan) tidak ikut dihitung
+	if jumlah_frame <= 0 or jumlah_frame > maks:
+		jumlah_frame = maks
+	for i in jumlah_frame:                  # slot kosong di sheet (transparan) tidak ikut dihitung
 		var fx: int = i % kolom
 		var fy: int = floori(float(i) / kolom)
 		if img.get_pixel(fx * w, fy * h).a < 0.5:
@@ -334,7 +334,11 @@ class LapisanLatar extends TextureRect:
 			var cx: float = g["pos"].x
 			var cy: float = g["pos"].y
 			for y in range(int(cy - r), int(cy + r) + 1):
+				if y < 0 or y >= _h:
+					continue
 				for x in range(int(cx - r), int(cx + r) + 1):
+					if x < 0 or x >= _w:
+						continue
 					var dd := Vector2(x - cx, (y - cy) * 1.2).length() / r
 					if dd >= 1.0:
 						continue

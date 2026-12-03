@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://w25274qegpn0"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_0lyfm"]
-[ext_resource type="Texture2D" uid="uid://cf5bjgyl6b1w" path="res://Assets/sprites/items/maliks_necklace.png" id="1_xbvji"]
+[ext_resource type="Texture2D" uid="uid://cf5bjgyl6b1w" path="res://assets/sprites/items/maliks_necklace.png" id="1_xbvji"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_mv7ii"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/items/maliks_necklace_idle_sheet.png" id="idle_sheet_tex"]

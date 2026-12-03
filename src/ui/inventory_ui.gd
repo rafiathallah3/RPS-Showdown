@@ -45,6 +45,8 @@ var _hovered_item: ItemData = null
 
 var _previous_focus: Control = null
 var _slot_buttons: Dictionary = {}  # "section:index" -> Button
+var _slot_icons: Dictionary = {}    # "section:index" -> TextureRect
+var _style_cache: Dictionary = {}
 var _pop_tween: Tween = null
 
 # UI node references
@@ -74,17 +76,18 @@ var _cursor_icon: TextureRect
 
 func _ready() -> void:
 	visible = false
+	set_process(false)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
-	GameState.inventory_changed.connect(_on_inventory_changed)
+	GameState.inventory_berubah.connect(_on_inventory_changed)
 	if Bahasa.has_signal("bahasa_berganti"):
 		Bahasa.bahasa_berganti.connect(_on_language_changed)
 
 
 func _exit_tree() -> void:
-	if GameState.inventory_changed.is_connected(_on_inventory_changed):
-		GameState.inventory_changed.disconnect(_on_inventory_changed)
+	if GameState.inventory_berubah.is_connected(_on_inventory_changed):
+		GameState.inventory_berubah.disconnect(_on_inventory_changed)
 	if Bahasa.has_signal("bahasa_berganti") and Bahasa.bahasa_berganti.is_connected(_on_language_changed):
 		Bahasa.bahasa_berganti.disconnect(_on_language_changed)
 
@@ -123,9 +126,10 @@ func open_inventory() -> void:
 	_selected_section = ""
 	_selected_index = -1
 	visible = true
+	set_process(true)
 	_refresh_all_slots()
 	_refresh_inspector()
-	_play_pop_in()
+	_play_pop_in.call_deferred()
 
 	var first_btn: Button = _slot_buttons.get("stash:0", null)
 	if first_btn != null:
@@ -138,6 +142,7 @@ func close_inventory() -> void:
 	_clear_held()
 	is_open = false
 	visible = false
+	set_process(false)
 	if _previous_focus != null and is_instance_valid(_previous_focus):
 		_previous_focus.grab_focus()
 	_previous_focus = null
@@ -334,7 +339,7 @@ func _build_ui() -> void:
 	# Use Item button (Map mode only, e.g. Recon Lens)
 	_use_button = Button.new()
 	_use_button.custom_minimum_size = Vector2(0, 32)
-	_use_button.focus_mode = Control.FOCUS_NONE
+	_use_button.focus_mode = Control.FOCUS_ALL
 	_use_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_use_button.add_theme_font_override("font", PIXEL_FONT)
 	_use_button.add_theme_font_size_override("font_size", 12)
@@ -427,7 +432,7 @@ func _on_slot_gui_input(event: InputEvent, section: String, index: int) -> void:
 
 
 func _handle_left_click(section: String, index: int) -> void:
-	var clicked_item := GameState.get_slot_item(section, index)
+	var clicked_item := GameState.ambil_item_slot(section, index)
 	_selected_section = section
 	_selected_index = index
 
@@ -443,7 +448,7 @@ func _handle_left_click(section: String, index: int) -> void:
 		if _held_section == section and _held_index == index:
 			_clear_held()
 		else:
-			if GameState.swap_slots(_held_section, _held_index, section, index):
+			if GameState.tukar_slot(_held_section, _held_index, section, index):
 				_clear_held()
 			else:
 				status_message.emit(tr("INCOMPATIBLE SLOT"))
@@ -453,10 +458,10 @@ func _handle_left_click(section: String, index: int) -> void:
 
 
 func _handle_quick_equip(section: String, index: int) -> void:
-	var item := GameState.get_slot_item(section, index)
+	var item := GameState.ambil_item_slot(section, index)
 	if item == null:
 		return
-	if not GameState.quick_toggle_equip(section, index):
+	if not GameState.cepat_toggle_equip(section, index):
 		var msg := tr("STASH FULL")
 		if section == "stash":
 			msg = tr("PASSIVE SLOTS FULL") if item.is_passive() else tr("EQUIPPED SLOTS FULL")
@@ -478,8 +483,8 @@ func _on_use_button_pressed() -> void:
 	var idx := _held_index if _held_item != null else _selected_index
 	if sec == "" or idx < 0:
 		return
-	var item := GameState.get_slot_item(sec, idx)
-	if item == null or not GameState.is_reveal_item(item):
+	var item := GameState.ambil_item_slot(sec, idx)
+	if item == null or not GameState.adalah_item_reveal(item):
 		return
 	_clear_held()
 	close_inventory()
@@ -507,7 +512,7 @@ func _on_backdrop_gui_input(event: InputEvent) -> void:
 func _drop_held_item() -> void:
 	if not allow_drop or _held_item == null:
 		return
-	var dropped := GameState.remove_slot_item(_held_section, _held_index)
+	var dropped := GameState.hapus_item_slot(_held_section, _held_index)
 	_clear_held()
 	_refresh_all_slots()
 	_refresh_inspector()
@@ -527,7 +532,7 @@ func _clear_held() -> void:
 
 
 func _on_slot_hovered(section: String, index: int) -> void:
-	_hovered_item = GameState.get_slot_item(section, index)
+	_hovered_item = GameState.ambil_item_slot(section, index)
 	_refresh_inspector()
 
 
@@ -560,7 +565,7 @@ func _update_static_texts() -> void:
 
 
 func _refresh_all_slots() -> void:
-	var holding_map := _held_item != null and (_held_item.is_map_only() or GameState.is_reveal_item(_held_item))
+	var holding_map := _held_item != null and (_held_item.is_map_only() or GameState.adalah_item_reveal(_held_item))
 	var holding_active := _held_item != null and not holding_map and not _held_item.is_passive()
 	var holding_passive := _held_item != null and not holding_map and _held_item.is_passive()
 
@@ -579,8 +584,11 @@ func _refresh_section(section: String, count: int, base_bg: Color, highlight_tar
 		var btn: Button = _slot_buttons.get(key, null)
 		if btn == null:
 			continue
-		var item := GameState.get_slot_item(section, i)
-		var icon_rect: TextureRect = btn.get_node("ItemIcon")
+		var item := GameState.ambil_item_slot(section, i)
+		var icon_rect: TextureRect = _slot_icons.get(key, null)
+		if icon_rect == null:
+			icon_rect = btn.get_node("ItemIcon")
+			_slot_icons[key] = icon_rect
 		var is_held_source := (_held_item != null and _held_section == section and _held_index == i)
 
 		if item != null:
@@ -616,7 +624,7 @@ func _refresh_inspector() -> void:
 	if item == null:
 		item = _held_item
 	if item == null and _selected_section != "":
-		item = GameState.get_slot_item(_selected_section, _selected_index)
+		item = GameState.ambil_item_slot(_selected_section, _selected_index)
 
 	if _drop_button != null:
 		_drop_button.visible = allow_drop
@@ -639,7 +647,7 @@ func _refresh_inspector() -> void:
 
 	var disp_name := item.display_name.strip_edges()
 	if disp_name == "":
-		disp_name = GameState.get_item_name(item)
+		disp_name = GameState.ambil_nama_item(item)
 	_item_name_label.text = disp_name.to_upper()
 	_item_name_label.add_theme_color_override("font_color", COL_GOLD)
 
@@ -649,7 +657,7 @@ func _refresh_inspector() -> void:
 	_tier_badge.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_WARM, tier_col.darkened(0.2), 2, 2, 4))
 
 	_type_badge.visible = true
-	if item.is_map_only() or GameState.is_reveal_item(item):
+	if item.is_map_only() or GameState.adalah_item_reveal(item):
 		_type_label.text = tr("MAP ONLY")
 		_type_label.add_theme_color_override("font_color", Color("#4ea8de"))
 		_type_badge.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_WARM, Color("#4ea8de").darkened(0.3), 2, 2, 4))
@@ -667,8 +675,8 @@ func _refresh_inspector() -> void:
 
 	var active_sec := _held_section if _held_item != null else _selected_section
 	var active_idx := _held_index if _held_item != null else _selected_index
-	var selected_item := GameState.get_slot_item(active_sec, active_idx) if active_sec != "" else null
-	_use_button.visible = map_mode and selected_item != null and GameState.is_reveal_item(selected_item)
+	var selected_item := GameState.ambil_item_slot(active_sec, active_idx) if active_sec != "" else null
+	_use_button.visible = map_mode and selected_item != null and GameState.adalah_item_reveal(selected_item)
 
 
 func _style_drop_button(active: bool) -> void:
@@ -710,6 +718,9 @@ func _make_panel_style(
 	atas: int = 8,
 	margin: int = 16
 ) -> StyleBoxFlat:
+	var kunci := "%s|%s|%d|%d|%d" % [isi.to_html(true), tepi.to_html(true), lebar, atas, margin]
+	if _style_cache.has(kunci):
+		return _style_cache[kunci]
 	var g := StyleBoxFlat.new()
 	g.bg_color = isi
 	g.border_color = tepi
@@ -719,4 +730,5 @@ func _make_panel_style(
 	if margin > 0:
 		g.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
 		g.shadow_offset = Vector2(6, 6)
+	_style_cache[kunci] = g
 	return g

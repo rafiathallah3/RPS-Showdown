@@ -1,6 +1,6 @@
 extends Control
-
-enum Choice { ROCK, PAPER, SCISSORS }
+## Controller scene duel RPS (src/combat/fighting.tscn).
+## Aturan & state machine ada di CombatRules; katalog item di CombatItemCatalog.
 
 @export var max_hp: int = 5
 @export var round_time: int = 5
@@ -8,483 +8,359 @@ enum Choice { ROCK, PAPER, SCISSORS }
 @export var hourglass_bonus_time: int = 3
 @export var item_anim_fps: float = 8.0
 
-const ICON_ROCK: Texture2D = preload("res://assets/ui/combat/icon_rock.png")
-const ICON_PAPER: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
-const ICON_SCISSORS: Texture2D = preload("res://assets/ui/combat/icon_scissors.png")
-const ICON_UNKNOWN: Texture2D = preload("res://assets/ui/combat/icon_unknown.png")
+const IKON_BATU: Texture2D = preload("res://assets/ui/combat/icon_rock.png")
+const IKON_KERTAS: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
+const IKON_GUNTING: Texture2D = preload("res://assets/ui/combat/icon_scissors.png")
+const IKON_TIDAK_DIKETAHUI: Texture2D = preload("res://assets/ui/combat/icon_unknown.png")
 
-const ARM_SETS: Dictionary = {
+const SET_LENGAN: Dictionary = {
 	"iman": {
-		Choice.ROCK: preload("res://assets/sprites/Iman_Rock.png"),
-		Choice.PAPER: preload("res://assets/sprites/Iman_Paper.png"),
-		Choice.SCISSORS: preload("res://assets/sprites/Iman_Scissor.png"),
+		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Iman_Rock.png"),
+		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Iman_Paper.png"),
+		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Iman_Scissor.png"),
 	},
 	"valentine": {
-		Choice.ROCK: preload("res://assets/sprites/Valentine_Rock.png"),
-		Choice.PAPER: preload("res://assets/sprites/Valentine_Paper.png"),
-		Choice.SCISSORS: preload("res://assets/sprites/Valentine_Scissor.png"),
+		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Valentine_Rock.png"),
+		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Valentine_Paper.png"),
+		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Valentine_Scissor.png"),
 	},
 	"cataclysm": {
-		Choice.ROCK: preload("res://assets/sprites/Cataclysm_Rock.png"),
-		Choice.PAPER: preload("res://assets/sprites/Cataclysm_Paper.png"),
-		Choice.SCISSORS: preload("res://assets/sprites/Cataclysm_Scissors.png"),
+		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Cataclysm_Rock.png"),
+		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Cataclysm_Paper.png"),
+		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Cataclysm_Scissors.png"),
 	},
 }
 
-const TEX_BAT: Texture2D = preload("res://assets/sprites/items/baseball_bat.png")
-const TEX_HOURGLASS: Texture2D = preload("res://assets/sprites/items/broken_hourglass.png")
-const TEX_ESTEH: Texture2D = preload("res://assets/sprites/items/es_teh_manis.png")
-const TEX_LETTER: Texture2D = preload("res://assets/sprites/items/expired_love_letter.png")
-const TEX_KNIFE: Texture2D = preload("res://assets/sprites/items/rusted_knife.png")
-
-const SHEET_BAT: Texture2D = preload("res://assets/sprites/items/baseball_bat_idle_sheet.png")
-const SHEET_HOURGLASS: Texture2D = preload("res://assets/sprites/items/broken_hourglass_idle_sheet.png")
-const SHEET_KNIFE: Texture2D = preload("res://assets/sprites/items/rusted_knife_sheet.png")
-
 const ItemUseFx := preload("res://src/combat/item_use_fx.gd")
 const SHADER_SLOT_DISSOLVE: Shader = preload("res://shaders/slot_dissolve.gdshader")
-
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
 
-# Palette (Isaac / Mewgenics dark post-apocalyptic wasteland)
-const COL_BG_IRON := Color(0.095, 0.082, 0.105, 0.96)
-const COL_BG_SLOT := Color(0.13, 0.11, 0.135, 1.0)
-const COL_BG_SLOT_HOVER := Color(0.20, 0.16, 0.18, 1.0)
-const COL_BG_SLOT_ACTIVE := Color(0.29, 0.12, 0.13, 1.0)
-const COL_BG_SLOT_USED := Color(0.07, 0.065, 0.075, 0.85)
-const COL_BORDER_RUST := Color(0.38, 0.25, 0.21, 1.0)
-const COL_BORDER_BONE := Color(0.84, 0.77, 0.61, 1.0)
-const COL_BORDER_BLOOD := Color(0.78, 0.16, 0.18, 1.0)
-const COL_BORDER_AMBER := Color(0.86, 0.60, 0.16, 1.0)
-const COL_BORDER_USED := Color(0.22, 0.19, 0.22, 1.0)
-const COL_HP_PLAYER_FULL := Color(0.76, 0.15, 0.17, 1.0)
-const COL_HP_ENEMY_FULL := Color(0.82, 0.56, 0.14, 1.0)
-const COL_HP_EMPTY := Color(0.14, 0.12, 0.14, 1.0)
-const COL_TEXT_BONE := Color(0.91, 0.85, 0.71, 1.0)
-const COL_TEXT_MUTED := Color(0.55, 0.50, 0.46, 1.0)
-const COL_TEXT_BLOOD := Color(0.92, 0.22, 0.22, 1.0)
-const COL_TEXT_AMBER := Color(0.95, 0.72, 0.24, 1.0)
-const COL_TEXT_HEAL := Color(0.45, 0.84, 0.48, 1.0)
-const COL_ARM_ENEMY := Color(0.48, 0.36, 0.40, 1.0)
+# Palet warna wasteland
+const WARNA_BG_SLOT := Color(0.13, 0.11, 0.135, 1.0)
+const WARNA_BG_SLOT_HOVER := Color(0.20, 0.16, 0.18, 1.0)
+const WARNA_BG_SLOT_AKTIF := Color(0.29, 0.12, 0.13, 1.0)
+const WARNA_BG_SLOT_TERPAKAI := Color(0.07, 0.065, 0.075, 0.85)
+const WARNA_TEPI_KARAT := Color(0.38, 0.25, 0.21, 1.0)
+const WARNA_TEPI_TULANG := Color(0.84, 0.77, 0.61, 1.0)
+const WARNA_TEPI_DARAH := Color(0.78, 0.16, 0.18, 1.0)
+const WARNA_TEPI_AMBER := Color(0.86, 0.60, 0.16, 1.0)
+const WARNA_TEPI_TERPAKAI := Color(0.22, 0.19, 0.22, 1.0)
+const WARNA_HP_PEMAIN_ISI := Color(0.76, 0.15, 0.17, 1.0)
+const WARNA_HP_LAWAN_ISI := Color(0.82, 0.56, 0.14, 1.0)
+const WARNA_HP_KOSONG := Color(0.14, 0.12, 0.14, 1.0)
+const WARNA_TEKS_TULANG := Color(0.91, 0.85, 0.71, 1.0)
+const WARNA_TEKS_REDUP := Color(0.55, 0.50, 0.46, 1.0)
+const WARNA_TEKS_DARAH := Color(0.92, 0.22, 0.22, 1.0)
+const WARNA_TEKS_AMBER := Color(0.95, 0.72, 0.24, 1.0)
+const WARNA_TEKS_HEAL := Color(0.45, 0.84, 0.48, 1.0)
+const WARNA_LENGAN_LAWAN := Color(0.48, 0.36, 0.40, 1.0)
 
-@onready var arena_bg: ColorRect = $ArenaBackground
-@onready var main_layout: Control = $MainLayout
-@onready var player_name_label: Label = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/PlayerNameLabel
-@onready var player_hp_value: Label = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/PlayerHPValue
-@onready var player_hp_bar: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPBar
-@onready var enemy_name_label: Label = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader/EnemyNameLabel
-@onready var enemy_hp_value: Label = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader/EnemyHPValue
-@onready var enemy_hp_bar: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPBar
+@onready var latar_arena: ColorRect = $ArenaBackground
+@onready var layout_utama: Control = $MainLayout
+@onready var label_nama_pemain: Label = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/PlayerNameLabel
+@onready var nilai_hp_pemain: Label = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/PlayerHPValue
+@onready var bar_hp_pemain: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPBar
+@onready var label_nama_lawan: Label = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader/EnemyNameLabel
+@onready var nilai_hp_lawan: Label = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader/EnemyHPValue
+@onready var bar_hp_lawan: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPBar
 
-@onready var countdown_panel: PanelContainer = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel
-@onready var round_label: Label = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox/RoundLabel
-@onready var countdown_label: Label = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox/CountdownLabel
+@onready var panel_hitung_mundur: PanelContainer = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel
+@onready var label_ronde: Label = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox/RoundLabel
+@onready var label_hitung_mundur: Label = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox/CountdownLabel
 
-@onready var arena_stage: Control = $MainLayout/ArenaStage
-@onready var player_arm: TextureRect = $MainLayout/ArenaStage/PlayerArm
-@onready var player_outline: TextureRect = $MainLayout/ArenaStage/PlayerArm/PlayerOutline
-@onready var enemy_arm: TextureRect = $MainLayout/ArenaStage/EnemyArm
-@onready var enemy_outline: TextureRect = $MainLayout/ArenaStage/EnemyArm/EnemyOutline
-@onready var player_reveal_card: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard
-@onready var player_reveal_icon: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/Icon
-@onready var player_reveal_label: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/MoveLabel
-@onready var enemy_reveal_card: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard
-@onready var enemy_reveal_icon: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox/Icon
-@onready var enemy_reveal_label: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox/MoveLabel
-@onready var result_banner: Label = $MainLayout/ArenaStage/CenterClash/ResultBanner
-@onready var item_status_label: Label = $MainLayout/ArenaStage/CenterClash/ItemStatusLabel
-@onready var peek_badge: Label = $MainLayout/ArenaStage/CenterClash/PeekBadge
+@onready var panggung_arena: Control = $MainLayout/ArenaStage
+@onready var lengan_pemain: TextureRect = $MainLayout/ArenaStage/PlayerArm
+@onready var outline_pemain: TextureRect = $MainLayout/ArenaStage/PlayerArm/PlayerOutline
+@onready var lengan_lawan: TextureRect = $MainLayout/ArenaStage/EnemyArm
+@onready var outline_lawan: TextureRect = $MainLayout/ArenaStage/EnemyArm/EnemyOutline
+@onready var kartu_reveal_pemain: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard
+@onready var ikon_reveal_pemain: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/Icon
+@onready var label_reveal_pemain: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/PlayerRevealCard/CardMargin/CardVBox/MoveLabel
+@onready var kartu_reveal_lawan: PanelContainer = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard
+@onready var ikon_reveal_lawan: TextureRect = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox/Icon
+@onready var label_reveal_lawan: Label = $MainLayout/ArenaStage/CenterClash/RevealRow/EnemyRevealCard/CardMargin/CardVBox/MoveLabel
+@onready var banner_hasil: Label = $MainLayout/ArenaStage/CenterClash/ResultBanner
+@onready var label_status_item: Label = $MainLayout/ArenaStage/CenterClash/ItemStatusLabel
+@onready var badge_intip: Label = $MainLayout/ArenaStage/CenterClash/PeekBadge
 
-@onready var rock_button: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/RockButton
-@onready var paper_button: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/PaperButton
-@onready var scissors_button: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/ScissorsButton
-@onready var inventory_row: HBoxContainer = $MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow
+@onready var tombol_batu: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/RockButton
+@onready var tombol_kertas: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/PaperButton
+@onready var tombol_gunting: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/ScissorsButton
+@onready var baris_inventory: HBoxContainer = $MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow
 
-@onready var match_over_overlay: ColorRect = $MatchOverOverlay
-@onready var match_over_title: Label = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/MatchOverTitle
-@onready var match_over_sub: Label = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/MatchOverSub
-@onready var primary_action_btn: Button = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/PrimaryActionButton
-@onready var secondary_action_btn: Button = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/SecondaryActionButton
+@onready var overlay_selesai: ColorRect = $MatchOverOverlay
+@onready var judul_selesai: Label = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/MatchOverTitle
+@onready var subjudul_selesai: Label = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/MatchOverSub
+@onready var tombol_aksi_utama: Button = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/PrimaryActionButton
+@onready var tombol_aksi_sekunder: Button = $MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/SecondaryActionButton
 
-@onready var round_timer: Timer = $RoundTimer
-@onready var reset_timer: Timer = $ResetTimer
+@onready var timer_ronde: Timer = $RoundTimer
+@onready var timer_reset: Timer = $ResetTimer
 
-var player_hp: int = 5
-var enemy_hp: int = 5
-var round_number: int = 1
-var player_choice: int = -1
-var enemy_choice: int = -1
-var double_damage_active: bool = false
-var bleed_armed: bool = false
-var enemy_bleed_stacks: int = 0
-var match_finished: bool = false
-var player_won: bool = false
+var aturan := CombatRules.new()
+var slot_item: Array[Dictionary] = []
+var item_beranimasi: Array[Dictionary] = []
 
-var item_slots: Array[Dictionary] = []
-var animated_items: Array[Dictionary] = []
+var _waktu_berjalan: float = 0.0
+var _intensitas_guncang: float = 0.0
+var _peluruhan_guncang: float = 28.0
+var _kilat_damage: float = 0.0
+var _offset_lengan_pemain: Vector2 = Vector2.ZERO
+var _offset_lengan_lawan: Vector2 = Vector2.ZERO
+var _rotasi_lengan_pemain: float = 0.0
+var _rotasi_lengan_lawan: float = 0.0
+var _fase_ayun: float = 0.0
+var _kecepatan_ayun: float = 4.5
+var _amplitudo_ayun: float = 0.0
+var _tween_lengan: Tween = null
+var _tween_hit: Tween = null
+var _generasi_match: int = 0
+var _detik_terakhir: int = -1
+var _posisi_dasar_lengan_pemain: Vector2 = Vector2.ZERO
+var _posisi_dasar_lengan_lawan: Vector2 = Vector2.ZERO
+var _lengan_siap: bool = false
 
-var _elapsed: float = 0.0
-var _shake_intensity: float = 0.0
-var _shake_decay: float = 28.0
-var _damage_flash: float = 0.0
-var _player_arm_offset: Vector2 = Vector2.ZERO
-var _enemy_arm_offset: Vector2 = Vector2.ZERO
-var _player_arm_rot_deg: float = 0.0
-var _enemy_arm_rot_deg: float = 0.0
-var _bob_phase: float = 0.0
-var _current_bob_speed: float = 4.5
-var _current_bob_amp: float = 0.0
-var _intro_playing: bool = false
-var _throw_playing: bool = false
-var _round_transitioning: bool = false
-var _arm_tween: Tween = null
-var _player_arm_base_pos: Vector2 = Vector2.ZERO
-var _enemy_arm_base_pos: Vector2 = Vector2.ZERO
-var _arms_initialized: bool = false
+var _tombol_pilihan: Array[Button] = []
+var _segmen_hp_pemain: Array[Panel] = []
+var _segmen_hp_lawan: Array[Panel] = []
+var _set_lengan_pemain: Dictionary = SET_LENGAN["iman"]
+var _set_lengan_lawan: Dictionary = SET_LENGAN["cataclysm"]
 
-var _choice_buttons: Array[Button] = []
-var _player_hp_segments: Array[Panel] = []
-var _enemy_hp_segments: Array[Panel] = []
-var _player_arm_set: Dictionary = ARM_SETS["iman"]
-var _enemy_arm_set: Dictionary = ARM_SETS["cataclysm"]
+var _sb_hp_pemain_isi: StyleBoxFlat
+var _sb_hp_lawan_isi: StyleBoxFlat
+var _sb_hp_kosong: StyleBoxFlat
+var _sb_pilihan_normal: StyleBoxFlat
+var _sb_pilihan_dipilih: StyleBoxFlat
 
 
 func _ready() -> void:
-	_choice_buttons = [rock_button, paper_button, scissors_button]
-	rock_button.pressed.connect(_on_choice_pressed.bind(Choice.ROCK))
-	paper_button.pressed.connect(_on_choice_pressed.bind(Choice.PAPER))
-	scissors_button.pressed.connect(_on_choice_pressed.bind(Choice.SCISSORS))
+	_sb_hp_pemain_isi = _buat_gaya_kotak(WARNA_HP_PEMAIN_ISI, WARNA_TEPI_TULANG, 2, 1)
+	_sb_hp_lawan_isi = _buat_gaya_kotak(WARNA_HP_LAWAN_ISI, WARNA_TEPI_TULANG, 2, 1)
+	_sb_hp_kosong = _buat_gaya_kotak(WARNA_HP_KOSONG, WARNA_TEPI_TERPAKAI, 2, 1)
+	_sb_pilihan_normal = _buat_gaya_kotak(WARNA_BG_SLOT, WARNA_TEPI_KARAT, 3, 2)
+	_sb_pilihan_dipilih = _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 3, 2)
 
-	primary_action_btn.pressed.connect(_on_primary_action_pressed)
-	secondary_action_btn.pressed.connect(_on_secondary_action_pressed)
+	_tombol_pilihan = [tombol_batu, tombol_kertas, tombol_gunting]
+	tombol_batu.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.BATU))
+	tombol_kertas.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.KERTAS))
+	tombol_gunting.pressed.connect(_saat_pilihan_ditekan.bind(CombatRules.Pilihan.GUNTING))
 
-	round_timer.one_shot = true
-	round_timer.timeout.connect(_on_round_timer_timeout)
-	reset_timer.one_shot = true
-	reset_timer.timeout.connect(_on_reset_timer_timeout)
+	tombol_aksi_utama.pressed.connect(_saat_aksi_utama_ditekan)
+	tombol_aksi_sekunder.pressed.connect(_saat_aksi_sekunder_ditekan)
 
-	_build_hp_bars()
-	_style_choice_buttons()
-	_build_inventory_slots()
+	timer_ronde.one_shot = true
+	timer_ronde.timeout.connect(_saat_timer_ronde_habis)
+	timer_reset.one_shot = true
+	timer_reset.timeout.connect(_saat_timer_reset_habis)
 
-	get_viewport().size_changed.connect(_cache_arm_positions)
-	call_deferred("_cache_arm_positions")
+	_bangun_bar_hp()
+	_atur_gaya_tombol_pilihan()
 
-	start_match()
+	get_viewport().size_changed.connect(_simpan_posisi_lengan)
+	_simpan_posisi_lengan.call_deferred()
+
+	mulai_pertandingan()
 
 
-func _cache_arm_positions() -> void:
-	if not is_instance_valid(player_arm) or not is_instance_valid(enemy_arm):
+func _exit_tree() -> void:
+	var vp := get_viewport()
+	if vp != null and vp.size_changed.is_connected(_simpan_posisi_lengan):
+		vp.size_changed.disconnect(_simpan_posisi_lengan)
+
+
+func _simpan_posisi_lengan() -> void:
+	if not is_instance_valid(lengan_pemain) or not is_instance_valid(lengan_lawan):
 		return
-	var stage_size: Vector2 = arena_stage.size
-	if stage_size.x <= 10.0 or stage_size.y <= 10.0:
+	var ukuran_panggung: Vector2 = panggung_arena.size
+	if ukuran_panggung.x <= 10.0 or ukuran_panggung.y <= 10.0:
 		return
-	var arm_h: float = clampf(stage_size.y * 0.58, 130.0, 210.0)
-	var arm_w: float = arm_h * 2.0
-	player_arm.size = Vector2(arm_w, arm_h)
-	enemy_arm.size = Vector2(arm_w, arm_h)
-	player_arm.pivot_offset = Vector2(0.0, arm_h * 0.55)
-	enemy_arm.pivot_offset = Vector2(arm_w, arm_h * 0.55)
-	var center_y: float = (stage_size.y - arm_h) * 0.62
-	_player_arm_base_pos = Vector2(-arm_w * 0.12, center_y)
-	_enemy_arm_base_pos = Vector2(stage_size.x - arm_w * 0.88, center_y)
-	player_arm.position = _player_arm_base_pos + _player_arm_offset
-	enemy_arm.position = _enemy_arm_base_pos + _enemy_arm_offset
-	player_arm.rotation_degrees = _player_arm_rot_deg
-	enemy_arm.rotation_degrees = _enemy_arm_rot_deg
-	_arms_initialized = true
+	var tinggi_lengan: float = clampf(ukuran_panggung.y * 0.58, 130.0, 210.0)
+	var lebar_lengan: float = tinggi_lengan * 2.0
+	lengan_pemain.size = Vector2(lebar_lengan, tinggi_lengan)
+	lengan_lawan.size = Vector2(lebar_lengan, tinggi_lengan)
+	lengan_pemain.pivot_offset = Vector2(0.0, tinggi_lengan * 0.55)
+	lengan_lawan.pivot_offset = Vector2(lebar_lengan, tinggi_lengan * 0.55)
+	var tengah_y: float = (ukuran_panggung.y - tinggi_lengan) * 0.62
+	_posisi_dasar_lengan_pemain = Vector2(-lebar_lengan * 0.12, tengah_y)
+	_posisi_dasar_lengan_lawan = Vector2(ukuran_panggung.x - lebar_lengan * 0.88, tengah_y)
+	lengan_pemain.position = _posisi_dasar_lengan_pemain + _offset_lengan_pemain
+	lengan_lawan.position = _posisi_dasar_lengan_lawan + _offset_lengan_lawan
+	lengan_pemain.rotation_degrees = _rotasi_lengan_pemain
+	lengan_lawan.rotation_degrees = _rotasi_lengan_lawan
+	_lengan_siap = true
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if match_finished or _intro_playing or _throw_playing or _round_transitioning or round_timer.is_stopped():
+	if not aturan.bisa_terima_input():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_1, KEY_KP_1:
-				_on_choice_pressed(Choice.ROCK)
+				_saat_pilihan_ditekan(CombatRules.Pilihan.BATU)
 				get_viewport().set_input_as_handled()
 			KEY_2, KEY_KP_2:
-				_on_choice_pressed(Choice.PAPER)
+				_saat_pilihan_ditekan(CombatRules.Pilihan.KERTAS)
 				get_viewport().set_input_as_handled()
 			KEY_3, KEY_KP_3:
-				_on_choice_pressed(Choice.SCISSORS)
+				_saat_pilihan_ditekan(CombatRules.Pilihan.GUNTING)
 				get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
-	_elapsed += delta
+	_waktu_berjalan += delta
 
-	# Update countdown readout & urgency styling
-	if not round_timer.is_stopped():
-		var left: float = round_timer.time_left
-		countdown_label.text = str(int(ceil(left)))
-		if left <= 2.0:
-			var pulse: float = 0.5 + 0.5 * sin(_elapsed * 22.0)
-			countdown_label.add_theme_color_override("font_color", COL_TEXT_BLOOD.lerp(COL_TEXT_BONE, pulse * 0.35))
-		else:
-			countdown_label.add_theme_color_override("font_color", COL_TEXT_BONE)
+	if aturan.fase == CombatRules.Fase.MEMILIH and not timer_ronde.is_stopped():
+		var sisa: float = timer_ronde.time_left
+		var detik_tampil: int = int(ceil(sisa))
+		if detik_tampil != _detik_terakhir:
+			_detik_terakhir = detik_tampil
+			label_hitung_mundur.text = str(detik_tampil)
+			if sisa > 2.0:
+				label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+		if sisa <= 2.0:
+			var denyut: float = 0.5 + 0.5 * sin(_waktu_berjalan * 22.0)
+			label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_DARAH.lerp(WARNA_TEKS_TULANG, denyut * 0.35))
 
-	# Animate item icon sheets
-	_update_item_animations(delta)
+	_perbarui_animasi_item(delta)
 
-	# Animate duel arms (smoothly accelerating countdown bobbing + intro/throw/reset tweens)
-	if _arms_initialized:
-		var target_bob_speed: float = 2.4
-		var target_bob_amp: float = 3.0
-		if _intro_playing or _throw_playing or _round_transitioning:
-			target_bob_amp = 0.0
-		elif not round_timer.is_stopped():
-			var total_time: float = maxf(float(round_time), 0.1)
-			var progress: float = clampf(1.0 - (round_timer.time_left / total_time), 0.0, 1.0)
-			var urgency: float = pow(progress, 1.65)
-			target_bob_speed = lerpf(4.5, 14.5, urgency)
-			target_bob_amp = lerpf(5.5, 10.5, urgency)
+	if _lengan_siap:
+		var target_kecepatan: float = 2.4
+		var target_amplitudo: float = 3.0
+		if aturan.fase in [CombatRules.Fase.INTRO, CombatRules.Fase.MELEMPAR, CombatRules.Fase.RESET]:
+			target_amplitudo = 0.0
+		elif aturan.fase == CombatRules.Fase.MEMILIH and not timer_ronde.is_stopped():
+			var total_waktu: float = maxf(float(round_time), 0.1)
+			var progres: float = clampf(1.0 - (timer_ronde.time_left / total_waktu), 0.0, 1.0)
+			var urgensi: float = pow(progres, 1.65)
+			target_kecepatan = lerpf(4.5, 14.5, urgensi)
+			target_amplitudo = lerpf(5.5, 10.5, urgensi)
 
-		var blend: float = clampf(delta * 6.5, 0.0, 1.0)
-		_current_bob_speed = lerpf(_current_bob_speed, target_bob_speed, blend)
-		_current_bob_amp = lerpf(_current_bob_amp, target_bob_amp, clampf(delta * 8.0, 0.0, 1.0))
-		_bob_phase += delta * _current_bob_speed
+		var campur: float = clampf(delta * 6.5, 0.0, 1.0)
+		_kecepatan_ayun = lerpf(_kecepatan_ayun, target_kecepatan, campur)
+		_amplitudo_ayun = lerpf(_amplitudo_ayun, target_amplitudo, clampf(delta * 8.0, 0.0, 1.0))
+		_fase_ayun += delta * _kecepatan_ayun
 
-		var bob_y: float = sin(_bob_phase) * _current_bob_amp
-		var enemy_bob_y: float = sin(_bob_phase + 0.6) * _current_bob_amp
-		player_arm.position = _player_arm_base_pos + _player_arm_offset + Vector2(0.0, bob_y)
-		enemy_arm.position = _enemy_arm_base_pos + _enemy_arm_offset + Vector2(0.0, enemy_bob_y)
-		player_arm.rotation_degrees = _player_arm_rot_deg
-		enemy_arm.rotation_degrees = _enemy_arm_rot_deg
+		var ayun_y: float = sin(_fase_ayun) * _amplitudo_ayun
+		var ayun_lawan_y: float = sin(_fase_ayun + 0.6) * _amplitudo_ayun
+		lengan_pemain.position = _posisi_dasar_lengan_pemain + _offset_lengan_pemain + Vector2(0.0, ayun_y)
+		lengan_lawan.position = _posisi_dasar_lengan_lawan + _offset_lengan_lawan + Vector2(0.0, ayun_lawan_y)
+		lengan_pemain.rotation_degrees = _rotasi_lengan_pemain
+		lengan_lawan.rotation_degrees = _rotasi_lengan_lawan
 
-	# Screen shake decay
-	if _shake_intensity > 0.1:
-		main_layout.position = Vector2(
-			randf_range(-_shake_intensity, _shake_intensity),
-			randf_range(-_shake_intensity, _shake_intensity)
+	if _intensitas_guncang > 0.1:
+		layout_utama.position = Vector2(
+			randf_range(-_intensitas_guncang, _intensitas_guncang),
+			randf_range(-_intensitas_guncang, _intensitas_guncang)
 		)
-		_shake_intensity = maxf(0.0, _shake_intensity - _shake_decay * delta)
-	elif main_layout.position != Vector2.ZERO:
-		main_layout.position = Vector2.ZERO
+		_intensitas_guncang = maxf(0.0, _intensitas_guncang - _peluruhan_guncang * delta)
+	elif layout_utama.position != Vector2.ZERO:
+		layout_utama.position = Vector2.ZERO
 
-	# Blood vignette shader decay
-	if _damage_flash > 0.001:
-		_damage_flash = maxf(0.0, _damage_flash - delta * 2.4)
-		var mat := arena_bg.material as ShaderMaterial
+	if _kilat_damage > 0.001:
+		_kilat_damage = maxf(0.0, _kilat_damage - delta * 2.4)
+		var mat := latar_arena.material as ShaderMaterial
 		if mat != null:
-			mat.set_shader_parameter("damage_flash", _damage_flash)
+			mat.set_shader_parameter("damage_flash", _kilat_damage)
 
 
-func _make_box_style(bg: Color, border: Color, border_w: int = 3, radius: int = 2) -> StyleBoxFlat:
+func _buat_gaya_kotak(bg: Color, tepi: Color, tebal_tepi: int = 3, radius: int = 2) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(border_w)
+	sb.border_color = tepi
+	sb.set_border_width_all(tebal_tepi)
 	sb.set_corner_radius_all(radius)
 	return sb
 
 
-func _build_hp_bars() -> void:
-	for child in player_hp_bar.get_children():
-		child.queue_free()
-	for child in enemy_hp_bar.get_children():
-		child.queue_free()
-	_player_hp_segments.clear()
-	_enemy_hp_segments.clear()
+func _bangun_bar_hp() -> void:
+	for anak in bar_hp_pemain.get_children():
+		anak.queue_free()
+	for anak in bar_hp_lawan.get_children():
+		anak.queue_free()
+	_segmen_hp_pemain.clear()
+	_segmen_hp_lawan.clear()
 
 	for i in range(max_hp):
-		var p_seg := Panel.new()
-		p_seg.custom_minimum_size = Vector2(36, 18)
-		p_seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		player_hp_bar.add_child(p_seg)
-		_player_hp_segments.append(p_seg)
+		var seg_p := Panel.new()
+		seg_p.custom_minimum_size = Vector2(36, 18)
+		seg_p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar_hp_pemain.add_child(seg_p)
+		_segmen_hp_pemain.append(seg_p)
 
-		var e_seg := Panel.new()
-		e_seg.custom_minimum_size = Vector2(36, 18)
-		e_seg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		enemy_hp_bar.add_child(e_seg)
-		_enemy_hp_segments.append(e_seg)
-
-
-func _update_hp_ui() -> void:
-	player_name_label.text = "YOU"
-	player_hp_value.text = "%d / %d" % [player_hp, max_hp]
-	var enemy_name: String = GameState.namaLawanAktif.to_upper() if GameState.namaLawanAktif != "" else "ENEMY"
-	enemy_name_label.text = enemy_name
-	enemy_hp_value.text = "%d / %d" % [enemy_hp, max_hp]
-
-	for i in range(_player_hp_segments.size()):
-		var filled: bool = i < player_hp
-		var bg: Color = COL_HP_PLAYER_FULL if filled else COL_HP_EMPTY
-		var border: Color = COL_BORDER_BONE if filled else COL_BORDER_USED
-		_player_hp_segments[i].add_theme_stylebox_override("panel", _make_box_style(bg, border, 2, 1))
-
-	for i in range(_enemy_hp_segments.size()):
-		# Fill from right to left for symmetrical duel tension
-		var filled: bool = (_enemy_hp_segments.size() - 1 - i) < enemy_hp
-		var bg: Color = COL_HP_ENEMY_FULL if filled else COL_HP_EMPTY
-		var border: Color = COL_BORDER_BONE if filled else COL_BORDER_USED
-		_enemy_hp_segments[i].add_theme_stylebox_override("panel", _make_box_style(bg, border, 2, 1))
+		var seg_l := Panel.new()
+		seg_l.custom_minimum_size = Vector2(36, 18)
+		seg_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar_hp_lawan.add_child(seg_l)
+		_segmen_hp_lawan.append(seg_l)
 
 
-func _style_choice_buttons() -> void:
-	var normal_sb := _make_box_style(COL_BG_SLOT, COL_BORDER_RUST, 3, 2)
-	var hover_sb := _make_box_style(COL_BG_SLOT_HOVER, COL_BORDER_BONE, 3, 2)
-	var pressed_sb := _make_box_style(COL_BG_SLOT_ACTIVE, COL_BORDER_BLOOD, 3, 2)
-	var disabled_sb := _make_box_style(COL_BG_SLOT_USED, COL_BORDER_USED, 2, 2)
+func _perbarui_ui_hp() -> void:
+	label_nama_pemain.text = tr("YOU")
+	nilai_hp_pemain.text = "%d / %d" % [aturan.hp_pemain, max_hp]
+	var nama_lawan: String = GameState.nama_lawan_aktif.to_upper() if GameState.nama_lawan_aktif != "" else tr("ENEMY")
+	label_nama_lawan.text = nama_lawan
+	nilai_hp_lawan.text = "%d / %d" % [aturan.hp_lawan, max_hp]
 
-	for btn in _choice_buttons:
-		btn.add_theme_stylebox_override("normal", normal_sb)
+	for i in range(_segmen_hp_pemain.size()):
+		var terisi: bool = i < aturan.hp_pemain
+		_segmen_hp_pemain[i].add_theme_stylebox_override("panel", _sb_hp_pemain_isi if terisi else _sb_hp_kosong)
+
+	for i in range(_segmen_hp_lawan.size()):
+		var terisi: bool = (_segmen_hp_lawan.size() - 1 - i) < aturan.hp_lawan
+		_segmen_hp_lawan[i].add_theme_stylebox_override("panel", _sb_hp_lawan_isi if terisi else _sb_hp_kosong)
+
+
+func _atur_gaya_tombol_pilihan() -> void:
+	var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_TULANG, 3, 2)
+	var pressed_sb := _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 3, 2)
+	var disabled_sb := _buat_gaya_kotak(WARNA_BG_SLOT_TERPAKAI, WARNA_TEPI_TERPAKAI, 2, 2)
+
+	for btn in _tombol_pilihan:
+		btn.add_theme_stylebox_override("normal", _sb_pilihan_normal)
 		btn.add_theme_stylebox_override("hover", hover_sb)
 		btn.add_theme_stylebox_override("pressed", pressed_sb)
 		btn.add_theme_stylebox_override("disabled", disabled_sb)
 		btn.add_theme_stylebox_override("focus", hover_sb)
-		btn.add_theme_color_override("font_color", COL_TEXT_BONE)
+		btn.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 		btn.add_theme_color_override("font_hover_color", Color.WHITE)
-		btn.add_theme_color_override("font_disabled_color", COL_TEXT_MUTED)
+		btn.add_theme_color_override("font_disabled_color", WARNA_TEKS_REDUP)
 
 
-func _highlight_selected_choice(selected: int) -> void:
-	var normal_sb := _make_box_style(COL_BG_SLOT, COL_BORDER_RUST, 3, 2)
-	var selected_sb := _make_box_style(COL_BG_SLOT_ACTIVE, COL_BORDER_BLOOD, 3, 2)
-	for i in range(_choice_buttons.size()):
-		_choice_buttons[i].add_theme_stylebox_override("normal", selected_sb if i == selected else normal_sb)
+func _sorot_pilihan_terpilih(terpilih: int) -> void:
+	for i in range(_tombol_pilihan.size()):
+		_tombol_pilihan[i].add_theme_stylebox_override("normal", _sb_pilihan_dipilih if i == terpilih else _sb_pilihan_normal)
 
 
-func _get_combat_item_defs() -> Array[Dictionary]:
-	var defs: Array[Dictionary] = []
-	var equipped: Array[ItemData] = GameState.get_equipped_items()
-	if not equipped.is_empty():
-		for item: ItemData in equipped:
-			if item == null:
-				continue
-			var d := _item_data_to_def(item)
-			d["item_data"] = item
-			defs.append(d)
-	if defs.is_empty():
-		# Fallback default loadout for standalone scene testing
-		defs = [
-			{
-				"kind": "bat",
-				"name": "BASEBALL BAT",
-				"short": "2X DMG",
-				"tooltip": "Baseball Bat: Deal 2x damage if you win this round.",
-				"icon": TEX_BAT,
-				"sheet": SHEET_BAT,
-				"frames": 8,
-			},
-			{
-				"kind": "hourglass",
-				"name": "HOURGLASS",
-				"short": tr("+%dS TIME") % hourglass_bonus_time,
-				"tooltip": tr("Broken Hourglass: Add +%d seconds to the round timer.") % hourglass_bonus_time,
-				"icon": TEX_HOURGLASS,
-				"sheet": SHEET_HOURGLASS,
-				"frames": 8,
-			},
-			{
-				"kind": "esteh",
-				"name": "ES TEH MANIS",
-				"short": "+1 HP",
-				"tooltip": "Es Teh Manis: Heal +1 HP immediately.",
-				"icon": TEX_ESTEH,
-				"sheet": null,
-				"frames": 1,
-			},
-			{
-				"kind": "letter",
-				"name": "LOVE LETTER",
-				"short": "PEEK",
-				"tooltip": "Expired Love Letter: Distract the enemy to peek their move.",
-				"icon": TEX_LETTER,
-				"sheet": null,
-				"frames": 1,
-			},
-		]
-	return defs
+func _bangun_slot_inventory() -> void:
+	for anak in baris_inventory.get_children():
+		anak.queue_free()
+	slot_item.clear()
+	item_beranimasi.clear()
 
+	var daftar_def: Array[Dictionary] = CombatItemCatalog.ambil_definisi_item_duel(
+		GameState.ambil_item_equip(),
+		GameState.id_lawan_aktif == "",
+		hourglass_bonus_time
+	)
+	var normal_sb := _buat_gaya_kotak(WARNA_BG_SLOT, WARNA_TEPI_KARAT, 2, 2)
+	var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_AMBER, 2, 2)
+	var pressed_sb := _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 2, 2)
+	var disabled_sb := _buat_gaya_kotak(WARNA_BG_SLOT_TERPAKAI, WARNA_TEPI_TERPAKAI, 2, 2)
 
-func _item_data_to_def(item: ItemData) -> Dictionary:
-	var id_low: String = item.id.to_lower()
-	var name_low: String = item.display_name.to_lower()
-	if id_low == "001" or "bat" in name_low:
-		return {
-			"kind": "bat",
-			"name": "BASEBALL BAT",
-			"short": "2X DMG",
-			"tooltip": "Baseball Bat: Deal 2x damage if you win this round.",
-			"icon": item.icon if item.icon != null else TEX_BAT,
-			"sheet": SHEET_BAT,
-			"frames": 8,
-		}
-	elif id_low == "002" or "hourglass" in name_low:
-		return {
-			"kind": "hourglass",
-			"name": "HOURGLASS",
-			"short": tr("+%dS TIME") % hourglass_bonus_time,
-			"tooltip": tr("Broken Hourglass: Add +%d seconds to the round timer.") % hourglass_bonus_time,
-			"icon": item.icon if item.icon != null else TEX_HOURGLASS,
-			"sheet": SHEET_HOURGLASS,
-			"frames": 8,
-		}
-	elif id_low == "004" or "teh" in name_low:
-		return {
-			"kind": "esteh",
-			"name": "ES TEH MANIS",
-			"short": "+1 HP",
-			"tooltip": "Es Teh Manis: Heal +1 HP immediately.",
-			"icon": item.icon if item.icon != null else TEX_ESTEH,
-			"sheet": null,
-			"frames": 1,
-		}
-	elif id_low == "003" or "letter" in name_low:
-		return {
-			"kind": "letter",
-			"name": "LOVE LETTER",
-			"short": "PEEK",
-			"tooltip": "Expired Love Letter: Distract the enemy to peek their move.",
-			"icon": item.icon if item.icon != null else TEX_LETTER,
-			"sheet": null,
-			"frames": 1,
-		}
-	elif id_low == "rknife" or "knife" in name_low:
-		return {
-			"kind": "knife",
-			"name": "RUSTY KNIFE",
-			"short": "BLEED +1",
-			"tooltip": "Rusty Knife: Winning this round inflicts Bleed (-1 HP next round).",
-			"icon": item.icon if item.icon != null else TEX_KNIFE,
-			"sheet": SHEET_KNIFE,
-			"frames": 4,
-		}
-	return {
-		"kind": "generic_dmg",
-		"name": item.display_name.to_upper() if item.display_name != "" else "RELIC",
-		"short": "2X DMG",
-		"tooltip": item.description if item.description != "" else "Deal 2x damage if you win this round.",
-		"icon": item.icon if item.icon != null else TEX_BAT,
-		"sheet": null,
-		"frames": 1,
-	}
+	baris_inventory.alignment = BoxContainer.ALIGNMENT_BEGIN
+	baris_inventory.add_theme_constant_override("separation", 12)
 
+	if daftar_def.is_empty():
+		_cek_baris_item_kosong()
+		return
 
-func _build_inventory_slots() -> void:
-	for child in inventory_row.get_children():
-		child.queue_free()
-	item_slots.clear()
-	animated_items.clear()
-
-	var defs: Array[Dictionary] = _get_combat_item_defs()
-	var normal_sb := _make_box_style(COL_BG_SLOT, COL_BORDER_RUST, 2, 2)
-	var hover_sb := _make_box_style(COL_BG_SLOT_HOVER, COL_BORDER_AMBER, 2, 2)
-	var pressed_sb := _make_box_style(COL_BG_SLOT_ACTIVE, COL_BORDER_BLOOD, 2, 2)
-	var disabled_sb := _make_box_style(COL_BG_SLOT_USED, COL_BORDER_USED, 2, 2)
-
-	inventory_row.alignment = BoxContainer.ALIGNMENT_BEGIN
-	inventory_row.add_theme_constant_override("separation", 12)
-
-	for idx in range(defs.size()):
-		var def: Dictionary = defs[idx]
-		var slot_box := VBoxContainer.new()
-		slot_box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		slot_box.custom_minimum_size = Vector2(80, 0)
-		slot_box.alignment = BoxContainer.ALIGNMENT_CENTER
-		slot_box.add_theme_constant_override("separation", 4)
+	for idx in range(daftar_def.size()):
+		var def: Dictionary = daftar_def[idx]
+		var kotak_slot := VBoxContainer.new()
+		kotak_slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		kotak_slot.custom_minimum_size = Vector2(80, 0)
+		kotak_slot.alignment = BoxContainer.ALIGNMENT_CENTER
+		kotak_slot.add_theme_constant_override("separation", 4)
 
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(72, 72)
@@ -498,25 +374,25 @@ func _build_inventory_slots() -> void:
 		btn.add_theme_stylebox_override("pressed", pressed_sb)
 		btn.add_theme_stylebox_override("disabled", disabled_sb)
 		btn.add_theme_stylebox_override("focus", hover_sb)
-		btn.pressed.connect(_on_item_slot_pressed.bind(idx))
+		btn.pressed.connect(_saat_slot_item_ditekan.bind(idx))
 
 		var lbl := Label.new()
 		lbl.text = def["short"]
 		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lbl.add_theme_font_override("font", PIXEL_FONT)
 		lbl.add_theme_font_size_override("font_size", 12)
-		lbl.add_theme_color_override("font_color", COL_TEXT_BONE)
+		lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 
-		slot_box.add_child(btn)
-		slot_box.add_child(lbl)
-		inventory_row.add_child(slot_box)
+		kotak_slot.add_child(btn)
+		kotak_slot.add_child(lbl)
+		baris_inventory.add_child(kotak_slot)
 
 		if def["sheet"] != null and def["frames"] > 1:
-			_attach_item_animation(btn, def["sheet"], def["frames"])
+			_pasang_animasi_item(btn, def["sheet"], def["frames"])
 
-		item_slots.append({
+		slot_item.append({
 			"def": def,
-			"slot_box": slot_box,
+			"slot_box": kotak_slot,
 			"button": btn,
 			"label": lbl,
 			"item_data": def.get("item_data", null),
@@ -524,32 +400,32 @@ func _build_inventory_slots() -> void:
 		})
 
 
-func _attach_item_animation(btn: Button, sheet: Texture2D, frame_count: int) -> void:
-	var frame_w: float = sheet.get_width() / float(frame_count)
-	var frame_h: float = sheet.get_height()
+func _pasang_animasi_item(btn: Button, sheet: Texture2D, jumlah_frame: int) -> void:
+	var lebar_frame: float = sheet.get_width() / float(jumlah_frame)
+	var tinggi_frame: float = sheet.get_height()
 	var atlas := AtlasTexture.new()
 	atlas.atlas = sheet
-	atlas.region = Rect2(0.0, 0.0, frame_w, frame_h)
+	atlas.region = Rect2(0.0, 0.0, lebar_frame, tinggi_frame)
 	btn.icon = atlas
-	animated_items.append({
+	item_beranimasi.append({
 		"button": btn,
 		"atlas": atlas,
-		"frame_count": frame_count,
-		"frame_w": frame_w,
-		"frame_h": frame_h,
+		"frame_count": jumlah_frame,
+		"frame_w": lebar_frame,
+		"frame_h": tinggi_frame,
 		"frame": 0,
 		"timer": 0.0,
 	})
 
 
-func _update_item_animations(delta: float) -> void:
+func _perbarui_animasi_item(delta: float) -> void:
 	if item_anim_fps <= 0.0:
 		return
-	var frame_dur: float = 1.0 / item_anim_fps
-	for i in range(animated_items.size() - 1, -1, -1):
-		var data: Dictionary = animated_items[i]
+	var durasi_frame: float = 1.0 / item_anim_fps
+	for i in range(item_beranimasi.size() - 1, -1, -1):
+		var data: Dictionary = item_beranimasi[i]
 		if not is_instance_valid(data["button"]):
-			animated_items.remove_at(i)
+			item_beranimasi.remove_at(i)
 			continue
 		var btn: Button = data["button"]
 		var atlas: AtlasTexture = data["atlas"]
@@ -560,246 +436,250 @@ func _update_item_animations(delta: float) -> void:
 				atlas.region = Rect2(0.0, 0.0, data["frame_w"], data["frame_h"])
 			continue
 		data["timer"] += delta
-		if data["timer"] >= frame_dur:
-			data["timer"] -= frame_dur
+		if data["timer"] >= durasi_frame:
+			data["timer"] -= durasi_frame
 			data["frame"] = (data["frame"] + 1) % data["frame_count"]
 			atlas.region = Rect2(data["frame"] * data["frame_w"], 0.0, data["frame_w"], data["frame_h"])
 
 
-func _set_item_buttons_enabled(enabled: bool) -> void:
-	for slot in item_slots:
+func _atur_tombol_item_aktif(aktif: bool) -> void:
+	for slot in slot_item:
 		if not is_instance_valid(slot["button"]):
 			continue
 		var btn: Button = slot["button"]
-		btn.disabled = (not enabled) or slot["used"]
+		btn.disabled = (not aktif) or slot["used"]
 
 
-func _reset_item_labels() -> void:
-	for slot in item_slots:
+func _reset_label_item() -> void:
+	for slot in slot_item:
 		if slot["used"] or not is_instance_valid(slot["label"]):
 			continue
 		var lbl: Label = slot["label"]
 		lbl.text = slot["def"]["short"]
-		lbl.add_theme_color_override("font_color", COL_TEXT_BONE)
+		lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 
 
-func _resolve_arm_sets() -> void:
-	var player_id: String = GameState.karakterAktif
-	_player_arm_set = ARM_SETS.get(player_id, ARM_SETS["iman"])
-	var enemy_id: String = GameState.karakterLawanAktif
-	_enemy_arm_set = ARM_SETS.get(enemy_id, ARM_SETS["cataclysm"])
+func _tentukan_set_lengan() -> void:
+	_set_lengan_pemain = SET_LENGAN.get(GameState.karakter_aktif, SET_LENGAN["iman"])
+	_set_lengan_lawan = SET_LENGAN.get(GameState.karakter_lawan_aktif, SET_LENGAN["cataclysm"])
 
 
-func start_match() -> void:
-	_resolve_arm_sets()
-	_reset_arm_tween()
-	_intro_playing = false
-	_throw_playing = false
-	_round_transitioning = false
-	_bob_phase = 0.0
-	_current_bob_speed = 4.5
-	_current_bob_amp = 0.0
-	result_banner.modulate.a = 1.0
-	item_status_label.modulate.a = 1.0
-	player_hp = max_hp
-	enemy_hp = max_hp
-	round_number = 1
-	match_finished = false
-	player_won = false
-	enemy_bleed_stacks = 0
+func mulai_pertandingan() -> void:
+	_generasi_match += 1
+	timer_ronde.stop()
+	timer_reset.stop()
+	_reset_tween_lengan()
+	if _tween_hit != null and _tween_hit.is_running():
+		_tween_hit.kill()
+	_tween_hit = null
+	_intensitas_guncang = 0.0
+	_kilat_damage = 0.0
+	_detik_terakhir = -1
+	layout_utama.position = Vector2.ZERO
+	var mat := latar_arena.material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("damage_flash", 0.0)
+	var fx_lama: Node = panggung_arena.get_node_or_null(ItemUseFx.NAMA_NODE)
+	if fx_lama != null:
+		fx_lama.queue_free()
 
-	for slot in item_slots:
-		slot["used"] = false
+	_tentukan_set_lengan()
+	aturan.reset_pertandingan(max_hp)
+	_fase_ayun = 0.0
+	_kecepatan_ayun = 4.5
+	_amplitudo_ayun = 0.0
+	banner_hasil.modulate.a = 1.0
+	label_status_item.modulate.a = 1.0
+	overlay_selesai.visible = false
 
-	match_over_overlay.visible = false
-	_update_hp_ui()
-	_reset_item_labels()
-	start_round(true)
+	_bangun_slot_inventory()
+	_perbarui_ui_hp()
+	_reset_label_item()
+	mulai_ronde(true)
 
 
-func start_round(play_intro: bool = false) -> void:
-	_reset_arm_tween()
-	_throw_playing = false
-	_round_transitioning = false
-	player_choice = -1
-	enemy_choice = randi() % 3
-	double_damage_active = false
-	bleed_armed = false
-	_player_arm_offset = Vector2.ZERO
-	_enemy_arm_offset = Vector2.ZERO
-	_player_arm_rot_deg = 0.0
-	_enemy_arm_rot_deg = 0.0
+func mulai_ronde(putar_intro: bool = false) -> void:
+	_reset_tween_lengan()
+	aturan.mulai_ronde_baru()
+	_detik_terakhir = -1
+	_offset_lengan_pemain = Vector2.ZERO
+	_offset_lengan_lawan = Vector2.ZERO
+	_rotasi_lengan_pemain = 0.0
+	_rotasi_lengan_lawan = 0.0
 
-	player_arm.texture = _choice_to_arm_texture(Choice.ROCK, true)
-	enemy_arm.texture = _choice_to_arm_texture(Choice.ROCK, false)
-	player_arm.self_modulate = Color.WHITE
-	enemy_arm.self_modulate = COL_ARM_ENEMY
-	player_outline.visible = false
-	enemy_outline.visible = false
+	_reset_hud_ronde()
 
-	round_label.text = tr("ROUND %d") % round_number
-	player_reveal_icon.texture = ICON_UNKNOWN
-	player_reveal_label.text = "READY"
-	enemy_reveal_icon.texture = ICON_UNKNOWN
-	enemy_reveal_label.text = "???"
-	result_banner.text = ""
-	result_banner.modulate.a = 1.0
-	item_status_label.text = ""
-	item_status_label.modulate.a = 1.0
-	peek_badge.text = ""
-	peek_badge.visible = false
-
-	_highlight_selected_choice(-1)
-	_reset_item_labels()
-
-	# Process active bleed from Rusty Knife at start of round
-	if enemy_bleed_stacks > 0:
-		enemy_bleed_stacks -= 1
-		enemy_hp = max(0, enemy_hp - 1)
-		_update_hp_ui()
-		item_status_label.text = "BLEED TICKS! ENEMY -1 HP"
-		item_status_label.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-		_trigger_hit_fx(false, 8.0)
-		if enemy_hp <= 0:
-			_finish_match(true)
+	if aturan.proses_bleed_awal_ronde():
+		_perbarui_ui_hp()
+		label_status_item.text = tr("BLEED TICKS! ENEMY -1 HP")
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+		_picu_efek_hit(false, 8.0)
+		if aturan.hp_lawan <= 0:
+			_akhiri_pertandingan(true)
 			return
 
-	countdown_label.text = str(round_time)
-	countdown_label.add_theme_color_override("font_color", COL_TEXT_BONE)
+	label_hitung_mundur.text = str(round_time)
+	label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 
-	if play_intro:
-		for btn in _choice_buttons:
+	if putar_intro:
+		for btn in _tombol_pilihan:
 			btn.disabled = true
-		_set_item_buttons_enabled(false)
-		_play_battle_intro()
+		_atur_tombol_item_aktif(false)
+		_putar_intro_duel()
 	else:
-		_begin_round_countdown()
+		_mulai_hitung_mundur_ronde()
 
 
-func _begin_round_countdown() -> void:
-	if match_finished:
+func _reset_hud_ronde() -> void:
+	lengan_pemain.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, true)
+	lengan_lawan.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, false)
+	lengan_pemain.self_modulate = Color.WHITE
+	lengan_lawan.self_modulate = WARNA_LENGAN_LAWAN
+	outline_pemain.visible = false
+	outline_lawan.visible = false
+
+	label_ronde.text = tr("ROUND %d") % aturan.nomor_ronde
+	ikon_reveal_pemain.texture = IKON_TIDAK_DIKETAHUI
+	label_reveal_pemain.text = tr("READY")
+	ikon_reveal_lawan.texture = IKON_TIDAK_DIKETAHUI
+	label_reveal_lawan.text = "???"
+	banner_hasil.text = ""
+	banner_hasil.modulate.a = 1.0
+	label_status_item.text = ""
+	label_status_item.modulate.a = 1.0
+	badge_intip.text = ""
+	badge_intip.visible = false
+
+	_sorot_pilihan_terpilih(-1)
+	_reset_label_item()
+
+
+func _mulai_hitung_mundur_ronde() -> void:
+	if aturan.fase == CombatRules.Fase.SELESAI:
 		return
-	for btn in _choice_buttons:
+	aturan.fase = CombatRules.Fase.MEMILIH
+	for btn in _tombol_pilihan:
 		btn.disabled = false
-	_set_item_buttons_enabled(true)
-	round_timer.wait_time = round_time
-	round_timer.start()
-	countdown_label.text = str(round_time)
+	_atur_tombol_item_aktif(true)
+	timer_ronde.wait_time = round_time
+	timer_ronde.start()
+	_detik_terakhir = round_time
+	label_hitung_mundur.text = str(round_time)
 
 
-func _on_choice_pressed(choice: int) -> void:
-	if match_finished or _intro_playing or _throw_playing or _round_transitioning or round_timer.is_stopped():
+func _saat_pilihan_ditekan(pilihan: int) -> void:
+	if not aturan.bisa_terima_input():
 		return
-	player_choice = choice
-	player_reveal_icon.texture = _choice_to_icon(choice)
-	player_reveal_label.text = _choice_to_name(choice)
-	player_outline.texture = _choice_to_arm_texture(choice, true)
-	player_outline.visible = true
-	_highlight_selected_choice(choice)
-	_pop_control(player_reveal_card)
+	aturan.pilihan_pemain = pilihan
+	ikon_reveal_pemain.texture = _pilihan_ke_ikon(pilihan)
+	label_reveal_pemain.text = CombatRules.pilihan_ke_nama(pilihan)
+	outline_pemain.texture = _pilihan_ke_tekstur_lengan(pilihan, true)
+	outline_pemain.visible = true
+	_sorot_pilihan_terpilih(pilihan)
+	_pop_kontrol(kartu_reveal_pemain)
 
 
-func _on_item_slot_pressed(idx: int) -> void:
-	if idx < 0 or idx >= item_slots.size():
+func _saat_slot_item_ditekan(idx: int) -> void:
+	if idx < 0 or idx >= slot_item.size():
 		return
-	var slot: Dictionary = item_slots[idx]
-	if slot["used"] or _intro_playing or _throw_playing or _round_transitioning or round_timer.is_stopped() or match_finished:
+	var slot: Dictionary = slot_item[idx]
+	if slot["used"] or not aturan.bisa_terima_input():
 		return
 
-	var kind: String = slot["def"]["kind"]
-	match kind:
+	var jenis: String = slot["def"]["kind"]
+	match jenis:
 		"bat", "generic_dmg":
 			slot["used"] = true
-			double_damage_active = true
+			aturan.damage_ganda_aktif = true
 			slot["button"].disabled = true
 			slot["label"].text = "ARMED!"
-			slot["label"].add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			item_status_label.text = "2X DAMAGE ARMED! WIN THIS CLASH!"
-			item_status_label.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			player_arm.self_modulate = Color(1.25, 0.78, 0.78, 1.0)
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+			label_status_item.text = tr("2X DAMAGE ARMED! WIN THIS CLASH!")
+			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+			lengan_pemain.self_modulate = Color(1.25, 0.78, 0.78, 1.0)
 		"hourglass":
 			slot["used"] = true
 			slot["button"].disabled = true
-			round_timer.start(round_timer.time_left + hourglass_bonus_time)
+			timer_ronde.start(timer_ronde.time_left + hourglass_bonus_time)
 			slot["label"].text = tr("+%dS!") % hourglass_bonus_time
-			slot["label"].add_theme_color_override("font_color", COL_TEXT_AMBER)
-			item_status_label.text = tr("TIME WARPED! +%d SECONDS") % hourglass_bonus_time
-			item_status_label.add_theme_color_override("font_color", COL_TEXT_AMBER)
-			_pop_control(countdown_panel)
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+			label_status_item.text = tr("TIME WARPED! +%d SECONDS") % hourglass_bonus_time
+			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+			_pop_kontrol(panel_hitung_mundur)
 		"esteh":
-			if player_hp >= max_hp:
-				item_status_label.text = "HP IS ALREADY FULL!"
-				item_status_label.add_theme_color_override("font_color", COL_TEXT_MUTED)
+			if aturan.hp_pemain >= max_hp:
+				label_status_item.text = tr("HP IS ALREADY FULL!")
+				label_status_item.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
 				return
 			slot["used"] = true
 			slot["button"].disabled = true
-			player_hp = min(player_hp + 1, max_hp)
-			_update_hp_ui()
+			aturan.hp_pemain = mini(aturan.hp_pemain + 1, max_hp)
+			_perbarui_ui_hp()
 			slot["label"].text = "+1 HP!"
-			slot["label"].add_theme_color_override("font_color", COL_TEXT_HEAL)
-			item_status_label.text = "ES TEH MANIS! +1 HP RESTORED"
-			item_status_label.add_theme_color_override("font_color", COL_TEXT_HEAL)
-			_pop_control(player_hp_bar)
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_HEAL)
+			label_status_item.text = tr("ES TEH MANIS! +1 HP RESTORED")
+			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_HEAL)
+			_pop_kontrol(bar_hp_pemain)
 		"letter":
 			slot["used"] = true
 			slot["button"].disabled = true
-			var pct: int = randi_range(65, 95)
-			var hint: String = "%s (%d%%)" % [tr(_choice_to_name(enemy_choice)), pct]
+			var persen: int = randi_range(65, 95)
+			var petunjuk: String = "%s (%d%%)" % [tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)), persen]
 			slot["label"].text = "PEEKED"
-			slot["label"].add_theme_color_override("font_color", COL_TEXT_AMBER)
-			peek_badge.text = tr("PEEK: %s") % hint
-			peek_badge.visible = true
-			enemy_outline.texture = _choice_to_arm_texture(enemy_choice, false)
-			enemy_outline.visible = true
-			_pop_control(peek_badge)
-			item_status_label.text = tr("ENEMY DISTRACTED! LIKELY %s") % hint
-			item_status_label.add_theme_color_override("font_color", COL_TEXT_AMBER)
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+			badge_intip.text = tr("PEEK: %s") % petunjuk
+			badge_intip.visible = true
+			outline_lawan.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_lawan, false)
+			outline_lawan.visible = true
+			_pop_kontrol(badge_intip)
+			label_status_item.text = tr("ENEMY DISTRACTED! LIKELY %s") % petunjuk
+			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 		"knife":
 			slot["used"] = true
-			bleed_armed = true
+			aturan.bleed_siap = true
 			slot["button"].disabled = true
 			slot["label"].text = "BLEED!"
-			slot["label"].add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			item_status_label.text = "RUSTY BLADE COATED! WIN TO INFLICT BLEED"
-			item_status_label.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			player_arm.self_modulate = Color(1.15, 0.82, 0.72, 1.0)
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+			label_status_item.text = tr("RUSTY BLADE COATED! WIN TO INFLICT BLEED")
+			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+			lengan_pemain.self_modulate = Color(1.15, 0.82, 0.72, 1.0)
 
 	if slot["used"]:
-		var item_res: ItemData = slot.get("item_data", null)
-		if item_res != null:
-			GameState.consume_equipped_item(item_res)
-		_play_item_use_fx(slot["def"]["name"])
-		_animate_and_remove_slot(slot)
+		var res_item: ItemData = slot.get("item_data", null)
+		if res_item != null:
+			GameState.pakai_item_equip(res_item)
+		_putar_fx_pakai_item(slot["def"]["name"])
+		_animasi_hapus_slot(slot)
 
 
-func _animate_and_remove_slot(slot: Dictionary) -> void:
-	var slot_box: Control = slot.get("slot_box", null)
+func _animasi_hapus_slot(slot: Dictionary) -> void:
+	var kotak_slot: Control = slot.get("slot_box", null)
 	var btn: Button = slot.get("button", null)
 	var lbl: Label = slot.get("label", null)
-	if not is_instance_valid(slot_box) or not is_instance_valid(btn):
+	if not is_instance_valid(kotak_slot) or not is_instance_valid(btn):
 		return
 
+	var gen_saat_ini := _generasi_match
 	btn.disabled = true
 	btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slot_box.pivot_offset = slot_box.size * 0.5
+	kotak_slot.pivot_offset = kotak_slot.size * 0.5
 	btn.pivot_offset = btn.size * 0.5
 
-	var burn_color := COL_TEXT_AMBER
-	var item_res: ItemData = slot.get("item_data", null)
-	if item_res != null and item_res.tier != null:
-		burn_color = item_res.tier.color.lightened(0.25)
+	var warna_bakar := WARNA_TEKS_AMBER
+	var res_item: ItemData = slot.get("item_data", null)
+	if res_item != null and res_item.tier != null:
+		warna_bakar = res_item.tier.color.lightened(0.25)
 
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER_SLOT_DISSOLVE
 	mat.set_shader_parameter("dissolve", 0.0)
-	mat.set_shader_parameter("edge_color", burn_color)
+	mat.set_shader_parameter("edge_color", warna_bakar)
 	btn.material = mat
 
-	var start_width := maxf(slot_box.size.x, 72.0)
-	slot_box.custom_minimum_size.x = start_width
-	var base_btn_x := btn.position.x
+	var lebar_awal := maxf(kotak_slot.size.x, 72.0)
+	kotak_slot.custom_minimum_size.x = lebar_awal
+	var pos_x_dasar := btn.position.x
 
-	# Stage 1: Hot golden flash + punch-up + micro-shake
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(btn, "modulate", Color(1.65, 1.35, 0.78, 1.0), 0.08).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -807,46 +687,40 @@ func _animate_and_remove_slot(slot: Dictionary) -> void:
 	tw.tween_method(
 		func(t: float) -> void:
 			if is_instance_valid(btn):
-				btn.position.x = base_btn_x + sin(t * TAU * 4.0) * 4.0 * (1.0 - t),
+				btn.position.x = pos_x_dasar + sin(t * TAU * 4.0) * 4.0 * (1.0 - t),
 		0.0, 1.0, 0.14
 	)
 
-	# Stage 2: Pixel-dissolve burn + ember burst + label fade
 	tw.chain().tween_callback(func() -> void:
 		if is_instance_valid(btn):
-			_spawn_slot_ember_burst(btn.global_position + btn.size * 0.5, burn_color)
+			_munculkan_percikan_slot(btn.global_position + btn.size * 0.5, warna_bakar)
 	)
 	tw.set_parallel(true)
-	tw.tween_method(
-		func(v: float) -> void:
-			if is_instance_valid(mat):
-				mat.set_shader_parameter("dissolve", v),
-		0.0, 1.0, 0.30
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(mat, "shader_parameter/dissolve", 1.0, 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(btn, "scale", Vector2(0.75, 0.75), 0.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if is_instance_valid(lbl):
 		tw.tween_property(lbl, "modulate:a", 0.0, 0.20)
 
-	# Stage 3: Smooth horizontal collapse so remaining slots slide together
 	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(slot_box):
-			slot_box.clip_contents = true
+		if is_instance_valid(kotak_slot):
+			kotak_slot.clip_contents = true
 		if is_instance_valid(btn):
 			btn.custom_minimum_size.x = 0.0
 	)
 	tw.chain().set_parallel(true)
-	tw.tween_property(slot_box, "custom_minimum_size:x", 0.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tw.tween_property(slot_box, "modulate:a", 0.0, 0.16)
+	tw.tween_property(kotak_slot, "custom_minimum_size:x", 0.0, 0.22).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(kotak_slot, "modulate:a", 0.0, 0.16)
 	tw.chain().tween_callback(func() -> void:
-		if is_instance_valid(slot_box):
-			slot_box.queue_free()
-		_check_empty_scavenged_row()
+		if is_instance_valid(kotak_slot):
+			kotak_slot.queue_free()
+		if gen_saat_ini == _generasi_match:
+			_cek_baris_item_kosong()
 	)
 
 
-func _spawn_slot_ember_burst(global_center: Vector2, ember_color: Color) -> void:
+func _munculkan_percikan_slot(pusat_global: Vector2, warna_bara: Color) -> void:
 	var fx := CPUParticles2D.new()
-	fx.global_position = global_center
+	fx.global_position = pusat_global
 	fx.z_index = 50
 	fx.one_shot = true
 	fx.explosiveness = 0.88
@@ -865,334 +739,261 @@ func _spawn_slot_ember_burst(global_center: Vector2, ember_color: Color) -> void
 	grad.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
 	grad.colors = PackedColorArray([
 		Color(1.0, 0.96, 0.80, 1.0),
-		Color(ember_color.r, ember_color.g, ember_color.b, 0.95),
+		Color(warna_bara.r, warna_bara.g, warna_bara.b, 0.95),
 		Color(0.25, 0.12, 0.10, 0.0),
 	])
 	fx.color_ramp = grad
 	add_child(fx)
+	fx.finished.connect(fx.queue_free)
 	fx.emitting = true
-	get_tree().create_timer(0.7).timeout.connect(func() -> void:
-		if is_instance_valid(fx):
-			fx.queue_free()
-	)
 
 
-func _check_empty_scavenged_row() -> void:
-	for s in item_slots:
+func _cek_baris_item_kosong() -> void:
+	for s in slot_item:
 		if not s["used"]:
 			return
-	if inventory_row.get_node_or_null("EmptyItemsLabel") != null:
+	if baris_inventory.get_node_or_null("EmptyItemsLabel") != null:
 		return
-	var empty_lbl := Label.new()
-	empty_lbl.name = "EmptyItemsLabel"
-	empty_lbl.text = tr("NO ITEMS LEFT")
-	empty_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	empty_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	empty_lbl.add_theme_font_override("font", PIXEL_FONT)
-	empty_lbl.add_theme_font_size_override("font_size", 14)
-	empty_lbl.add_theme_color_override("font_color", COL_TEXT_MUTED)
-	empty_lbl.modulate.a = 0.0
-	inventory_row.add_child(empty_lbl)
-	create_tween().tween_property(empty_lbl, "modulate:a", 1.0, 0.25)
+	var lbl_kosong := Label.new()
+	lbl_kosong.name = "EmptyItemsLabel"
+	lbl_kosong.text = tr("NO ITEMS LEFT")
+	lbl_kosong.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl_kosong.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl_kosong.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl_kosong.add_theme_font_override("font", PIXEL_FONT)
+	lbl_kosong.add_theme_font_size_override("font_size", 14)
+	lbl_kosong.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+	lbl_kosong.modulate.a = 0.0
+	baris_inventory.add_child(lbl_kosong)
+	create_tween().tween_property(lbl_kosong, "modulate:a", 1.0, 0.25)
 
 
-func _play_item_use_fx(item_name: String) -> void:
-	var sheet: Texture2D = ItemUseFx.cari_sheet(item_name)
+func _putar_fx_pakai_item(nama_item: String) -> void:
+	var sheet: Texture2D = ItemUseFx.cari_sheet(nama_item)
 	if sheet == null:
 		return
-	var previous: Node = arena_stage.get_node_or_null(ItemUseFx.NAMA_NODE)
-	if previous != null:
-		arena_stage.remove_child(previous)
-		previous.queue_free()
+	var sebelumnya: Node = panggung_arena.get_node_or_null(ItemUseFx.NAMA_NODE)
+	if sebelumnya != null:
+		panggung_arena.remove_child(sebelumnya)
+		sebelumnya.queue_free()
 	var fx := ItemUseFx.new()
-	arena_stage.add_child(fx)
-	fx.putar(sheet, arena_stage.size * Vector2(0.5, 0.64))
+	panggung_arena.add_child(fx)
+	fx.putar(sheet, panggung_arena.size * Vector2(0.5, 0.64))
 
 
-func _on_round_timer_timeout() -> void:
-	countdown_label.text = "0"
-	countdown_label.add_theme_color_override("font_color", COL_TEXT_MUTED)
+func _saat_timer_ronde_habis() -> void:
+	_detik_terakhir = 0
+	label_hitung_mundur.text = "0"
+	label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
 
-	for btn in _choice_buttons:
+	for btn in _tombol_pilihan:
 		btn.disabled = true
-	_set_item_buttons_enabled(false)
+	_atur_tombol_item_aktif(false)
 
-	# Hide countdown preview outlines as soon as countdown ends
-	player_outline.visible = false
-	enemy_outline.visible = false
+	outline_pemain.visible = false
+	outline_lawan.visible = false
 
-	_play_throw_and_resolve()
+	_putar_lempar_dan_selesaikan()
 
 
-func _resolve_round_outcome() -> void:
-	if player_choice == -1:
-		player_hp = max(0, player_hp - 1)
-		result_banner.text = "TOO SLOW! -1 HP"
-		result_banner.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-		_trigger_hit_fx(true, 10.0)
-	elif player_choice == enemy_choice:
-		result_banner.text = "DRAW!"
-		result_banner.add_theme_color_override("font_color", COL_TEXT_AMBER)
-		_shake_intensity = 4.0
-	elif _is_player_win(player_choice, enemy_choice):
-		var dmg: int = 2 if double_damage_active else 1
-		enemy_hp = max(0, enemy_hp - dmg)
-		if bleed_armed:
-			enemy_bleed_stacks += 1
-		if double_damage_active:
-			result_banner.text = "SMASH! -2 HP"
-			result_banner.add_theme_color_override("font_color", COL_TEXT_AMBER)
-			_trigger_hit_fx(false, 18.0)
-		elif bleed_armed:
-			result_banner.text = "SLASH! -1 HP + BLEED"
-			result_banner.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-			_trigger_hit_fx(false, 13.0)
-		else:
-			result_banner.text = "HIT! -1 HP"
-			result_banner.add_theme_color_override("font_color", COL_TEXT_HEAL)
-			_trigger_hit_fx(false, 11.0)
+func _selesaikan_hasil_ronde() -> void:
+	var res := aturan.hitung_hasil_ronde()
+	banner_hasil.text = tr(res["teks"])
+	match res["warna"]:
+		"darah":
+			banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+		"amber":
+			banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+		_:
+			banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_HEAL)
+
+	if res["hasil"] == "seri":
+		_intensitas_guncang = float(res["guncang"])
 	else:
-		player_hp = max(0, player_hp - 1)
-		result_banner.text = "CRUSHED! -1 HP"
-		result_banner.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-		_trigger_hit_fx(true, 12.0)
+		_picu_efek_hit(bool(res["kena_pemain"]), float(res["guncang"]))
 
-	_pop_control(result_banner)
-	_update_hp_ui()
+	_pop_kontrol(banner_hasil)
+	_perbarui_ui_hp()
 
-	if enemy_hp <= 0:
-		_finish_match(true)
-	elif player_hp <= 0:
-		_finish_match(false)
+	if aturan.hp_lawan <= 0:
+		_akhiri_pertandingan(true)
+	elif aturan.hp_pemain <= 0:
+		_akhiri_pertandingan(false)
 	else:
-		round_number += 1
-		reset_timer.wait_time = result_display_time
-		reset_timer.start()
+		aturan.fase = CombatRules.Fase.HASIL
+		aturan.nomor_ronde += 1
+		timer_reset.wait_time = result_display_time
+		timer_reset.start()
 
 
-func _finish_match(won: bool) -> void:
-	match_finished = true
-	player_won = won
-	match_over_overlay.visible = true
-	if won:
-		match_over_title.text = "VICTORY"
-		match_over_title.add_theme_color_override("font_color", COL_TEXT_AMBER)
-		match_over_sub.text = "THE WASTELAND CLAIMS ANOTHER."
-		primary_action_btn.text = "RETURN TO WORLD" if GameState.idLawanAktif != "" else "PLAY AGAIN"
-		secondary_action_btn.visible = false
+func _akhiri_pertandingan(menang: bool) -> void:
+	aturan.fase = CombatRules.Fase.SELESAI
+	aturan.pemain_menang = menang
+	overlay_selesai.visible = true
+	if menang:
+		judul_selesai.text = tr("VICTORY")
+		judul_selesai.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+		subjudul_selesai.text = tr("THE WASTELAND CLAIMS ANOTHER.")
+		tombol_aksi_utama.text = tr("RETURN TO WORLD") if GameState.id_lawan_aktif != "" else tr("PLAY AGAIN")
+		tombol_aksi_sekunder.visible = false
 	else:
-		match_over_title.text = "DEFEAT"
-		match_over_title.add_theme_color_override("font_color", COL_TEXT_BLOOD)
-		match_over_sub.text = "YOUR BONES STAY IN THE ALLEY."
-		primary_action_btn.text = "REMATCH"
-		secondary_action_btn.visible = GameState.idLawanAktif != ""
-		secondary_action_btn.text = "RETURN TO WORLD"
+		judul_selesai.text = tr("DEFEAT")
+		judul_selesai.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+		subjudul_selesai.text = tr("YOUR BONES STAY IN THE ALLEY.")
+		tombol_aksi_utama.text = tr("REMATCH")
+		tombol_aksi_sekunder.visible = GameState.id_lawan_aktif != ""
+		tombol_aksi_sekunder.text = tr("RETURN TO WORLD")
 
 
-func _on_reset_timer_timeout() -> void:
-	if not match_finished:
-		_play_round_reset_transition()
+func _saat_timer_reset_habis() -> void:
+	if aturan.fase != CombatRules.Fase.SELESAI:
+		_putar_transisi_reset_ronde()
 
 
-func _play_round_reset_transition() -> void:
-	_reset_arm_tween()
-	_round_transitioning = true
+func _putar_transisi_reset_ronde() -> void:
+	_reset_tween_lengan()
+	aturan.fase = CombatRules.Fase.RESET
 
-	_arm_tween = create_tween()
+	_tween_lengan = create_tween()
+	_tween_lengan.tween_property(self, "_rotasi_lengan_pemain", -16.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_pemain", Vector2(-22.0, -8.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_rotasi_lengan_lawan", 16.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2(22.0, -8.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(banner_hasil, "modulate:a", 0.0, 0.16)
+	_tween_lengan.parallel().tween_property(label_status_item, "modulate:a", 0.0, 0.16)
 
-	# Phase 1: Pull arms slightly back & up while fading out previous round's banners
-	_arm_tween.tween_property(self, "_player_arm_rot_deg", -16.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2(-22.0, -8.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 16.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(22.0, -8.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(result_banner, "modulate:a", 0.0, 0.16)
-	_arm_tween.parallel().tween_property(item_status_label, "modulate:a", 0.0, 0.16)
-
-	# Midpoint: swap both arms back to Rock fist and refresh round HUD
-	_arm_tween.tween_callback(func() -> void:
-		player_arm.texture = _choice_to_arm_texture(Choice.ROCK, true)
-		enemy_arm.texture = _choice_to_arm_texture(Choice.ROCK, false)
-		player_arm.self_modulate = Color.WHITE
-		enemy_arm.self_modulate = COL_ARM_ENEMY
-		player_outline.visible = false
-		enemy_outline.visible = false
-		round_label.text = tr("ROUND %d") % round_number
-		countdown_label.text = str(round_time)
-		countdown_label.add_theme_color_override("font_color", COL_TEXT_BONE)
-		player_reveal_icon.texture = ICON_UNKNOWN
-		player_reveal_label.text = "READY"
-		enemy_reveal_icon.texture = ICON_UNKNOWN
-		enemy_reveal_label.text = "???"
-		result_banner.text = ""
-		result_banner.modulate.a = 1.0
-		item_status_label.text = ""
-		item_status_label.modulate.a = 1.0
-		peek_badge.text = ""
-		peek_badge.visible = false
-		_highlight_selected_choice(-1)
-		_reset_item_labels()
+	_tween_lengan.tween_callback(func() -> void:
+		_reset_hud_ronde()
+		label_hitung_mundur.text = str(round_time)
+		label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 	)
 
-	# Phase 2: Ease arms smoothly forward into neutral ready stance
-	_arm_tween.tween_property(self, "_player_arm_rot_deg", 0.0, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2.ZERO, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.tween_property(self, "_rotasi_lengan_pemain", 0.0, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_pemain", Vector2.ZERO, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_rotasi_lengan_lawan", 0.0, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2.ZERO, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	_arm_tween.tween_callback(func() -> void:
-		_round_transitioning = false
-		if not match_finished:
-			start_round(false)
+	_tween_lengan.tween_callback(func() -> void:
+		if aturan.fase != CombatRules.Fase.SELESAI:
+			mulai_ronde(false)
 	)
 
 
-func _on_primary_action_pressed() -> void:
-	if player_won and GameState.idLawanAktif != "":
-		GameState.kembaliKeDunia(true)
+func _saat_aksi_utama_ditekan() -> void:
+	if aturan.pemain_menang and GameState.id_lawan_aktif != "":
+		GameState.kembali_ke_dunia(true)
 	else:
-		start_match()
+		mulai_pertandingan()
 
 
-func _on_secondary_action_pressed() -> void:
-	GameState.kalahTotal()
+func _saat_aksi_sekunder_ditekan() -> void:
+	GameState.kalah_total()
 
 
-func _reset_arm_tween() -> void:
-	if _arm_tween != null and _arm_tween.is_running():
-		_arm_tween.kill()
-	_arm_tween = null
+func _reset_tween_lengan() -> void:
+	if _tween_lengan != null and _tween_lengan.is_running():
+		_tween_lengan.kill()
+	_tween_lengan = null
 
 
-func _play_battle_intro() -> void:
-	_reset_arm_tween()
-	_intro_playing = true
-	# Start both hands aimed upward and slightly tucked back
-	_player_arm_rot_deg = -72.0
-	_enemy_arm_rot_deg = 72.0
-	_player_arm_offset = Vector2(-28.0, -10.0)
-	_enemy_arm_offset = Vector2(28.0, -10.0)
+func _putar_intro_duel() -> void:
+	_reset_tween_lengan()
+	aturan.fase = CombatRules.Fase.INTRO
+	_rotasi_lengan_pemain = -72.0
+	_rotasi_lengan_lawan = 72.0
+	_offset_lengan_pemain = Vector2(-28.0, -10.0)
+	_offset_lengan_lawan = Vector2(28.0, -10.0)
 
-	_arm_tween = create_tween()
-	_arm_tween.tween_interval(0.18)
-	_arm_tween.tween_property(self, "_player_arm_rot_deg", 0.0, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2.ZERO, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_arm_tween.tween_callback(func() -> void:
-		_intro_playing = false
-		_begin_round_countdown()
+	_tween_lengan = create_tween()
+	_tween_lengan.tween_interval(0.18)
+	_tween_lengan.tween_property(self, "_rotasi_lengan_pemain", 0.0, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_rotasi_lengan_lawan", 0.0, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_pemain", Vector2.ZERO, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2.ZERO, 0.48).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.tween_callback(_mulai_hitung_mundur_ronde)
+
+
+func _putar_lempar_dan_selesaikan() -> void:
+	_reset_tween_lengan()
+	aturan.fase = CombatRules.Fase.MELEMPAR
+	var pemain_memilih: bool = (aturan.pilihan_pemain != -1)
+	if not pemain_memilih:
+		lengan_pemain.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, true)
+		lengan_pemain.self_modulate = Color(0.55, 0.5, 0.5, 0.85)
+
+	_tween_lengan = create_tween()
+
+	if pemain_memilih:
+		_tween_lengan.tween_property(self, "_rotasi_lengan_pemain", -22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_pemain", Vector2(-18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_rotasi_lengan_lawan", 22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2(18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_tween_lengan.tween_property(self, "_rotasi_lengan_lawan", 22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2(18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	_tween_lengan.tween_callback(func() -> void:
+		if pemain_memilih:
+			lengan_pemain.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_pemain, true)
+		lengan_lawan.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_lawan, false)
+		ikon_reveal_lawan.texture = _pilihan_ke_ikon(aturan.pilihan_lawan)
+		label_reveal_lawan.text = CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)
+		_pop_kontrol(kartu_reveal_lawan)
 	)
 
-
-func _play_throw_and_resolve() -> void:
-	_reset_arm_tween()
-	_throw_playing = true
-	var player_acted: bool = (player_choice != -1)
-	if not player_acted:
-		player_arm.texture = _choice_to_arm_texture(Choice.ROCK, true)
-		player_arm.self_modulate = Color(0.55, 0.5, 0.5, 0.85)
-
-	_arm_tween = create_tween()
-
-	# Phase 1: Wind-up (arm goes slightly up & back)
-	if player_acted:
-		_arm_tween.tween_property(self, "_player_arm_rot_deg", -22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2(-18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if pemain_memilih:
+		_tween_lengan.tween_property(self, "_rotasi_lengan_pemain", 8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_pemain", Vector2(56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_rotasi_lengan_lawan", -8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2(-56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
-		_arm_tween.tween_property(self, "_enemy_arm_rot_deg", 22.0, 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(18.0, -24.0), 0.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tween_lengan.tween_property(self, "_rotasi_lengan_lawan", -8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2(-56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-	# Swap textures to chosen hands as the downward/forward throw begins
-	_arm_tween.tween_callback(func() -> void:
-		if player_acted:
-			player_arm.texture = _choice_to_arm_texture(player_choice, true)
-		enemy_arm.texture = _choice_to_arm_texture(enemy_choice, false)
-		enemy_reveal_icon.texture = _choice_to_icon(enemy_choice)
-		enemy_reveal_label.text = _choice_to_name(enemy_choice)
-		_pop_control(enemy_reveal_card)
-	)
+	_tween_lengan.tween_callback(_selesaikan_hasil_ronde)
 
-	# Phase 2: Move down and forward into the clash
-	if player_acted:
-		_arm_tween.tween_property(self, "_player_arm_rot_deg", 8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2(56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", -8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(-56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if pemain_memilih:
+		_tween_lengan.tween_property(self, "_rotasi_lengan_pemain", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_pemain", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_tween_lengan.parallel().tween_property(self, "_rotasi_lengan_lawan", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 	else:
-		_arm_tween.tween_property(self, "_enemy_arm_rot_deg", -8.0, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2(-56.0, 14.0), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_tween_lengan.tween_property(self, "_rotasi_lengan_lawan", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
 
-	# Resolve damage & hit FX right on clash impact
-	_arm_tween.tween_callback(_resolve_round_outcome)
 
-	# Phase 3: Settle smoothly back to horizontal stance
-	if player_acted:
-		_arm_tween.tween_property(self, "_player_arm_rot_deg", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-		_arm_tween.parallel().tween_property(self, "_player_arm_offset", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+func _picu_efek_hit(kena_pemain: bool, guncang: float) -> void:
+	_intensitas_guncang = maxf(_intensitas_guncang, guncang)
+	if _tween_hit != null and _tween_hit.is_running():
+		_tween_hit.kill()
+	_tween_hit = create_tween()
+	if kena_pemain:
+		_kilat_damage = 1.0
+		_tween_hit.tween_property(lengan_pemain, "self_modulate", Color(1.5, 0.35, 0.35, 1.0), 0.06)
+		_tween_hit.tween_property(lengan_pemain, "self_modulate", Color.WHITE, 0.22)
 	else:
-		_arm_tween.tween_property(self, "_enemy_arm_rot_deg", 0.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-		_arm_tween.parallel().tween_property(self, "_enemy_arm_offset", Vector2.ZERO, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-
-	_arm_tween.tween_callback(func() -> void:
-		_throw_playing = false
-	)
+		_tween_hit.tween_property(lengan_lawan, "self_modulate", Color(1.5, 0.45, 0.35, 1.0), 0.06)
+		_tween_hit.tween_property(lengan_lawan, "self_modulate", WARNA_LENGAN_LAWAN, 0.22)
 
 
-func _trigger_hit_fx(hit_player: bool, shake: float) -> void:
-	_shake_intensity = maxf(_shake_intensity, shake)
-	if hit_player:
-		_damage_flash = 1.0
-		var tw := create_tween()
-		tw.tween_property(player_arm, "self_modulate", Color(1.5, 0.35, 0.35, 1.0), 0.06)
-		tw.tween_property(player_arm, "self_modulate", Color.WHITE, 0.22)
-	else:
-		var tw := create_tween()
-		tw.tween_property(enemy_arm, "self_modulate", Color(1.5, 0.45, 0.35, 1.0), 0.06)
-		tw.tween_property(enemy_arm, "self_modulate", COL_ARM_ENEMY, 0.22)
-
-
-func _pop_control(ctrl: Control) -> void:
+func _pop_kontrol(ctrl: Control) -> void:
 	ctrl.pivot_offset = ctrl.size * 0.5
 	ctrl.scale = Vector2(1.16, 1.16)
 	var tw := create_tween()
 	tw.tween_property(ctrl, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _choice_to_name(choice: int) -> String:
-	match choice:
-		Choice.ROCK:
-			return "ROCK"
-		Choice.PAPER:
-			return "PAPER"
-		Choice.SCISSORS:
-			return "SCISSORS"
-	return "???"
+func _pilihan_ke_ikon(pilihan: int) -> Texture2D:
+	match pilihan:
+		CombatRules.Pilihan.BATU:
+			return IKON_BATU
+		CombatRules.Pilihan.KERTAS:
+			return IKON_KERTAS
+		CombatRules.Pilihan.GUNTING:
+			return IKON_GUNTING
+	return IKON_TIDAK_DIKETAHUI
 
 
-func _choice_to_icon(choice: int) -> Texture2D:
-	match choice:
-		Choice.ROCK:
-			return ICON_ROCK
-		Choice.PAPER:
-			return ICON_PAPER
-		Choice.SCISSORS:
-			return ICON_SCISSORS
-	return ICON_UNKNOWN
-
-
-func _choice_to_arm_texture(choice: int, is_player: bool = true) -> Texture2D:
-	var arm_set: Dictionary = _player_arm_set if is_player else _enemy_arm_set
-	return arm_set.get(choice, arm_set[Choice.ROCK])
-
-
-func _is_player_win(p: int, e: int) -> bool:
-	return (
-		(p == Choice.ROCK and e == Choice.SCISSORS) or
-		(p == Choice.SCISSORS and e == Choice.PAPER) or
-		(p == Choice.PAPER and e == Choice.ROCK)
-	)
+func _pilihan_ke_tekstur_lengan(pilihan: int, adalah_pemain: bool = true) -> Texture2D:
+	var set_lengan: Dictionary = _set_lengan_pemain if adalah_pemain else _set_lengan_lawan
+	return set_lengan.get(pilihan, set_lengan[CombatRules.Pilihan.BATU])

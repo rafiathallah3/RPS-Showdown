@@ -3,9 +3,7 @@ extends Interactable
 ## Karakter boss yang berdiri di ruangan boss. Sprite = sheet overworld boss (format sama dengan pemain).
 ## Tekan E di dekatnya untuk bicara; ruangan (RoomBoss) yang menjalankan dialog lalu duel.
 
-const PlayerScript := preload("res://src/overworld/player.gd")
-
-var idBos: String = ""
+var id_bos: String = ""
 var _sprite: AnimatedSprite2D
 var _tanda: Label
 
@@ -13,13 +11,13 @@ var _tanda: Label
 func _ready() -> void:
 	prompt_text = "Talk"
 	super._ready()
-	var zona := CollisionShape2D.new()           # jarak bicara
+	var zona := CollisionShape2D.new()  # jarak bicara
 	var lingkar := CircleShape2D.new()
 	lingkar.radius = 58.0
 	zona.shape = lingkar
 	add_child(zona)
 
-	var badan := StaticBody2D.new()                # supaya pemain tidak menembus boss
+	var badan := StaticBody2D.new()  # supaya pemain tidak menembus boss
 	var bentuk := CollisionShape2D.new()
 	var kotak := RectangleShape2D.new()
 	kotak.size = Vector2(30, 18)
@@ -32,11 +30,11 @@ func _ready() -> void:
 	_sprite.scale = Vector2(2, 2)
 	_sprite.position = Vector2(0, -16)
 	add_child(_sprite)
-	if GameState.DATA_BOS.has(idBos):
-		_sprite.sprite_frames = PlayerScript.buatFrames(GameState.DATA_BOS[idBos]["sheet"])
+	if GameState.DATA_BOS.has(id_bos):
+		_sprite.sprite_frames = OverworldUtil.buat_frames_karakter(GameState.DATA_BOS[id_bos]["sheet"])
 		_sprite.play("idle_down")
 
-	_tanda = Label.new()                            # tanda "!" sebelum duel
+	_tanda = Label.new()  # tanda "!" sebelum duel
 	_tanda.text = "!"
 	_tanda.add_theme_font_override("font", preload("res://assets/ui/main_menu/pixel_font_x3.fnt"))
 	_tanda.add_theme_font_size_override("font_size", 36)
@@ -49,8 +47,8 @@ func _ready() -> void:
 
 
 func interact(_player: Node2D, room: Node) -> void:
-	if room.has_method("mulaiBicara"):
-		room.mulaiBicara()
+	if room != null and room.has_method("mulai_bicara"):
+		room.mulai_bicara()
 
 
 ## Boss siap bertarung: tanda "!" melompat + sprite sedikit menghentak.

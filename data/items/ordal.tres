@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://brjweeasseh36"]
 
-[ext_resource type="Texture2D" uid="uid://dyvh4qbvyd12v" path="res://Assets/sprites/items/ordals_phones.png" id="1_7fx2y"]
+[ext_resource type="Texture2D" uid="uid://dyvh4qbvyd12v" path="res://assets/sprites/items/ordals_phones.png" id="1_7fx2y"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_ong0s"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_jfqwu"]
 

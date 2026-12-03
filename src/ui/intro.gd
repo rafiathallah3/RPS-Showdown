@@ -1,14 +1,13 @@
 extends Control
-## Intro before the main menu: plays the "intro" animation once, then loops "idle"
-## (title + PRESS ANY BUTTON). Any key / click / gamepad button:
-##   during the intro -> skip straight to the idle title
-##   during idle      -> fade into the main menu
-## Art: 384x216 frames in 8-column grid sheets, drawn at the largest whole-number scale.
+## Intro sebelum main menu: memutar animasi "intro" sekali, lalu loop "idle"
+## (judul + PRESS ANY BUTTON). Tekan tombol/klik:
+##   saat intro -> lompat ke judul idle
+##   saat idle  -> pindah ke main menu
 
 const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
 const UKURAN_FRAME := Vector2(384, 216)
 const KOLOM: int = 8
-# per-frame durations (ms), same as intro_v2.aseprite
+# Durasi per frame (ms), sesuai intro_v2.aseprite
 const DURASI_INTRO: Array[int] = [500, 90, 90, 120, 260, 110, 70, 90, 200, 110, 70, 90, 200, 110, 70, 90, 200, 110, 70, 90, 260, 60, 70, 80, 300, 160, 200, 70, 70, 70, 70, 250, 60, 60, 60, 80, 80, 70, 90, 120, 300, 70, 70, 90, 70, 70, 250]
 const DURASI_IDLE: Array[int] = [500, 400, 500, 80, 100, 80, 300, 500, 400, 90, 80]
 
@@ -18,34 +17,37 @@ const DURASI_IDLE: Array[int] = [500, 400, 500, 80, 100, 80, 300, 500, 400, 90, 
 @onready var panggung: Control = $Stage
 @onready var layar: TextureRect = $Stage/Screen
 
-var _framesIntro: Array[Texture2D] = []
-var _framesIdle: Array[Texture2D] = []
-var _fase: String = "intro"      # intro -> idle -> keluar
+var _frames_intro: Array[Texture2D] = []
+var _frames_idle: Array[Texture2D] = []
+var _fase: String = "intro"  # intro -> idle -> keluar
 var _frame: int = 0
 var _timer: float = 0.0
 
 
 func _ready() -> void:
-	_framesIntro = _potong(sheetIntro, DURASI_INTRO.size())
-	_framesIdle = _potong(sheetIdle, DURASI_IDLE.size())
-	layar.texture = _framesIntro[0]
-	_aturSkala()
-	get_viewport().size_changed.connect(_aturSkala)
+	_frames_intro = _potong(sheetIntro, DURASI_INTRO.size())
+	_frames_idle = _potong(sheetIdle, DURASI_IDLE.size())
+	if not _frames_intro.is_empty():
+		layar.texture = _frames_intro[0]
+	_atur_skala()
+	get_viewport().size_changed.connect(_atur_skala)
 
 
 func _potong(sheet: Texture2D, jumlah: int) -> Array[Texture2D]:
 	var hasil: Array[Texture2D] = []
+	if sheet == null:
+		return hasil
 	for i in jumlah:
 		var potongan := AtlasTexture.new()
 		potongan.atlas = sheet
 		var kolom: int = i % KOLOM
-		var baris: int = floori(float(i) / KOLOM)   # row in the grid sheet (explicit floor, no int-division warning)
+		var baris: int = floori(float(i) / KOLOM)
 		potongan.region = Rect2(kolom * UKURAN_FRAME.x, baris * UKURAN_FRAME.y, UKURAN_FRAME.x, UKURAN_FRAME.y)
 		hasil.append(potongan)
 	return hasil
 
 
-func _aturSkala() -> void:
+func _atur_skala() -> void:
 	var ukuran := get_viewport_rect().size
 	var skala := maxf(1.0, floorf(minf(ukuran.x / UKURAN_FRAME.x, ukuran.y / UKURAN_FRAME.y)))
 	panggung.scale = Vector2(skala, skala)
@@ -62,17 +64,19 @@ func _process(delta: float) -> void:
 		_frame += 1
 		if _frame >= durasi.size():
 			if _fase == "intro":
-				_mulaiIdle()
+				_mulai_idle()
 				return
-			_frame = 0          # idle loops forever
+			_frame = 0  # idle berulang terus
 	_tampilkan()
 
 
 func _tampilkan() -> void:
-	layar.texture = (_framesIntro if _fase == "intro" else _framesIdle)[_frame]
+	var frames := _frames_intro if _fase == "intro" else _frames_idle
+	if _frame >= 0 and _frame < frames.size():
+		layar.texture = frames[_frame]
 
 
-func _mulaiIdle() -> void:
+func _mulai_idle() -> void:
 	_fase = "idle"
 	_frame = 0
 	_timer = 0.0
@@ -80,7 +84,7 @@ func _mulaiIdle() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _fase == "keluar" or Transisi.sedangTransisi:
+	if _fase == "keluar" or Transisi.sedang_transisi:
 		return
 	var tekan: bool = (event is InputEventKey and event.pressed and not event.echo) \
 		or (event is InputEventMouseButton and event.pressed) \
@@ -89,7 +93,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if _fase == "intro":
-		_mulaiIdle()            # skip the animation, show the title
+		_mulai_idle()
 	else:
 		_fase = "keluar"
-		Transisi.pindahKeFile(SCENE_MENU)
+		Transisi.pindah_ke_file(SCENE_MENU)

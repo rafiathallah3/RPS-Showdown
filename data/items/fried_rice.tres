@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://qf2ggr1vuwsy"]
 
-[ext_resource type="Texture2D" uid="uid://bwgrv7l62qhny" path="res://Assets/sprites/items/quantum_fried_rice.png" id="1_034sm"]
+[ext_resource type="Texture2D" uid="uid://bwgrv7l62qhny" path="res://assets/sprites/items/quantum_fried_rice.png" id="1_034sm"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_dilsy"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_hitdd"]
 

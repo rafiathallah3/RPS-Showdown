@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Transisi layar global kotak 1:1 membesar & mengecil (autoload "Transisi").
-## pindahKeFile / pindahKePacked: kotak membesar dari atas ke bawah -> ganti scene -> kotak mengecil untuk membuka scene.
+## pindah_ke_file / pindah_ke_packed: kotak membesar dari atas ke bawah -> ganti scene -> kotak mengecil untuk membuka scene.
 ## Selama transisi berjalan, overlay menahan klik mouse agar tidak ada input ganda.
 
 const WARNA := Color(0.051, 0.043, 0.078, 1.0)       # warna gelap sama dengan background loading screen
@@ -10,17 +10,22 @@ const JUMLAH_KOLOM: float = 16.0
 const DURASI_TUTUP: float = 0.50
 const DURASI_BUKA: float = 0.48
 
-var sedangTransisi: bool = false
+var sedang_transisi: bool = false
 
 var _tirai: ColorRect
-var _shaderKotak: Shader
+var _bahan_kotak: ShaderMaterial
 
 
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if ResourceLoader.exists(PATH_SHADER_KOTAK):
-		_shaderKotak = load(PATH_SHADER_KOTAK)
+		var shader_kotak := load(PATH_SHADER_KOTAK) as Shader
+		if shader_kotak != null:
+			_bahan_kotak = ShaderMaterial.new()
+			_bahan_kotak.shader = shader_kotak
+			_bahan_kotak.set_shader_parameter("warna", WARNA)
+			_bahan_kotak.set_shader_parameter("warna_tepi", WARNA_TEPI)
 
 	_tirai = ColorRect.new()
 	_tirai.color = WARNA
@@ -30,89 +35,90 @@ func _ready() -> void:
 	add_child(_tirai)
 
 
-func pindahKeFile(pathScene: String) -> void:
-	if sedangTransisi:
+func pindah_ke_file(path_scene: String) -> void:
+	if sedang_transisi or path_scene.is_empty():
 		return
-	await _jalankanTransisi(func() -> void:
-		get_tree().change_scene_to_file(pathScene)
+	await _jalankan_transisi(func() -> void:
+		var err := get_tree().change_scene_to_file(path_scene)
+		if err != OK:
+			push_error("Transisi: gagal membuka scene '%s' (%d)" % [path_scene, err])
 	)
 
 
-func pindahKePacked(scene: PackedScene) -> void:
-	if sedangTransisi:
+func pindah_ke_packed(scene: PackedScene) -> void:
+	if sedang_transisi or scene == null:
 		return
-	await _jalankanTransisi(func() -> void:
-		get_tree().change_scene_to_packed(scene)
+	await _jalankan_transisi(func() -> void:
+		var err := get_tree().change_scene_to_packed(scene)
+		if err != OK:
+			push_error("Transisi: gagal membuka PackedScene (%d)" % err)
 	)
 
 
-func _jalankanTransisi(tukarScene: Callable) -> void:
-	sedangTransisi = true
+func _jalankan_transisi(tukar_scene: Callable) -> void:
+	sedang_transisi = true
 	_tirai.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tirai.visible = true
 
-	if _shaderKotak != null:
-		await _transisiKotak(tukarScene)
+	if _bahan_kotak != null:
+		await _transisi_kotak(tukar_scene)
 	else:
-		await _transisiFadeCadangan(tukarScene)
+		await _transisi_fade_cadangan(tukar_scene)
 
 	_tirai.material = null
 	_tirai.modulate.a = 1.0
 	_tirai.visible = false
 	_tirai.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sedangTransisi = false
+	sedang_transisi = false
 
 
-func _transisiKotak(tukarScene: Callable) -> void:
-	var bahan := ShaderMaterial.new()
-	bahan.shader = _shaderKotak
-	bahan.set_shader_parameter("warna", WARNA)
-	bahan.set_shader_parameter("warna_tepi", WARNA_TEPI)
-	_perbaruiGrid(bahan)
-	bahan.set_shader_parameter("membalik", false)
-	bahan.set_shader_parameter("progress", 0.0)
+func _transisi_kotak(tukar_scene: Callable) -> void:
+	_perbarui_grid(_bahan_kotak)
+	_bahan_kotak.set_shader_parameter("membalik", false)
+	_bahan_kotak.set_shader_parameter("progress", 0.0)
 	_tirai.modulate.a = 1.0
-	_tirai.material = bahan
+	_tirai.material = _bahan_kotak
 
-	var tweenTutup := create_tween()
-	tweenTutup.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tweenTutup.tween_method(func(nilai: float) -> void: bahan.set_shader_parameter("progress", nilai), 0.0, 1.0, DURASI_TUTUP)
-	await tweenTutup.finished
+	var tween_tutup := create_tween()
+	tween_tutup.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween_tutup.tween_property(_bahan_kotak, "shader_parameter/progress", 1.0, DURASI_TUTUP)
+	await tween_tutup.finished
 
-	tukarScene.call()
-	await _tungguSceneSiap()
+	tukar_scene.call()
+	await _tunggu_scene_siap()
 
-	_perbaruiGrid(bahan)
-	bahan.set_shader_parameter("membalik", true)
-	bahan.set_shader_parameter("progress", 0.0)
-	var tweenBuka := create_tween()
-	tweenBuka.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	tweenBuka.tween_method(func(nilai: float) -> void: bahan.set_shader_parameter("progress", nilai), 0.0, 1.0, DURASI_BUKA)
-	await tweenBuka.finished
+	_perbarui_grid(_bahan_kotak)
+	_bahan_kotak.set_shader_parameter("membalik", true)
+	_bahan_kotak.set_shader_parameter("progress", 0.0)
+	var tween_buka := create_tween()
+	tween_buka.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	tween_buka.tween_property(_bahan_kotak, "shader_parameter/progress", 1.0, DURASI_BUKA)
+	await tween_buka.finished
 
 
-func _transisiFadeCadangan(tukarScene: Callable) -> void:
+func _transisi_fade_cadangan(tukar_scene: Callable) -> void:
 	_tirai.material = null
 	_tirai.modulate.a = 0.0
-	var twKeluar := create_tween()
-	twKeluar.tween_property(_tirai, "modulate:a", 1.0, 0.35)
-	await twKeluar.finished
+	var tw_keluar := create_tween()
+	tw_keluar.tween_property(_tirai, "modulate:a", 1.0, 0.35)
+	await tw_keluar.finished
 
-	tukarScene.call()
-	await _tungguSceneSiap()
+	tukar_scene.call()
+	await _tunggu_scene_siap()
 
-	var twMasuk := create_tween()
-	twMasuk.tween_property(_tirai, "modulate:a", 0.0, 0.35)
-	await twMasuk.finished
+	var tw_masuk := create_tween()
+	tw_masuk.tween_property(_tirai, "modulate:a", 0.0, 0.35)
+	await tw_masuk.finished
 
 
-func _perbaruiGrid(bahan: ShaderMaterial) -> void:
-	var ukuranLayar: Vector2 = get_viewport().get_visible_rect().size
-	var jumlahBaris: float = maxf(1.0, round(JUMLAH_KOLOM * ukuranLayar.y / maxf(ukuranLayar.x, 1.0)))
+func _perbarui_grid(bahan: ShaderMaterial) -> void:
+	var ukuran_layar: Vector2 = get_viewport().get_visible_rect().size
+	var jumlah_baris: float = maxf(1.0, round(JUMLAH_KOLOM * ukuran_layar.y / maxf(ukuran_layar.x, 1.0)))
 	bahan.set_shader_parameter("cols", JUMLAH_KOLOM)
-	bahan.set_shader_parameter("rows", jumlahBaris)
+	bahan.set_shader_parameter("rows", jumlah_baris)
 
 
-func _tungguSceneSiap() -> void:
+func _tunggu_scene_siap() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
+

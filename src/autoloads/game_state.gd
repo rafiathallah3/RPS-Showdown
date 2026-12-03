@@ -1,104 +1,32 @@
 extends Node
+## Koordinator state global (autoload "GameState").
+## Logika berat dipisah ke MapGenerator, InventoryState, dan CharacterSave.
 
-signal inventory_changed(item: ItemData)
+signal inventory_berubah(item: ItemData)
+signal karakter_berganti(id_karakter: String)
+signal karakter_terbuka(id_karakter: String)
 
-const SCENE_DUNIA: String = "res://src/overworld/city_map_nodes.tscn"
 const SCENE_PETA: String = "res://src/overworld/city_map_nodes.tscn"
 const SCENE_BERTARUNG: String = "res://src/combat/fighting.tscn"
 const SCENE_LOADING: String = "res://src/ui/loading_screen.tscn"
 const SCENE_KEJADIAN: String = "res://src/overworld/rooms/chance_room.tscn"
 const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
+const SCENE_RUANG_BOS: String = "res://src/overworld/rooms/room_boss.tscn"
+const SCENE_CUTSCENE: String = "res://src/ui/opening_cutscene.tscn"
 
-const ROOM_SCENES: Array[String] = [
+const SCENE_RUANG_EKSPLORASI: Array[String] = [
 	"res://src/overworld/rooms/room_back_alley.tscn",
 	"res://src/overworld/rooms/room_abandoned_shop.tscn",
 	"res://src/overworld/rooms/room_rooftop_courtyard.tscn",
 ]
 
-var posisiPemainTersimpan: Vector2 = Vector2.ZERO
-var adaPosisiTersimpan: bool = false
-var idLawanAktif: String = ""
-var namaLawanAktif: String = ""
-var daftarLawanKalah: Dictionary = {}
-var sceneTujuan: String = ""  # scene the loading screen should open next
-
-var petaNode: Array[MapNodeData] = []
-var nodeSaatIni: int = 0
-
-# ---------- Map generator settings (Landscape: Left -> Right) ----------
-## Total nodes on the map, INCLUDING Start, the first Safe node and the Boss (minimum 3).
-var jumlahNode: int = 10
-
-const PETA_PUSAT_Y: float = 320.0
-const PETA_START_X: float = 110.0
-const PETA_SAFE_X: float = 225.0
-const PETA_BOSS_X: float = 1020.0         # ideal Boss X position (used to space the layers)
-const PETA_BARIS: int = 5                 # how many vertical slots a layer can use
-const PETA_JARAK_BARIS: float = 110.0     # vertical distance between slots
-const PETA_LEBAR_LAYER_MAX: int = 3       # max nodes stacked vertically in one layer
-const PETA_JARAK_LAYER_MIN: float = 120.0 # min horizontal gap between columns (buttons are 80px)
-const PETA_JARAK_LAYER_MAX: float = 170.0 # max horizontal gap between columns
-const PETA_GOYANG_X: float = 14.0         # random horizontal wobble per node
-const PETA_PELUANG_CABANG: float = 0.35   # chance a node gets a 2nd path rightward
-
-
-## [posisi, koneksi ke kanan, isi (opsional)] per node. 0 = Start, 1 = Safe.
-## Isi: "safe" = Safe zone, id di DATA_BOS = node boss. Tanpa isi = node acak (Battle / Chance / Safe).
-const PETA_TETAP: Array = [
-	[Vector2(110, 320), [1]],                     # 0 Start (kiri)
-	[Vector2(225, 320), [2]],                     # 1 Safe
-	[Vector2(345, 220), [3, 4, 5], "valentine"],  # 2 Mini-boss: Valentine
-	[Vector2(485, 130), [6]],                     # 3
-	[Vector2(485, 320), [7]],                     # 4
-	[Vector2(485, 500), [8]],                     # 5
-	[Vector2(635, 130), [9]],                     # 6
-	[Vector2(635, 320), [9]],                     # 7
-	[Vector2(635, 500), [9]],                     # 8
-	[Vector2(785, 320), [10], "cataclysm"],       # 9 Mini-boss: Cataclysm
-	[Vector2(905, 320), [11], "safe"],            # 10 Safe sebelum boss
-	[Vector2(1025, 320), [], "deus"],             # 11 Boss: Deus (kanan)
-]
-## Boss di peta. "mini" = mini-boss yang jadi karakter playable setelah dikalahkan.
 const DATA_BOS: Dictionary = {
 	"valentine": {"nama": "Valentine", "mini": true, "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png"},
 	"cataclysm": {"nama": "Cataclysm", "mini": true, "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png"},
 	"deus": {"nama": "Deus", "mini": false, "sheet": "res://assets/sprites/characters/overworld/deus_sheet.png"},
 }
-## Ruangan boss: node boss di peta membuka ruangan ini dulu (dialog), baru duel.
-const SCENE_RUANG_BOS: String = "res://src/overworld/rooms/room_boss.tscn"
 const DIR_PORTRAIT: String = "res://assets/sprites/characters/portraits/"
-var nodeBosAktif: int = -1
 
-## Random weights for the nodes between Safe and Boss.
-const PETA_BOBOT_TIPE: Dictionary = {
-	MapNodeData.Type.BATTLE: 50,
-	MapNodeData.Type.CHANCE: 25,
-	MapNodeData.Type.SAFEZONE: 25,
-}
-
-# ---------- Inventory & Reveal Item ----------
-const REVEAL_ITEM_ID: String = "recon_lens"
-const STASH_SIZE: int = 16
-const EQUIPPED_SIZE: int = 4
-const PASSIVE_SIZE: int = 4
-
-var inventory: Array[ItemData] = []
-var stash_slots: Array[ItemData] = []
-var equipped_slots: Array[ItemData] = []
-var passive_slots: Array[ItemData] = []
-var opened_chests: Dictionary = {}
-var chest_rolled_loot: Dictionary = {}
-var collected_items: Dictionary = {}
-var read_lore: Dictionary = {}
-var _all_items_cache: Array[ItemData] = []
-
-# ---------- Karakter playable ----------
-signal karakter_berganti(idKarakter: String)
-signal karakter_terbuka(idKarakter: String)
-
-const SCENE_CUTSCENE: String = "res://src/ui/opening_cutscene.tscn"
-const FILE_SIMPAN_KARAKTER: String = "user://karakter.cfg"
-## Urutan = urutan di menu pilih karakter. Iman terbuka dari awal, sisanya dibuka dengan mengalahkan mereka.
 const DATA_KARAKTER: Dictionary = {
 	"iman": {"nama": "Iman", "sheet": "res://assets/sprites/characters/overworld/iman_sheet.png"},
 	"valentine": {"nama": "Valentine", "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png"},
@@ -106,712 +34,382 @@ const DATA_KARAKTER: Dictionary = {
 }
 const KARAKTER_AWAL: String = "iman"
 
-var karakterTerbuka: Array[String] = [KARAKTER_AWAL]
-var karakterAktif: String = KARAKTER_AWAL
-var karakterLawanAktif: String = ""   # id karakter rival yang sedang dilawan ("" = lawan biasa)
-var notifKarakterBaru: Array[String] = []  # karakter yang baru terbuka, menunggu ditampilkan
+const REVEAL_ITEM_ID: String = InventoryState.REVEAL_ITEM_ID
+const STASH_SIZE: int = InventoryState.STASH_SIZE
+const EQUIPPED_SIZE: int = InventoryState.EQUIPPED_SIZE
+const PASSIVE_SIZE: int = InventoryState.PASSIVE_SIZE
+
+var posisi_pemain_tersimpan: Vector2 = Vector2.ZERO
+var ada_posisi_tersimpan: bool = false
+var id_lawan_aktif: String = ""
+var nama_lawan_aktif: String = ""
+var daftar_lawan_kalah: Dictionary = {}
+var scene_tujuan: String = ""
+
+var peta_node: Array[MapNodeData] = []
+var node_saat_ini: int = 0
+var jumlah_node: int = 10
+var node_bos_aktif: int = -1
+
+var peti_terbuka: Dictionary = {}
+var loot_peti_tergulung: Dictionary = {}
+var item_terambil: Dictionary = {}
+var lore_terbaca: Dictionary = {}
+
+var karakter_lawan_aktif: String = ""
+
+var _inv := InventoryState.new()
+var _karakter := CharacterSave.new(KARAKTER_AWAL, DATA_KARAKTER)
+
+# Akses langsung yang tetap kompatibel dengan seluruh scene
+var inventory: Array[ItemData]:
+	get: return _inv.inventory
+var stash_slots: Array[ItemData]:
+	get: return _inv.stash_slots
+var equipped_slots: Array[ItemData]:
+	get: return _inv.equipped_slots
+var passive_slots: Array[ItemData]:
+	get: return _inv.passive_slots
+var daftar_karakter_terbuka: Array[String]:
+	get: return _karakter.daftar_terbuka
+var karakter_aktif: String:
+	get: return _karakter.karakter_aktif
+var notif_karakter_baru: Array[String]:
+	get: return _karakter.notif_baru
 
 
 func _ready() -> void:
-	randomize()
-	_init_inventory_slots()
-	add_item(buatItemPlaceholderReveal())
-	_muatKarakter()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_inv.reset()
+	tambah_item(buat_item_placeholder_reveal())
+	_karakter.muat()
 
 
-func apakahKarakterTerbuka(idKarakter: String) -> bool:
-	return idKarakter in karakterTerbuka
+# ---------- Karakter playable ----------
+func apakah_karakter_terbuka(id_karakter: String) -> bool:
+	return _karakter.apakah_terbuka(id_karakter)
 
 
-func gantiKarakter(idKarakter: String) -> void:
-	if not apakahKarakterTerbuka(idKarakter) or idKarakter == karakterAktif:
-		return
-	karakterAktif = idKarakter
-	_simpanKarakter()
-	karakter_berganti.emit(idKarakter)
+func ganti_karakter(id_karakter: String) -> void:
+	if _karakter.ganti(id_karakter):
+		karakter_berganti.emit(id_karakter)
 
 
-## Membuka karakter. Mengembalikan true kalau karakter itu baru terbuka sekarang.
-func bukaKarakter(idKarakter: String) -> bool:
-	if not DATA_KARAKTER.has(idKarakter) or apakahKarakterTerbuka(idKarakter):
-		return false
-	karakterTerbuka.append(idKarakter)
-	notifKarakterBaru.append(idKarakter)
-	_simpanKarakter()
-	karakter_terbuka.emit(idKarakter)
-	return true
-
-
-func _simpanKarakter() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("karakter", "terbuka", karakterTerbuka)
-	cfg.set_value("karakter", "aktif", karakterAktif)
-	cfg.save(FILE_SIMPAN_KARAKTER)
-
-
-func _muatKarakter() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(FILE_SIMPAN_KARAKTER) != OK:
-		return
-	karakterTerbuka.clear()
-	for idKarakter in cfg.get_value("karakter", "terbuka", [KARAKTER_AWAL]):
-		if DATA_KARAKTER.has(idKarakter) and not idKarakter in karakterTerbuka:
-			karakterTerbuka.append(idKarakter)
-	if not KARAKTER_AWAL in karakterTerbuka:
-		karakterTerbuka.push_front(KARAKTER_AWAL)
-	var aktif: String = cfg.get_value("karakter", "aktif", KARAKTER_AWAL)
-	karakterAktif = aktif if aktif in karakterTerbuka else KARAKTER_AWAL
-
-func mulaiPertarungan(idLawan: String, namaLawan: String, posisiPemain: Vector2) -> void:
-	idLawanAktif = idLawan
-	namaLawanAktif = namaLawan
-	posisiPemainTersimpan = posisiPemain
-	adaPosisiTersimpan = true
-	Transisi.pindahKeFile(SCENE_BERTARUNG)
-
-func tandaiLawanKalah(idLawan: String) -> void:
-	if idLawan != "":
-		daftarLawanKalah[idLawan] = true
-
-func apakahLawanKalah(idLawan: String) -> bool:
-	return daftarLawanKalah.get(idLawan, false)
-
-func keluarKeMenu() -> void:
-	resetSemuaData()
-	Transisi.pindahKeFile(SCENE_MENU)
-
-func kembaliKeDunia(menang: bool) -> void:
-	if menang and idLawanAktif != "":
-		tandaiLawanKalah(idLawanAktif)
-	else:
-		adaPosisiTersimpan = false
-	if menang and karakterLawanAktif != "":
-		bukaKarakter(karakterLawanAktif)
-	karakterLawanAktif = ""
-	idLawanAktif = ""
-	namaLawanAktif = ""
-	Transisi.pindahKeFile(SCENE_PETA)
-
-func resetSemuaData() -> void:
-	posisiPemainTersimpan = Vector2.ZERO
-	adaPosisiTersimpan = false
-	idLawanAktif = ""
-	namaLawanAktif = ""
-	karakterLawanAktif = ""  # karakter yang sudah terbuka TIDAK direset
-	daftarLawanKalah.clear()
-	petaNode.clear()
-	nodeSaatIni = 0
-	_init_inventory_slots()
-	add_item(buatItemPlaceholderReveal())
-	opened_chests.clear()
-	chest_rolled_loot.clear()
-	collected_items.clear()
-	read_lore.clear()
-
-func kalahTotal() -> void:
-	resetSemuaData()
-	Transisi.pindahKeFile(SCENE_DUNIA)
-
-func _init_inventory_slots() -> void:
-	stash_slots.resize(STASH_SIZE)
-	stash_slots.fill(null)
-	equipped_slots.resize(EQUIPPED_SIZE)
-	equipped_slots.fill(null)
-	passive_slots.resize(PASSIVE_SIZE)
-	passive_slots.fill(null)
-	inventory.clear()
-
-
-func _sync_inventory_list() -> void:
-	inventory.clear()
-	for item in equipped_slots:
-		if item != null:
-			inventory.append(item)
-	for item in stash_slots:
-		if item != null:
-			inventory.append(item)
-	for item in passive_slots:
-		if item != null:
-			inventory.append(item)
-
-
-func get_slot_array(section: String) -> Array[ItemData]:
-	match section:
-		"stash":
-			return stash_slots
-		"equipped":
-			return equipped_slots
-		"passive":
-			return passive_slots
-	return []
-
-
-func get_slot_item(section: String, index: int) -> ItemData:
-	var arr := get_slot_array(section)
-	if index < 0 or index >= arr.size():
-		return null
-	return arr[index]
-
-
-func can_place_in_section(item: ItemData, section: String) -> bool:
-	if item == null:
+func buka_karakter(id_karakter: String) -> bool:
+	if _karakter.buka(id_karakter):
+		karakter_terbuka.emit(id_karakter)
 		return true
-	if item.is_map_only() or is_reveal_item(item):
-		return section == "stash"
-	if item.is_passive():
-		return section == "passive" or section == "stash"
-	return section == "stash" or section == "equipped"
-
-
-func add_item(item: ItemData) -> bool:
-	if item == null:
-		return false
-	if item.is_map_only() or is_reveal_item(item):
-		var st_idx := stash_slots.find(null)
-		if st_idx == -1:
-			return false
-		stash_slots[st_idx] = item
-	elif item.is_passive():
-		var p_idx := passive_slots.find(null)
-		if p_idx != -1:
-			passive_slots[p_idx] = item
-		else:
-			var st_idx := stash_slots.find(null)
-			if st_idx == -1:
-				return false
-			stash_slots[st_idx] = item
-	else:
-		var eq_idx := equipped_slots.find(null)
-		if eq_idx != -1:
-			equipped_slots[eq_idx] = item
-		else:
-			var st_idx := stash_slots.find(null)
-			if st_idx == -1:
-				return false
-			stash_slots[st_idx] = item
-	_sync_inventory_list()
-	inventory_changed.emit(item)
-	return true
-
-
-func swap_slots(from_sec: String, from_idx: int, to_sec: String, to_idx: int) -> bool:
-	var from_arr := get_slot_array(from_sec)
-	var to_arr := get_slot_array(to_sec)
-	if from_idx < 0 or from_idx >= from_arr.size() or to_idx < 0 or to_idx >= to_arr.size():
-		return false
-	if from_sec == to_sec and from_idx == to_idx:
-		return true
-	var from_item: ItemData = from_arr[from_idx]
-	var to_item: ItemData = to_arr[to_idx]
-	if not can_place_in_section(from_item, to_sec) or not can_place_in_section(to_item, from_sec):
-		return false
-	from_arr[from_idx] = to_item
-	to_arr[to_idx] = from_item
-	_sync_inventory_list()
-	inventory_changed.emit(from_item)
-	return true
-
-
-func quick_toggle_equip(section: String, index: int) -> bool:
-	var item := get_slot_item(section, index)
-	if item == null:
-		return false
-	if item.is_map_only() or is_reveal_item(item):
-		return false
-	if item.is_passive():
-		if section == "stash":
-			var p_idx := passive_slots.find(null)
-			if p_idx == -1:
-				return false
-			return swap_slots("stash", index, "passive", p_idx)
-		elif section == "passive":
-			var st_idx := stash_slots.find(null)
-			if st_idx == -1:
-				return false
-			return swap_slots("passive", index, "stash", st_idx)
-		return false
-	if section == "stash":
-		var eq_idx := equipped_slots.find(null)
-		if eq_idx == -1:
-			return false
-		return swap_slots("stash", index, "equipped", eq_idx)
-	elif section == "equipped":
-		var st_idx := stash_slots.find(null)
-		if st_idx == -1:
-			return false
-		return swap_slots("equipped", index, "stash", st_idx)
 	return false
 
 
-func remove_slot_item(section: String, index: int) -> ItemData:
-	var arr := get_slot_array(section)
-	if index < 0 or index >= arr.size():
-		return null
-	var removed: ItemData = arr[index]
-	if removed == null:
-		return null
-	arr[index] = null
-	_sync_inventory_list()
-	inventory_changed.emit(removed)
-	return removed
+# ---------- Alur scene & pertarungan ----------
+func mulai_pertarungan(id_lawan: String, nama_lawan: String, posisi_pemain: Vector2) -> void:
+	id_lawan_aktif = id_lawan
+	nama_lawan_aktif = nama_lawan
+	posisi_pemain_tersimpan = posisi_pemain
+	ada_posisi_tersimpan = true
+	Transisi.pindah_ke_file(SCENE_BERTARUNG)
 
 
-func consume_equipped_item(item: ItemData) -> bool:
-	if item == null:
+func tandai_lawan_kalah(id_lawan: String) -> void:
+	if id_lawan != "":
+		daftar_lawan_kalah[id_lawan] = true
+
+
+func apakah_lawan_kalah(id_lawan: String) -> bool:
+	return daftar_lawan_kalah.get(id_lawan, false)
+
+
+func keluar_ke_menu() -> void:
+	reset_semua_data()
+	Transisi.pindah_ke_file(SCENE_MENU)
+
+
+func kembali_ke_dunia(menang: bool) -> void:
+	if menang and id_lawan_aktif != "":
+		tandai_lawan_kalah(id_lawan_aktif)
+	else:
+		ada_posisi_tersimpan = false
+	if menang and karakter_lawan_aktif != "":
+		buka_karakter(karakter_lawan_aktif)
+	karakter_lawan_aktif = ""
+	id_lawan_aktif = ""
+	nama_lawan_aktif = ""
+	Transisi.pindah_ke_file(SCENE_PETA)
+
+
+func reset_semua_data() -> void:
+	posisi_pemain_tersimpan = Vector2.ZERO
+	ada_posisi_tersimpan = false
+	id_lawan_aktif = ""
+	nama_lawan_aktif = ""
+	karakter_lawan_aktif = ""  # karakter yang sudah terbuka TIDAK direset
+	node_bos_aktif = -1
+	scene_tujuan = ""
+	daftar_lawan_kalah.clear()
+	peta_node.clear()
+	node_saat_ini = 0
+	_inv.reset()
+	tambah_item(buat_item_placeholder_reveal())
+	peti_terbuka.clear()
+	loot_peti_tergulung.clear()
+	item_terambil.clear()
+	lore_terbaca.clear()
+
+
+func kalah_total() -> void:
+	reset_semua_data()
+	Transisi.pindah_ke_file(SCENE_PETA)
+
+
+# ---------- Delegasi Inventory ----------
+func ambil_array_slot(bagian: String) -> Array[ItemData]:
+	return _inv.ambil_array_slot(bagian)
+
+
+func ambil_item_slot(bagian: String, indeks: int) -> ItemData:
+	return _inv.ambil_item_slot(bagian, indeks)
+
+
+func boleh_taruh_di_bagian(item: ItemData, bagian: String) -> bool:
+	return _inv.boleh_taruh_di_bagian(item, bagian)
+
+
+func tambah_item(item: ItemData) -> bool:
+	if not _inv.tambah_item(item):
 		return false
-	var idx := equipped_slots.find(item)
-	if idx == -1:
-		return false
-	equipped_slots[idx] = null
-	_sync_inventory_list()
-	inventory_changed.emit(item)
+	inventory_berubah.emit(item)
 	return true
 
 
-func get_equipped_items() -> Array[ItemData]:
-	var result: Array[ItemData] = []
-	for item in equipped_slots:
-		if item != null:
-			result.append(item)
-	return result
-
-
-func get_passive_items() -> Array[ItemData]:
-	var result: Array[ItemData] = []
-	for item in passive_slots:
-		if item != null:
-			result.append(item)
-	return result
-
-
-func get_total_item_count() -> int:
-	return inventory.size()
-
-func buatItemPlaceholderReveal() -> ItemData:
-	var item := ItemData.new()
-	item.id = REVEAL_ITEM_ID
-	item.display_name = "Recon Lens"
-	item.description = "Use from Inventory on the map to pick one '?' node and reveal only that node."
-	item.item_type = ItemData.ItemType.MAP
-	item.icon = _buatIkonPlaceholderReveal()
-	return item
-
-func _buatIkonPlaceholderReveal() -> ImageTexture:
-	const PATTERN: Array[String] = [
-		"................",
-		"....OOOOOO......",
-		"...OLLLLLLO.....",
-		"..OLGGGGGGLO....",
-		"..OLGWWGGGLO....",
-		"..OLGWGGGGLO....",
-		"..OLGGGGGGLO....",
-		"...OLLLLLLO.....",
-		"....OOOOOOHO....",
-		"........OHHHO...",
-		".........OHHHO..",
-		"..........OHHHO.",
-		"...........OHHO.",
-		"............OO..",
-		"................",
-		"................",
-	]
-	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	for y in range(16):
-		var row: String = PATTERN[y]
-		for x in range(16):
-			match row[x]:
-				"O": img.set_pixel(x, y, Color("#0f0d0c"))
-				"L": img.set_pixel(x, y, Color("#c4b392"))
-				"G": img.set_pixel(x, y, Color("#4ea8de"))
-				"W": img.set_pixel(x, y, Color("#e0f4ff"))
-				"H": img.set_pixel(x, y, Color("#8b5a2b"))
-	return ImageTexture.create_from_image(img)
-
-func is_reveal_item(item: ItemData) -> bool:
-	if item == null:
+func tukar_slot(dari_bagian: String, dari_idx: int, ke_bagian: String, ke_idx: int) -> bool:
+	var res := _inv.tukar_slot(dari_bagian, dari_idx, ke_bagian, ke_idx)
+	if not res["ok"]:
 		return false
-	if "id" in item and str(item.id) == REVEAL_ITEM_ID:
-		return true
-	if "effect_type" in item and str(item.effect_type) == "reveal_node":
-		return true
-	var label: String = get_item_name(item).to_lower()
-	return label.contains("recon") or label.contains("reveal") or label.contains("lens")
+	inventory_berubah.emit(res["item"])
+	return true
 
-func get_item_name(item: ItemData) -> String:
-	if item == null:
-		return ""
-	if item.display_name != "":
-		return item.display_name
-	return "Placeholder Item"
 
-func get_item_desc(item: ItemData) -> String:
-	if item == null:
-		return ""
-	if "deskripsi" in item and str(item.deskripsi) != "":
-		return str(item.deskripsi)
-	if "description" in item and str(item.description) != "":
-		return str(item.description)
-	return "Right-click to use."
-
-func remove_item_at(index: int) -> ItemData:
-	if index < 0 or index >= inventory.size():
-		return null
-	var removed: ItemData = inventory[index]
-	var eq_idx := equipped_slots.find(removed)
-	if eq_idx != -1:
-		equipped_slots[eq_idx] = null
-	else:
-		var st_idx := stash_slots.find(removed)
-		if st_idx != -1:
-			stash_slots[st_idx] = null
-		else:
-			var p_idx := passive_slots.find(removed)
-			if p_idx != -1:
-				passive_slots[p_idx] = null
-	_sync_inventory_list()
-	inventory_changed.emit(removed)
-	return removed
-
-## Reveals ONLY `nodeId` without changing nodeSaatIni or starting an encounter.
-func reveal_single_node(nodeId: int) -> bool:
-	if nodeId < 0 or nodeId >= petaNode.size():
+func cepat_toggle_equip(bagian: String, indeks: int) -> bool:
+	var item := ambil_item_slot(bagian, indeks)
+	if item == null or item.is_map_only() or adalah_item_reveal(item):
 		return false
-	var target: MapNodeData = petaNode[nodeId]
+	if item.is_passive():
+		if bagian == "stash":
+			var p_idx := _inv.passive_slots.find(null)
+			return false if p_idx == -1 else tukar_slot("stash", indeks, "passive", p_idx)
+		elif bagian == "passive":
+			var st_idx := _inv.stash_slots.find(null)
+			return false if st_idx == -1 else tukar_slot("passive", indeks, "stash", st_idx)
+		return false
+	if bagian == "stash":
+		var eq_idx := _inv.equipped_slots.find(null)
+		return false if eq_idx == -1 else tukar_slot("stash", indeks, "equipped", eq_idx)
+	elif bagian == "equipped":
+		var st_idx := _inv.stash_slots.find(null)
+		return false if st_idx == -1 else tukar_slot("equipped", indeks, "stash", st_idx)
+	return false
+
+
+func hapus_item_slot(bagian: String, indeks: int) -> ItemData:
+	var terhapus := _inv.hapus_item_slot(bagian, indeks)
+	if terhapus != null:
+		inventory_berubah.emit(terhapus)
+	return terhapus
+
+
+func pakai_item_equip(item: ItemData) -> bool:
+	if not _inv.pakai_item_equip(item):
+		return false
+	inventory_berubah.emit(item)
+	return true
+
+
+func hapus_item_di(indeks: int) -> ItemData:
+	var terhapus := _inv.hapus_item_di(indeks)
+	if terhapus != null:
+		inventory_berubah.emit(terhapus)
+	return terhapus
+
+
+func ambil_item_equip() -> Array[ItemData]:
+	return _inv.ambil_item_equip()
+
+
+func ambil_item_passive() -> Array[ItemData]:
+	return _inv.ambil_item_passive()
+
+
+func ambil_jumlah_total_item() -> int:
+	return _inv.inventory.size()
+
+
+func buat_item_placeholder_reveal() -> ItemData:
+	return _inv.buat_item_placeholder_reveal()
+
+
+func adalah_item_reveal(item: ItemData) -> bool:
+	return InventoryState.adalah_item_reveal(item)
+
+
+func ambil_nama_item(item: ItemData) -> String:
+	return InventoryState.ambil_nama_item(item)
+
+
+func ambil_deskripsi_item(item: ItemData) -> String:
+	return InventoryState.ambil_deskripsi_item(item)
+
+
+func ambil_semua_item() -> Array[ItemData]:
+	return _inv.ambil_semua_item()
+
+
+func gulung_loot_rarity(jumlah: int) -> Array[ItemData]:
+	return _inv.gulung_loot_rarity(jumlah)
+
+
+# ---------- Status Dunia (Peti, Item, Lore) ----------
+func buka_satu_node(node_id: int) -> bool:
+	if node_id < 0 or node_id >= peta_node.size():
+		return false
+	var target: MapNodeData = peta_node[node_id]
 	if target.revealed:
 		return false
 	target.revealed = true
 	return true
 
-func mark_chest_opened(chest_key: String) -> void:
-	if chest_key != "":
-		opened_chests[chest_key] = true
 
-func is_chest_opened(chest_key: String) -> bool:
-	return opened_chests.get(chest_key, false)
+func tandai_peti_terbuka(kunci_peti: String) -> void:
+	if kunci_peti != "":
+		peti_terbuka[kunci_peti] = true
 
 
-func set_chest_rolled_loot(chest_key: String, items: Array[ItemData]) -> void:
-	if chest_key != "":
-		chest_rolled_loot[chest_key] = items.duplicate()
+func apakah_peti_terbuka(kunci_peti: String) -> bool:
+	return peti_terbuka.get(kunci_peti, false)
 
 
-func get_chest_rolled_loot(chest_key: String) -> Array[ItemData]:
-	var result: Array[ItemData] = []
-	if chest_rolled_loot.has(chest_key):
-		for item in chest_rolled_loot[chest_key]:
+func atur_loot_peti(kunci_peti: String, daftar_item: Array[ItemData]) -> void:
+	if kunci_peti != "":
+		loot_peti_tergulung[kunci_peti] = daftar_item.duplicate()
+
+
+func ambil_loot_peti(kunci_peti: String) -> Array[ItemData]:
+	var hasil: Array[ItemData] = []
+	if loot_peti_tergulung.has(kunci_peti):
+		for item in loot_peti_tergulung[kunci_peti]:
 			if item is ItemData:
-				result.append(item)
-	return result
+				hasil.append(item)
+	return hasil
 
 
-func get_all_items() -> Array[ItemData]:
-	if not _all_items_cache.is_empty():
-		return _all_items_cache
-	var dir := DirAccess.open("res://data/items")
-	if dir == null:
-		return _all_items_cache
-	dir.list_dir_begin()
-	var fname := dir.get_next()
-	while fname != "":
-		if not dir.current_is_dir():
-			var clean := fname.trim_suffix(".remap")
-			if clean.ends_with(".tres"):
-				var res := load("res://data/items/" + clean)
-				if res is ItemData:
-					_all_items_cache.append(res)
-		fname = dir.get_next()
-	dir.list_dir_end()
-	return _all_items_cache
+func tandai_item_terambil(kunci_item: String) -> void:
+	if kunci_item != "":
+		item_terambil[kunci_item] = true
 
 
-func roll_rarity_loot(count: int) -> Array[ItemData]:
-	var pool := get_all_items().duplicate()
-	var picked: Array[ItemData] = []
-	if pool.is_empty() or count <= 0:
-		return picked
+func apakah_item_terambil(kunci_item: String) -> bool:
+	return item_terambil.get(kunci_item, false)
 
-	for _i in range(mini(count, pool.size())):
-		# Group remaining items by tier so each tier's drop_weight is respected cleanly
-		var by_tier: Dictionary = {}
-		var tier_weights: Dictionary = {}
-		for item in pool:
-			var tid: String = item.tier.id if item.tier != null else "common"
-			var w: float = item.tier.drop_weight if item.tier != null else 55.0
-			if not by_tier.has(tid):
-				by_tier[tid] = []
-				tier_weights[tid] = maxf(w, 0.1)
-			by_tier[tid].append(item)
 
-		var total_w: float = 0.0
-		for w in tier_weights.values():
-			total_w += w
+func tandai_lore_terbaca(kunci_lore: String) -> void:
+	if kunci_lore != "":
+		lore_terbaca[kunci_lore] = true
 
-		var roll := randf() * total_w
-		var chosen_tid: String = by_tier.keys()[0]
-		for tid in tier_weights.keys():
-			roll -= tier_weights[tid]
-			if roll <= 0.0:
-				chosen_tid = tid
-				break
 
-		var candidates: Array = by_tier[chosen_tid]
-		var chosen: ItemData = candidates[randi() % candidates.size()]
-		picked.append(chosen)
-		pool.erase(chosen)
+func apakah_lore_terbaca(kunci_lore: String) -> bool:
+	return lore_terbaca.get(kunci_lore, false)
 
-	return picked
 
-func mark_item_collected(item_key: String) -> void:
-	if item_key != "":
-		collected_items[item_key] = true
+# ---------- Peta & Navigasi ----------
+func masuk_ruang_eksplorasi(path_scene_ruang: String) -> void:
+	Transisi.pindah_ke_file(path_scene_ruang)
 
-func is_item_collected(item_key: String) -> bool:
-	return collected_items.get(item_key, false)
 
-func mark_lore_read(lore_key: String) -> void:
-	if lore_key != "":
-		read_lore[lore_key] = true
+func pindah_dengan_loading(path_scene: String) -> void:
+	scene_tujuan = path_scene
+	Transisi.pindah_ke_file(SCENE_LOADING)
 
-func is_lore_read(lore_key: String) -> bool:
-	return read_lore.get(lore_key, false)
 
-func enter_exploration_room(room_scene_path: String) -> void:
-	Transisi.pindahKeFile(room_scene_path)
+func buat_peta() -> void:
+	peta_node = MapGenerator.buat_peta(jumlah_node, DATA_BOS)
+	node_saat_ini = 0
+	buka_node_terhubung()
 
-## Pindah ke scene melalui loading screen (animasi TV + background loading).
-func pindahDenganLoading(pathScene: String) -> void:
-	sceneTujuan = pathScene
-	Transisi.pindahKeFile(SCENE_LOADING)  # transisi kotak ke loading screen
 
-func buatPeta() -> void:
-	petaNode.clear()
+func buka_node_terhubung() -> void:
+	if node_saat_ini < 0 or node_saat_ini >= peta_node.size():
+		return
+	peta_node[node_saat_ini].visited = true
+	peta_node[node_saat_ini].revealed = true
+	for id_terhubung in peta_node[node_saat_ini].connections:
+		if id_terhubung >= 0 and id_terhubung < peta_node.size():
+			peta_node[id_terhubung].revealed = true
 
-	var total: int = jumlahNode
-	if total < 3:
-		push_warning("jumlahNode minimal 3 (Start, Safe, Boss). Dipakai: 3")
-		total = 3
 
-	# 0: Start (kiri) and 1: Safe (selalu tepat setelah Start)
-	petaNode.append(MapNodeData.new(0, MapNodeData.Type.START, Vector2(PETA_START_X, PETA_PUSAT_Y)))
-	petaNode.append(MapNodeData.new(1, MapNodeData.Type.SAFEZONE, Vector2(PETA_SAFE_X, PETA_PUSAT_Y)))
-	petaNode[0].connections.append(1)
+func pindah_ke_node(node_id: int) -> void:
+	if node_id < 0 or node_id >= peta_node.size():
+		return
+	node_saat_ini = node_id
+	buka_node_terhubung()
 
-	# Bagi sisa node menjadi beberapa kolom/layer acak dari kiri ke kanan
-	var layerMuat: int = maxi(1, int((PETA_BOSS_X - PETA_SAFE_X) / PETA_JARAK_LAYER_MIN) - 1)
-	var sisa: int = total - 3
-	var lebarLayer: Array[int] = []
-	while sisa > 0:
-		var layerTersisa: int = maxi(layerMuat - lebarLayer.size(), 1)
-		var lebarMin: int = clampi(ceili(float(sisa) / float(layerTersisa)), 1, PETA_LEBAR_LAYER_MAX)
-		lebarMin = maxi(lebarMin, mini(2, sisa))
-		var lebar: int = randi_range(lebarMin, mini(PETA_LEBAR_LAYER_MAX, sisa))
-		lebarLayer.append(lebar)
-		sisa -= lebar
-	lebarLayer.shuffle()
 
-	var jumlahLayer: int = lebarLayer.size()
-	var jarakX: float = clampf(
-		(PETA_BOSS_X - PETA_SAFE_X) / float(jumlahLayer + 1),
-		PETA_JARAK_LAYER_MIN,
-		PETA_JARAK_LAYER_MAX
-	)
-
-	# Tentukan checkpoint mini-boss di sepanjang jalur kiri -> kanan
-	var idMiniboss: Array = DATA_BOS.keys().filter(func(id): return DATA_BOS[id]["mini"])
-	var checkpoints: Dictionary = {}  # layer index -> miniboss id
-	if idMiniboss.size() > 0 and jumlahLayer >= 2:
-		var slot1: int = int(jumlahLayer / 3.0)
-		var slot2: int = int(jumlahLayer * 2.0 / 3.0)
-		if slot2 <= slot1:
-			slot2 = slot1 + 1
-		checkpoints[slot1] = idMiniboss[0]
-		if idMiniboss.size() > 1 and slot2 < jumlahLayer:
-			checkpoints[slot2] = idMiniboss[1]
-
-	# Bangun layer demi layer dari kiri ke kanan
-	var layerSebelumnya: Array[int] = [1]
-	var xDipakai: float = PETA_SAFE_X
-	for i in jumlahLayer:
-		xDipakai += jarakX
-		var layerIni: Array[int] = []
-		for baris in _pilihBaris(lebarLayer[i]):
-			var y: float = PETA_PUSAT_Y + (float(baris) - (PETA_BARIS - 1) / 2.0) * PETA_JARAK_BARIS
-			var posisi := Vector2(xDipakai + randf_range(-PETA_GOYANG_X, PETA_GOYANG_X), y)
-			var idBaru: int = petaNode.size()
-			petaNode.append(MapNodeData.new(idBaru, _acakTipeNode(), posisi))
-			layerIni.append(idBaru)
-		_hubungkanLayer(layerSebelumnya, layerIni)
-		layerSebelumnya = layerIni
-
-		if checkpoints.has(i):
-			xDipakai += jarakX
-			var bosId: String = checkpoints[i]
-			var idBos: int = petaNode.size()
-			var dataBos := MapNodeData.new(idBos, MapNodeData.Type.MINIBOSS, Vector2(xDipakai, PETA_PUSAT_Y))
-			dataBos.bos = bosId
-			dataBos.revealed = true
-			petaNode.append(dataBos)
-			for idNode in layerSebelumnya:
-				_tambahKoneksi(idNode, idBos)
-			layerSebelumnya = [idBos]
-
-	# Main Boss (selalu paling kanan / terakhir)
-	xDipakai += jarakX
-	var idBoss: int = petaNode.size()
-	var dataBoss := MapNodeData.new(idBoss, MapNodeData.Type.BOSS, Vector2(xDipakai, PETA_PUSAT_Y))
-	var idBossUtama: Array = DATA_BOS.keys().filter(func(id): return not DATA_BOS[id]["mini"])
-	if idBossUtama.size() > 0:
-		dataBoss.bos = idBossUtama[0]
-		dataBoss.revealed = true
-	petaNode.append(dataBoss)
-	for idNode in layerSebelumnya:
-		_tambahKoneksi(idNode, idBoss)
-
-	nodeSaatIni = 0
-	bukaNodeTerhubung()
-
-func _buatPetaTetap() -> void:
-	for i in PETA_TETAP.size():
-		var isi: String = PETA_TETAP[i][2] if PETA_TETAP[i].size() > 2 else ""
-		var tipe: MapNodeData.Type = _acakTipeNode()
-		if i == 0:
-			tipe = MapNodeData.Type.START
-		elif i == 1 or isi == "safe":
-			tipe = MapNodeData.Type.SAFEZONE
-		elif DATA_BOS.has(isi):
-			tipe = MapNodeData.Type.MINIBOSS if DATA_BOS[isi]["mini"] else MapNodeData.Type.BOSS
-		var data := MapNodeData.new(i, tipe, PETA_TETAP[i][0])
-		if DATA_BOS.has(isi):
-			data.bos = isi
-			data.revealed = true
-		for ke in PETA_TETAP[i][1]:
-			data.connections.append(ke)
-		petaNode.append(data)
-	nodeSaatIni = 0
-	bukaNodeTerhubung()
-
-## Picks `lebar` different vertical slots, sorted top -> bottom.
-func _pilihBaris(lebar: int) -> Array[int]:
-	var semua: Array[int] = []
-	for b in PETA_BARIS:
-		semua.append(b)
-	semua.shuffle()
-	var terpilih: Array[int] = []
-	for i in mini(lebar, PETA_BARIS):
-		terpilih.append(semua[i])
-	terpilih.sort()
-	return terpilih
-
-## Weighted random type (Battle / Chance / Safe).
-func _acakTipeNode() -> MapNodeData.Type:
-	var totalBobot: int = 0
-	for bobot in PETA_BOBOT_TIPE.values():
-		totalBobot += bobot
-	var lempar: int = randi_range(1, totalBobot)
-	for tipe in PETA_BOBOT_TIPE:
-		lempar -= PETA_BOBOT_TIPE[tipe]
-		if lempar <= 0:
-			return tipe
-	return MapNodeData.Type.BATTLE
-
-## Connects two neighbouring columns so every node on the left has a path right,
-## and every node on the right is reachable from the left.
-func _hubungkanLayer(kiri: Array, kanan: Array) -> void:
-	for idK in kiri:
-		var tujuan: int = _terdekatY(idK, kanan)
-		_tambahKoneksi(idK, tujuan)
-		if kanan.size() > 1 and randf() < PETA_PELUANG_CABANG:
-			var kandidat: Array = kanan.duplicate()
-			kandidat.erase(tujuan)
-			_tambahKoneksi(idK, _terdekatY(idK, kandidat))
-
-	for idKa in kanan:
-		var punyaMasuk: bool = false
-		for idK in kiri:
-			if idKa in petaNode[idK].connections:
-				punyaMasuk = true
-				break
-		if not punyaMasuk:
-			_tambahKoneksi(_terdekatY(idKa, kiri), idKa)
-
-func _terdekatY(idAsal: int, daftarId: Array) -> int:
-	var terbaik: int = daftarId[0]
-	var jarakTerbaik: float = INF
-	for idCalon in daftarId:
-		var jarak: float = absf(petaNode[idCalon].position.y - petaNode[idAsal].position.y)
-		if jarak < jarakTerbaik:
-			jarakTerbaik = jarak
-			terbaik = idCalon
-	return terbaik
-
-func _tambahKoneksi(dari: int, ke: int) -> void:
-	if not ke in petaNode[dari].connections:
-		petaNode[dari].connections.append(ke)
-
-func bukaNodeTerhubung() -> void:
-	petaNode[nodeSaatIni].visited = true
-	petaNode[nodeSaatIni].revealed = true
-	for idTerhubung in petaNode[nodeSaatIni].connections:
-		petaNode[idTerhubung].revealed = true
-
-func pindahKeNode(nodeId: int) -> void:
-	nodeSaatIni = nodeId
-	bukaNodeTerhubung()
-
-func mulaiPertarunganDariPeta(nodeId: int) -> void:
-	idLawanAktif = "node_%d" % nodeId
-	namaLawanAktif = "Encounter"
-	karakterLawanAktif = ""
-	if petaNode.size() > nodeId and DATA_BOS.has(petaNode[nodeId].bos):
-		var bos: String = petaNode[nodeId].bos
-		namaLawanAktif = DATA_BOS[bos]["nama"]
+func mulai_pertarungan_dari_peta(node_id: int) -> void:
+	id_lawan_aktif = "node_%d" % node_id
+	nama_lawan_aktif = tr("Encounter")
+	karakter_lawan_aktif = ""
+	if node_id >= 0 and node_id < peta_node.size() and DATA_BOS.has(peta_node[node_id].bos):
+		var bos: String = peta_node[node_id].bos
+		nama_lawan_aktif = DATA_BOS[bos]["nama"]
 		if DATA_BOS[bos]["mini"] and DATA_KARAKTER.has(bos):
-			karakterLawanAktif = bos
-	Transisi.pindahKeFile(SCENE_BERTARUNG)
+			karakter_lawan_aktif = bos
+	Transisi.pindah_ke_file(SCENE_BERTARUNG)
 
-## Node boss / mini-boss: masuk ruangan boss dulu (bicara), duel dimulai dari sana.
-func masukRuangBos(nodeId: int) -> void:
-	nodeBosAktif = nodeId
-	Transisi.pindahKeFile(SCENE_RUANG_BOS)
 
-## Id boss di node ruangan boss yang sedang aktif ("" kalau bukan node boss).
-func bosAktif() -> String:
-	if nodeBosAktif < 0 or nodeBosAktif >= petaNode.size():
+func masuk_ruang_bos(node_id: int) -> void:
+	node_bos_aktif = node_id
+	Transisi.pindah_ke_file(SCENE_RUANG_BOS)
+
+
+func bos_aktif() -> String:
+	if node_bos_aktif < 0 or node_bos_aktif >= peta_node.size():
 		return ""
-	return petaNode[nodeBosAktif].bos
+	return peta_node[node_bos_aktif].bos
 
-## Portrait karakter untuk dialog: sheet animasi idle kalau ada, kalau tidak gambar diam.
-func portraitKarakter(idKarakter: String) -> Texture2D:
-	for path in [DIR_PORTRAIT + idKarakter + "_idle_sheet.png", DIR_PORTRAIT + idKarakter + ".png"]:
+
+func portrait_karakter(id_karakter: String) -> Texture2D:
+	for path in [DIR_PORTRAIT + id_karakter + "_idle_sheet.png", DIR_PORTRAIT + id_karakter + ".png"]:
 		if ResourceLoader.exists(path):
 			return load(path)
 	return null
 
-func mulaiKejadianDariPeta(nodeId: int) -> void:
-	idLawanAktif = "node_%d" % nodeId
-	namaLawanAktif = "Chance Event"
-	Transisi.pindahKeFile(SCENE_KEJADIAN)
 
-func selesaiKejadian() -> void:
-	if idLawanAktif != "":
-		tandaiLawanKalah(idLawanAktif)
-	idLawanAktif = ""
-	namaLawanAktif = ""
-	Transisi.pindahKeFile(SCENE_DUNIA)
+func mulai_kejadian_dari_peta(node_id: int) -> void:
+	id_lawan_aktif = "node_%d" % node_id
+	nama_lawan_aktif = tr("Chance Event")
+	Transisi.pindah_ke_file(SCENE_KEJADIAN)
 
-## Shortcut global F11 / Alt+Enter buat toggle fullscreen <-> windowed.
+
+func selesai_kejadian() -> void:
+	if id_lawan_aktif != "":
+		tandai_lawan_kalah(id_lawan_aktif)
+	id_lawan_aktif = ""
+	nama_lawan_aktif = ""
+	Transisi.pindah_ke_file(SCENE_PETA)
+
+
+# ---------- Shortcut Global ----------
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
-		var tekanF11: bool = event.keycode == KEY_F11
-		var tekanAltEnter: bool = (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and event.alt_pressed
-		if tekanF11 or tekanAltEnter:
-			toggleFullscreen()
+		var tekan_f11: bool = event.keycode == KEY_F11
+		var tekan_alt_enter: bool = (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER) and event.alt_pressed
+		if tekan_f11 or tekan_alt_enter:
+			toggle_fullscreen()
 			get_viewport().set_input_as_handled()
 
-func toggleFullscreen() -> void:
-	var modeSaatIni: DisplayServer.WindowMode = DisplayServer.window_get_mode()
-	if modeSaatIni == DisplayServer.WINDOW_MODE_FULLSCREEN or modeSaatIni == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+
+func toggle_fullscreen() -> void:
+	var mode_saat_ini: DisplayServer.WindowMode = DisplayServer.window_get_mode()
+	if mode_saat_ini == DisplayServer.WINDOW_MODE_FULLSCREEN or mode_saat_ini == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)

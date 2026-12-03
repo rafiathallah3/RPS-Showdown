@@ -1,9 +1,8 @@
 class_name AnimatedMenuButton
 extends TextureButton
-## Pixel-art menu button with three states taken from sprite sheets:
-## normal (1 image), hover (looping strip) and pressed (one-shot strip).
-## Mouse hover and keyboard/gamepad focus both play the hover animation.
-## `activated` fires after the click animation finishes, so the player sees it.
+## Tombol menu pixel-art dengan tiga state dari sprite sheet:
+## normal (1 gambar), hover (loop), dan pressed (sekali putar).
+## `activated` dipancarkan setelah animasi klik selesai.
 
 signal activated
 
@@ -17,36 +16,37 @@ signal activated
 @export var pressed_fps: float = 14.0
 @export var pixel_scale: int = 3
 
-var _framesHover: Array[Texture2D] = []
-var _framesPressed: Array[Texture2D] = []
+var _frames_hover: Array[Texture2D] = []
+var _frames_pressed: Array[Texture2D] = []
 var _state: String = "normal"
 var _frame: int = 0
 var _timer: float = 0.0
 
 
 func _ready() -> void:
-	_framesHover = _potongSheet(hover_sheet, hover_frames)
-	_framesPressed = _potongSheet(pressed_sheet, pressed_frames)
+	_frames_hover = _potong_sheet(hover_sheet, hover_frames)
+	_frames_pressed = _potong_sheet(pressed_sheet, pressed_frames)
 	ignore_texture_size = true
 	stretch_mode = TextureButton.STRETCH_SCALE
 	custom_minimum_size = Vector2(frame_size * pixel_scale)
 	focus_mode = Control.FOCUS_ALL
 	texture_normal = normal_texture
-	mouse_entered.connect(_onMouseMasuk)
-	mouse_exited.connect(_onMouseKeluar)
-	focus_entered.connect(_onFokusMasuk)
-	focus_exited.connect(_onFokusKeluar)
-	pressed.connect(_onDitekan)
+	set_process(false)
+	mouse_entered.connect(_saat_mouse_masuk)
+	mouse_exited.connect(_saat_mouse_keluar)
+	focus_entered.connect(_saat_fokus_masuk)
+	focus_exited.connect(_saat_fokus_keluar)
+	pressed.connect(_saat_ditekan)
 
 
 ## Dipanggil autoload Bahasa setelah gambar tombol ditukar ke versi bahasa lain.
-func muatUlangSheet() -> void:
-	_framesHover = _potongSheet(hover_sheet, hover_frames)
-	_framesPressed = _potongSheet(pressed_sheet, pressed_frames)
-	_tampilkanFrame()
+func muat_ulang_sheet() -> void:
+	_frames_hover = _potong_sheet(hover_sheet, hover_frames)
+	_frames_pressed = _potong_sheet(pressed_sheet, pressed_frames)
+	_tampilkan_frame()
 
 
-func _potongSheet(sheet: Texture2D, jumlah: int) -> Array[Texture2D]:
+func _potong_sheet(sheet: Texture2D, jumlah: int) -> Array[Texture2D]:
 	var hasil: Array[Texture2D] = []
 	if sheet == null:
 		return hasil
@@ -58,62 +58,64 @@ func _potongSheet(sheet: Texture2D, jumlah: int) -> Array[Texture2D]:
 	return hasil
 
 
-func _onMouseMasuk() -> void:
+func _saat_mouse_masuk() -> void:
 	if not disabled:
-		grab_focus()  # mouse and keyboard share one highlighted button
+		grab_focus()
 
 
-func _onMouseKeluar() -> void:
+func _saat_mouse_keluar() -> void:
 	if has_focus() and _state != "pressed":
 		release_focus()
 
 
-func _onFokusMasuk() -> void:
+func _saat_fokus_masuk() -> void:
 	if _state != "pressed":
-		_gantiState("hover")
+		_ganti_state("hover")
 
 
-func _onFokusKeluar() -> void:
+func _saat_fokus_keluar() -> void:
 	if _state != "pressed":
-		_gantiState("normal")
+		_ganti_state("normal")
 
 
-func _onDitekan() -> void:
+func _saat_ditekan() -> void:
 	if _state == "pressed":
 		return
-	_gantiState("pressed")
+	_ganti_state("pressed")
 
 
-func _gantiState(baru: String) -> void:
+func _ganti_state(baru: String) -> void:
 	_state = baru
 	_frame = 0
 	_timer = 0.0
-	_tampilkanFrame()
+	set_process(_state != "normal")
+	_tampilkan_frame()
 
 
-func _tampilkanFrame() -> void:
+func _tampilkan_frame() -> void:
 	match _state:
 		"hover":
-			if not _framesHover.is_empty():
-				texture_normal = _framesHover[_frame % _framesHover.size()]
+			if not _frames_hover.is_empty():
+				texture_normal = _frames_hover[_frame % _frames_hover.size()]
 		"pressed":
-			if not _framesPressed.is_empty():
-				texture_normal = _framesPressed[min(_frame, _framesPressed.size() - 1)]
+			if not _frames_pressed.is_empty():
+				texture_normal = _frames_pressed[min(_frame, _frames_pressed.size() - 1)]
 		_:
 			texture_normal = normal_texture
 
 
 func _process(delta: float) -> void:
 	if _state == "normal":
+		set_process(false)
 		return
-	var fps := hover_fps if _state == "hover" else pressed_fps
+	var fps := maxf(hover_fps if _state == "hover" else pressed_fps, 0.1)
 	_timer += delta
 	if _timer < 1.0 / fps:
 		return
 	_timer -= 1.0 / fps
 	_frame += 1
-	if _state == "pressed" and _frame >= _framesPressed.size():
-		_gantiState("hover" if has_focus() else "normal")
+	if _state == "pressed" and _frame >= _frames_pressed.size():
+		_ganti_state("hover" if has_focus() else "normal")
 		activated.emit()
 		return
-	_tampilkanFrame()
+	_tampilkan_frame()

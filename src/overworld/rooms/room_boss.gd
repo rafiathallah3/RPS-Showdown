@@ -1,5 +1,5 @@
 extends SquareRoomBase
-## Ruangan boss: dibuka dari node boss / mini-boss di peta (GameState.masukRuangBos).
+## Ruangan boss: dibuka dari node boss / mini-boss di peta (GameState.masuk_ruang_bos).
 ## Boss berdiri di tengah ruangan. Dekati dan tekan E -> dialog -> duel.
 ## Tidak ada pintu keluar: duel boss wajib.
 
@@ -37,18 +37,22 @@ const DIALOG: Dictionary = {
 ## Baris tambahan kalau pemain memakai karakter yang sama dengan boss.
 const DIALOG_CERMIN: String = "...A copy of me? How flattering. Let's see which one is real."
 
-var _idBos: String = ""
+const DIR_DEKOR: String = "res://assets/sprites/boss_rooms/"
+const SKALA: float = 2.0
+const POS_PANGGUNG := Vector2(160, 132)  # panggung 80x44 px -> 160x88 unit, boss berdiri di atasnya
+
+var _id_bos: String = ""
 var _npc: BossNpc
 var _dialog: KotakDialog
-var _sedangBicara: bool = false
+var _sedang_bicara: bool = false
 
 
 func _ready() -> void:
-	_idBos = GameState.bosAktif()
-	if not TEMA.has(_idBos):
-		_idBos = "valentine"                        # cadangan kalau scene dibuka langsung
-	var tema: Dictionary = TEMA[_idBos]
-	room_id = "boss_" + _idBos
+	_id_bos = GameState.bos_aktif()
+	if not TEMA.has(_id_bos):
+		_id_bos = "valentine"  # cadangan kalau scene dibuka langsung
+	var tema: Dictionary = TEMA[_id_bos]
+	room_id = "boss_" + _id_bos
 	room_title = tema["judul"]
 	floor_color = tema["lantai"]
 	wall_color = tema["dinding"]
@@ -58,10 +62,10 @@ func _ready() -> void:
 	var keluar := get_node_or_null("Interactables/RoomExit")
 	if keluar:
 		keluar.queue_free()
-	_buatDekorasi(tema)
+	_buat_dekorasi(tema)
 
 	_npc = BossNpc.new()
-	_npc.idBos = _idBos
+	_npc.id_bos = _id_bos
 	_npc.position = Vector2(240, 190)
 	$Interactables.add_child(_npc)
 
@@ -69,16 +73,14 @@ func _ready() -> void:
 	add_child(_dialog)
 
 
-## Dekorasi pixel art per boss (assets/sprites/boss_rooms/<boss>/), skala 2 seperti sprite karakter.
-const DIR_DEKOR: String = "res://assets/sprites/boss_rooms/"
-const SKALA: float = 2.0
-const POS_PANGGUNG := Vector2(160, 132)     # panggung 80x44 px -> 160x88 unit, boss berdiri di atasnya
+func boleh_buka_inventory() -> bool:
+	return not _sedang_bicara and super.boleh_buka_inventory()
 
 
-func _buatDekorasi(_tema: Dictionary) -> void:
+func _buat_dekorasi(_tema: Dictionary) -> void:
 	var dekor: Node2D = $Decor
-	var dir := DIR_DEKOR + _idBos + "/"
-	if _idBos == "deus":
+	var dir := DIR_DEKOR + _id_bos + "/"
+	if _id_bos == "deus":
 		_gambar(dekor, dir + "sigil.png", Vector2(128, 250))
 	# karpet dari pintu ke panggung (tile diulang ke bawah)
 	var karpet := TextureRect.new()
@@ -91,7 +93,7 @@ func _buatDekorasi(_tema: Dictionary) -> void:
 	karpet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	dekor.add_child(karpet)
 	_gambar(dekor, dir + "panggung.png", POS_PANGGUNG)
-	match _idBos:
+	match _id_bos:
 		"valentine":
 			for x in [118.0, 326.0]:
 				_animasi(dekor, dir + "kandil_sheet.png", Vector2(18, 40), [0.11, 0.11, 0.11, 0.11], Vector2(x, 112), true)
@@ -123,14 +125,16 @@ func _gambar(induk: Node, path: String, pos: Vector2) -> Sprite2D:
 
 
 ## Sprite beranimasi dari sheet horizontal. padat = beri tabrakan di kaki supaya tidak bisa ditembus.
-func _animasi(induk: Node, path: String, ukuranFrame: Vector2, durasi: Array, pos: Vector2, padat: bool) -> void:
+func _animasi(induk: Node, path: String, ukuran_frame: Vector2, durasi: Array[float], pos: Vector2, padat: bool) -> void:
+	if durasi.is_empty():
+		return
 	var sheet: Texture2D = load(path)
 	var frames := SpriteFrames.new()
 	frames.set_animation_speed("default", 1.0)
 	for i in durasi.size():
 		var potong := AtlasTexture.new()
 		potong.atlas = sheet
-		potong.region = Rect2(i * ukuranFrame.x, 0, ukuranFrame.x, ukuranFrame.y)
+		potong.region = Rect2(i * ukuran_frame.x, 0, ukuran_frame.x, ukuran_frame.y)
 		frames.add_frame("default", potong, durasi[i])
 	var a := AnimatedSprite2D.new()
 	a.sprite_frames = frames
@@ -145,44 +149,48 @@ func _animasi(induk: Node, path: String, ukuranFrame: Vector2, durasi: Array, po
 		var badan := StaticBody2D.new()
 		var bentuk := CollisionShape2D.new()
 		var kotak := RectangleShape2D.new()
-		kotak.size = Vector2(ukuranFrame.x * SKALA * 0.6, 14)
+		kotak.size = Vector2(ukuran_frame.x * SKALA * 0.6, 14)
 		bentuk.shape = kotak
-		bentuk.position = pos + Vector2(ukuranFrame.x * SKALA / 2.0, ukuranFrame.y * SKALA - 8)
+		bentuk.position = pos + Vector2(ukuran_frame.x * SKALA / 2.0, ukuran_frame.y * SKALA - 8)
 		badan.add_child(bentuk)
 		induk.add_child(badan)
 
 
 func _physics_process(delta: float) -> void:
-	if _sedangBicara:
-		_aturTargetAktif(null)
+	if _sedang_bicara:
+		_atur_target_aktif(null)
 		return
 	super._physics_process(delta)
 
 
 ## Dipanggil BossNpc saat pemain menekan E di dekatnya.
-func mulaiBicara() -> void:
-	if _sedangBicara:
+func mulai_bicara() -> void:
+	if _sedang_bicara:
 		return
-	_sedangBicara = true
-	_pemain.bolehBergerak = false
-	_dialog.mulai(_susunBaris())
+	_sedang_bicara = true
+	_pemain.boleh_bergerak = false
+	_dialog.mulai(_susun_baris())
 	await _dialog.selesai
+	if not is_inside_tree() or not is_instance_valid(_npc):
+		return
 	_npc.tantang()
-	await get_tree().create_timer(0.6, false).timeout   # ikut berhenti saat game di-pause
-	GameState.mulaiPertarunganDariPeta(GameState.nodeBosAktif)
+	await get_tree().create_timer(0.6, false).timeout  # ikut berhenti saat game di-pause
+	if not is_inside_tree():
+		return
+	GameState.mulai_pertarungan_dari_peta(GameState.node_bos_aktif)
 
 
-func _susunBaris() -> Array:
-	var namaBos: String = GameState.DATA_BOS[_idBos]["nama"]
-	var portraitBos := GameState.portraitKarakter(_idBos)
-	var idPemain: String = GameState.karakterAktif
-	var namaPemain: String = GameState.DATA_KARAKTER.get(idPemain, {}).get("nama", "You")
-	var portraitPemain := GameState.portraitKarakter(idPemain)
-	var hasil: Array = []
-	for b in DIALOG[_idBos]:
+func _susun_baris() -> Array[Dictionary]:
+	var nama_bos: String = GameState.DATA_BOS.get(_id_bos, {}).get("nama", "Boss")
+	var portrait_bos := GameState.portrait_karakter(_id_bos)
+	var id_pemain: String = GameState.karakter_aktif
+	var nama_pemain: String = GameState.DATA_KARAKTER.get(id_pemain, {}).get("nama", "You")
+	var portrait_pemain := GameState.portrait_karakter(id_pemain)
+	var hasil: Array[Dictionary] = []
+	for b in DIALOG.get(_id_bos, []):
 		var bos: bool = b[0] == "b"
-		hasil.append({"nama": namaBos if bos else namaPemain, "portrait": portraitBos if bos else portraitPemain,
+		hasil.append({"nama": nama_bos if bos else nama_pemain, "portrait": portrait_bos if bos else portrait_pemain,
 			"teks": b[1], "kanan": not bos})
-	if idPemain == _idBos:
-		hasil.insert(1, {"nama": namaBos, "portrait": portraitBos, "teks": DIALOG_CERMIN, "kanan": false})
+	if id_pemain == _id_bos:
+		hasil.insert(1, {"nama": nama_bos, "portrait": portrait_bos, "teks": DIALOG_CERMIN, "kanan": false})
 	return hasil

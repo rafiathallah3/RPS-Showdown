@@ -6,36 +6,27 @@ extends Interactable
 @export var lore_title: String = "Torn Note"
 @export_multiline var lore_body: String = "Someone left this here in a hurry..."
 
-var _kunciLengkap: String = ""
+var _kunci_lengkap: String = ""
 
-@onready var _titikBelumDibaca: CanvasItem = $UnreadDot
+@onready var _titik_belum_dibaca: CanvasItem = $UnreadDot
 
 
 func _ready() -> void:
 	prompt_text = "Read Note"
 	super._ready()
-	_kunciLengkap = "%s:%s" % [_ambilIdRuang(), lore_id]
-	_perbaruiTitikBelumDibaca()
+	_kunci_lengkap = "%s:%s" % [ambil_id_ruang(), lore_id]
+	_perbarui_titik_belum_dibaca()
 
 
-func _ambilIdRuang() -> String:
-	var nodeSaatIni: Node = get_parent()
-	while nodeSaatIni != null:
-		if "room_id" in nodeSaatIni:
-			return str(nodeSaatIni.room_id)
-		nodeSaatIni = nodeSaatIni.get_parent()
-	return "default_room"
-
-
-func _perbaruiTitikBelumDibaca() -> void:
-	if _titikBelumDibaca != null:
-		_titikBelumDibaca.visible = not GameState.is_lore_read(_kunciLengkap)
+func _perbarui_titik_belum_dibaca() -> void:
+	if _titik_belum_dibaca != null:
+		_titik_belum_dibaca.visible = not GameState.apakah_lore_terbaca(_kunci_lengkap)
 
 
 func interact(_player: Node2D, room: Node) -> void:
 	if not is_interactable:
 		return
-	GameState.mark_lore_read(_kunciLengkap)
-	_perbaruiTitikBelumDibaca()
-	if room != null and room.has_method("open_lore_modal"):
-		room.open_lore_modal(lore_title, lore_body)
+	GameState.tandai_lore_terbaca(_kunci_lengkap)
+	_perbarui_titik_belum_dibaca()
+	if room != null and room.has_method("buka_modal_lore"):
+		room.buka_modal_lore(lore_title, lore_body)

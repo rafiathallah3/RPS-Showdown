@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://2u0dxi3ik13a"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_fdn7k"]
-[ext_resource type="Texture2D" uid="uid://bg7mpxdvih37c" path="res://Assets/sprites/items/rusted_knife.png" id="1_q44sl"]
+[ext_resource type="Texture2D" uid="uid://bg7mpxdvih37c" path="res://assets/sprites/items/rusted_knife.png" id="1_q44sl"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_wvm6n"]
 
 [ext_resource type="Texture2D" path="res://assets/sprites/items/rusted_knife_sheet.png" id="idle_sheet_tex"]
