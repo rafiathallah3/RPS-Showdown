@@ -18,7 +18,7 @@ const ITEM_PICKUP_FALLBACK_DELAY: float = 6.0
 
 ## Set ke "" untuk RNG normal pakai "chance".
 ## Untuk testing/debugging satu event tertentu: isi "kick", "back_to_map", "battle", atau "item".
-const DEBUG_FORCE_EVENT_ID: String = ""
+const DEBUG_FORCE_EVENT_ID: String = "kick"
 
 const DIR_ITEM: String = "res://data/items/"
 const SKALA: float = 2.0
