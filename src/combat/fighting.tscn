@@ -137,6 +137,14 @@ texture_margin_top = 9.0
 texture_margin_right = 9.0
 texture_margin_bottom = 9.0
 
+[sub_resource type="StyleBoxTexture" id="Style_modal_btn_mati"]
+texture = ExtResource("t_mbtn")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+modulate_color = Color(0.52, 0.48, 0.5, 0.72)
+
 [node name="FightingScene" type="Control" unique_id=2142755526]
 texture_filter = 1
 layout_mode = 3
@@ -661,6 +669,32 @@ theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
+
+[node name="LockInButton" type="Button" parent="MainLayout/ArenaStage"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -96.0
+offset_top = -62.0
+offset_right = 96.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+disabled = true
+tooltip_text = "Lock in your hand (Space / Enter)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 0.78)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Style_modal_btn")
+theme_override_styles/pressed = SubResource("Style_modal_btn_tekan")
+theme_override_styles/hover = SubResource("Style_modal_btn_hover")
+theme_override_styles/disabled = SubResource("Style_modal_btn_mati")
+text = "LOCK IN"
 
 [node name="BottomDock" type="PanelContainer" parent="MainLayout" unique_id=62751786]
 custom_minimum_size = Vector2(0, 198)

@@ -263,3 +263,5 @@ Click a '?' node to reveal it. Press ESC to cancel.,Click a '?' node to reveal i
 Cancelled node reveal.,Cancelled node reveal.,Batal membuka node.
 Revealed node #%d!,Revealed node #%d!,Node #%d terbuka!
 That node is already revealed.,That node is already revealed.,Node itu sudah terbuka.
+LOCK IN,LOCK IN,KUNCI
+Lock in your hand (Space / Enter),Lock in your hand (Space / Enter),Kunci pilihanmu (Spasi / Enter)

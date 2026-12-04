@@ -4,7 +4,9 @@ extends Control
 
 @export var max_hp: int = CombatRules.DEFAULT_MAX_HP
 @export var base_damage: int = CombatRules.BASE_DAMAGE
-@export var round_time: int = 3
+@export var first_round_time: int = 30
+@export var round_time: int = 15
+@export var urgent_threshold: float = 5.0
 @export var result_display_time: float = 2.0
 @export var hourglass_bonus_time: int = 3
 @export var item_anim_fps: float = 8.0
@@ -102,6 +104,7 @@ const WARNA_LENGAN_LAWAN := Color(0.48, 0.36, 0.40, 1.0)
 @onready var banner_hasil: Label = $MainLayout/ArenaStage/CenterClash/ResultBanner
 @onready var label_status_item: Label = $MainLayout/ArenaStage/CenterClash/ItemStatusLabel
 @onready var badge_intip: Label = $MainLayout/ArenaStage/CenterClash/PeekBadge
+@onready var tombol_kunci: Button = $MainLayout/ArenaStage/LockInButton
 
 @onready var tombol_batu: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/RockButton
 @onready var tombol_kertas: Button = $MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow/PaperButton
@@ -146,6 +149,7 @@ var _tween_hp_pemain: Tween = null
 var _tween_hp_lawan: Tween = null
 var _generasi_match: int = 0
 var _detik_terakhir: int = -1
+var _durasi_ronde_sekarang: float = 30.0
 var _posisi_dasar_lengan_pemain: Vector2 = Vector2.ZERO
 var _posisi_dasar_lengan_lawan: Vector2 = Vector2.ZERO
 var _lengan_siap: bool = false
@@ -222,6 +226,7 @@ func _ready() -> void:
 
 	tombol_aksi_utama.pressed.connect(_saat_aksi_utama_ditekan)
 	tombol_aksi_sekunder.pressed.connect(_saat_aksi_sekunder_ditekan)
+	tombol_kunci.pressed.connect(_saat_kunci_ditekan)
 
 	timer_ronde.one_shot = true
 	timer_ronde.timeout.connect(_saat_timer_ronde_habis)
@@ -296,6 +301,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5, KEY_KP_5:
 				_saat_pilihan_ditekan(CombatRules.Pilihan.BUAS)
 				get_viewport().set_input_as_handled()
+			KEY_SPACE, KEY_ENTER, KEY_KP_ENTER:
+				if not aturan.pilihan_pemain_multi.is_empty():
+					_saat_kunci_ditekan()
+					get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
@@ -306,13 +315,14 @@ func _process(delta: float) -> void:
 		var detik_tampil: int = int(ceil(sisa))
 		if detik_tampil != _detik_terakhir:
 			_detik_terakhir = detik_tampil
-			if detik_tampil > 0: Sfx.mainkan("duel_hitung_tik_akhir" if detik_tampil <= 1 else "duel_hitung_tik")
+			if detik_tampil > 0 and detik_tampil <= int(urgent_threshold):
+				Sfx.mainkan("duel_hitung_tik_akhir" if detik_tampil <= 1 else "duel_hitung_tik")
 			label_hitung_mundur.text = str(detik_tampil)
-			if sisa > 2.0:
+			if sisa > urgent_threshold:
 				label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
-			_atur_waktu_genting(sisa <= 2.0)
-		bar_waktu.value = clampf(sisa / maxf(timer_ronde.wait_time, 0.1), 0.0, 1.0) * 100.0
-		if sisa <= 2.0:
+			_atur_waktu_genting(sisa <= urgent_threshold)
+		bar_waktu.value = clampf(sisa / maxf(_durasi_ronde_sekarang, 0.1), 0.0, 1.0) * 100.0
+		if sisa <= urgent_threshold:
 			var denyut: float = 0.5 + 0.5 * sin(_waktu_berjalan * 22.0)
 			label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_DARAH.lerp(WARNA_TEKS_TULANG, denyut * 0.35))
 
@@ -325,7 +335,7 @@ func _process(delta: float) -> void:
 		if aturan.fase in [CombatRules.Fase.INTRO, CombatRules.Fase.MELEMPAR, CombatRules.Fase.RESET]:
 			target_amplitudo = 0.0
 		elif aturan.fase == CombatRules.Fase.MEMILIH and not timer_ronde.is_stopped():
-			var total_waktu: float = maxf(float(round_time), 0.1)
+			var total_waktu: float = maxf(_durasi_ronde_sekarang, 0.1)
 			var progres: float = clampf(1.0 - (timer_ronde.time_left / total_waktu), 0.0, 1.0)
 			var urgensi: float = pow(progres, 1.65)
 			target_kecepatan = lerpf(4.5, 14.5, urgensi)
@@ -1053,13 +1063,15 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 		_tampilkan_intip_lawan(tr("ORDAL'S PHONE! ENEMY CHOSE %s") % tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)))
 		_kilat_pasif("ordal")
 
-	label_hitung_mundur.text = str(round_time)
+	var durasi_ronde: int = _durasi_ronde_aktif()
+	label_hitung_mundur.text = str(durasi_ronde)
 	label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 
 	if putar_intro:
 		for btn in _tombol_pilihan:
 			btn.disabled = true
 		_atur_tombol_item_aktif(false)
+		_perbarui_tombol_kunci(false)
 		_putar_intro_duel()
 	else:
 		_mulai_hitung_mundur_ronde()
@@ -1095,7 +1107,26 @@ func _reset_hud_ronde() -> void:
 	badge_intip.visible = false
 
 	_sorot_pilihan_terpilih(-1)
+	_perbarui_tombol_kunci(false)
 	_reset_label_item()
+
+
+func _durasi_ronde_aktif() -> int:
+	return first_round_time if aturan.nomor_ronde <= 1 else round_time
+
+
+func _perbarui_tombol_kunci(tampil: bool = true) -> void:
+	var boleh_tampil: bool = tampil and aturan.fase == CombatRules.Fase.MEMILIH
+	tombol_kunci.visible = boleh_tampil
+	tombol_kunci.disabled = not boleh_tampil or aturan.pilihan_pemain_multi.is_empty()
+
+
+func _saat_kunci_ditekan() -> void:
+	if not aturan.bisa_terima_input() or aturan.pilihan_pemain_multi.is_empty():
+		return
+	Sfx.mainkan("duel_pilih_tangan", 0.0, 0.05)
+	timer_ronde.stop()
+	_saat_timer_ronde_habis()
 
 
 func _mulai_hitung_mundur_ronde() -> void:
@@ -1105,10 +1136,13 @@ func _mulai_hitung_mundur_ronde() -> void:
 	for btn in _tombol_pilihan:
 		btn.disabled = false
 	_atur_tombol_item_aktif(true)
-	timer_ronde.wait_time = round_time
+	var durasi_ronde: int = _durasi_ronde_aktif()
+	_durasi_ronde_sekarang = float(durasi_ronde)
+	timer_ronde.wait_time = durasi_ronde
 	timer_ronde.start()
-	_detik_terakhir = round_time
-	label_hitung_mundur.text = str(round_time)
+	_detik_terakhir = durasi_ronde
+	label_hitung_mundur.text = str(durasi_ronde)
+	_perbarui_tombol_kunci(true)
 
 
 func _saat_pilihan_ditekan(pilihan: int) -> void:
@@ -1131,6 +1165,7 @@ func _saat_pilihan_ditekan(pilihan: int) -> void:
 		label_gelembung_pemain.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 		gelembung_pemain.add_theme_stylebox_override("panel", _sb_gelembung_aktif)
 	_sorot_pilihan_terpilih(aturan.pilihan_pemain)
+	_perbarui_tombol_kunci(true)
 	_pop_kontrol(gelembung_pemain)
 
 
@@ -1171,7 +1206,9 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 
 	var bonus_waktu: int = int(hasil.get("timer_bonus", 0))
 	if bonus_waktu > 0:
-		timer_ronde.start(timer_ronde.time_left + bonus_waktu)
+		var waktu_baru: float = timer_ronde.time_left + bonus_waktu
+		_durasi_ronde_sekarang = maxf(_durasi_ronde_sekarang, waktu_baru)
+		timer_ronde.start(waktu_baru)
 		_pop_kontrol(panel_hitung_mundur)
 
 	var penalti_hp: int = int(hasil.get("max_hp_penalty", 0))
@@ -1204,6 +1241,7 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 		_sorot_pilihan_terpilih(gerak_kunci)
 		for btn in _tombol_pilihan:
 			btn.disabled = true
+		_perbarui_tombol_kunci(true)
 
 	tampilkan_penggunaan_item(res_item, true, false, str(hasil.get("status_text", "")))
 
@@ -1413,6 +1451,7 @@ func _saat_timer_ronde_habis() -> void:
 	for btn in _tombol_pilihan:
 		btn.disabled = true
 	_atur_tombol_item_aktif(false)
+	_perbarui_tombol_kunci(false)
 
 	outline_pemain.visible = false
 	outline_lawan.visible = false
@@ -1517,7 +1556,7 @@ func _putar_transisi_reset_ronde() -> void:
 
 	_tween_lengan.tween_callback(func() -> void:
 		_reset_hud_ronde()
-		label_hitung_mundur.text = str(round_time)
+		label_hitung_mundur.text = str(_durasi_ronde_aktif())
 		label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 	)
 
