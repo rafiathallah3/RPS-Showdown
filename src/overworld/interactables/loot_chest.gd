@@ -115,6 +115,7 @@ func interact(_player: Node2D, room: Node) -> void:
 		return
 
 	_atur_visual_terbuka(true)
+	Sfx.mainkan("peti_buka")
 	GameState.tandai_peti_terbuka(_kunci_lengkap)
 
 	# Animasi pop singkat pada badan peti saat dibuka

@@ -24,6 +24,17 @@ var _waktu_flicker: float = 0.0
 
 const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
 const UKURAN_RUANG: float = 480.0
+## Seni pixel per ruangan (aspeirte/ruang_pixel): assets/sprites/rooms/<room_id>/dekor.png & dinding.png.
+## 1 piksel seni = 2 unit dunia. Kalau gambar ada, ColorRect placeholder di Decor / WallVisuals disembunyikan.
+const FOLDER_SENI_RUANG: String = "res://assets/sprites/rooms/"
+const SKALA_SENI_RUANG: float = 2.0
+## Perabot padat (meja, rak, mesin, dll.) per ruangan, dalam unit dunia: [x, y, lebar, tinggi].
+const PERABOT_PADAT: Dictionary = {
+	"abandoned_shop": [[90, 62, 300, 38], [34, 110, 34, 72], [410, 210, 36, 94]],
+	"chance_room": [[380, 32, 52, 60]],
+	"rooftop_courtyard": [[356, 42, 78, 44], [44, 44, 50, 46]],
+	"back_alley": [[380, 376, 66, 54]],
+}
 const MARGIN_ATAS_HUD: float = 44.0
 
 @onready var _pemain: CharacterBody2D = $Player
@@ -42,6 +53,7 @@ const MARGIN_ATAS_HUD: float = 44.0
 
 func _ready() -> void:
 	_terapkan_warna_tema()
+	_pasang_seni_ruang()
 	_label_judul.text = room_title.to_upper()
 	if _hint_kontrol != null:
 		_hint_kontrol.text = tr("WASD: MOVE   //   E / SPACE: INTERACT   //   TAB / I: BAG")
@@ -99,6 +111,44 @@ func _terapkan_warna_tema() -> void:
 	var strip_aksen := get_node_or_null("HUD/TopBar/AccentStripe")
 	if strip_aksen is ColorRect:
 		strip_aksen.color = accent_color
+
+
+func _pasang_seni_ruang() -> void:
+	var folder := FOLDER_SENI_RUANG + room_id + "/"
+	var dekor := get_node_or_null("Decor")
+	if dekor != null and ResourceLoader.exists(folder + "dekor.png"):
+		for anak in dekor.get_children():
+			if anak is ColorRect:
+				anak.visible = false
+		var gambar_dekor := _buat_sprite_seni(folder + "dekor.png", "SeniDekor")
+		dekor.add_child(gambar_dekor)
+		dekor.move_child(gambar_dekor, 0)
+	if _visual_dinding != null and ResourceLoader.exists(folder + "dinding.png"):
+		for anak in _visual_dinding.get_children():
+			if anak is CanvasItem:
+				anak.visible = false
+		_visual_dinding.add_child(_buat_sprite_seni(folder + "dinding.png", "SeniDinding"))
+	if PERABOT_PADAT.has(room_id):
+		var badan := StaticBody2D.new()
+		badan.name = "PerabotPadat"
+		for r in PERABOT_PADAT[room_id]:
+			var bentuk := CollisionShape2D.new()
+			var kotak := RectangleShape2D.new()
+			kotak.size = Vector2(r[2], r[3])
+			bentuk.shape = kotak
+			bentuk.position = Vector2(r[0] + r[2] * 0.5, r[1] + r[3] * 0.5)
+			badan.add_child(bentuk)
+		add_child(badan)
+
+
+func _buat_sprite_seni(path: String, nama: String) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.name = nama
+	s.texture = load(path)
+	s.centered = false
+	s.scale = Vector2(SKALA_SENI_RUANG, SKALA_SENI_RUANG)
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return s
 
 
 func _process(delta: float) -> void:

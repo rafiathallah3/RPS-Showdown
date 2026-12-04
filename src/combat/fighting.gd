@@ -13,8 +13,14 @@ const IKON_BATU: Texture2D = preload("res://assets/ui/combat/icon_rock.png")
 const IKON_KERTAS: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
 const IKON_GUNTING: Texture2D = preload("res://assets/ui/combat/icon_scissors.png")
 const IKON_TIDAK_DIKETAHUI: Texture2D = preload("res://assets/ui/combat/icon_unknown.png")
-const IKON_SENJATA: Texture2D = IKON_TIDAK_DIKETAHUI
-const IKON_BUAS: Texture2D = IKON_TIDAK_DIKETAHUI
+const IKON_SENJATA: Texture2D = preload("res://assets/ui/combat/icon_gun.png")
+const IKON_BUAS: Texture2D = preload("res://assets/ui/combat/icon_beast.png")
+
+## Fight UI v4: potongan pixel art (x3) untuk skin layar duel.
+const UI_V4 := "res://assets/ui/combat/v4/"
+const TINTA_BANNER_MENANG := Color(0.20, 0.14, 0.12, 1.0)
+const TINTA_BANNER_KENA := Color(0.50, 0.08, 0.09, 1.0)
+const TINTA_BANNER_SERI := Color(0.27, 0.24, 0.22, 1.0)
 
 const SET_LENGAN: Dictionary = {
 	"iman": {
@@ -158,25 +164,49 @@ var _atlas_portrait_lawan := AtlasTexture.new()
 var _frame_portrait_lawan: int = 0
 var _waktu_portrait_lawan: float = 0.0
 
-var _sb_hp_pemain_isi: StyleBoxFlat
-var _sb_hp_lawan_isi: StyleBoxFlat
-var _sb_hp_kosong: StyleBoxFlat
-var _sb_pilihan_normal: StyleBoxFlat
-var _sb_pilihan_dipilih: StyleBoxFlat
-var _sb_gelembung_normal: StyleBoxFlat
-var _sb_gelembung_aktif: StyleBoxFlat
-var _sb_gelembung_intip: StyleBoxFlat
+var _sb_hp_pemain_isi: StyleBoxTexture
+var _sb_hp_lawan_isi: StyleBoxTexture
+var _sb_hp_kosong: StyleBoxTexture
+var _sb_pilihan_normal: StyleBoxTexture
+var _sb_pilihan_dipilih: StyleBoxTexture
+var _sb_gelembung_normal: StyleBoxTexture
+var _sb_gelembung_aktif: StyleBoxTexture
+var _sb_gelembung_intip: StyleBoxTexture
+var _sb_ronde_normal: StyleBox
+var _sb_ronde_genting: StyleBoxTexture
+var _sb_potret_normal: StyleBox
+var _sb_potret_kena: StyleBoxTexture
+var _sb_banner: Dictionary = {}
+var _tex_timer_isi: Texture2D
+var _tex_timer_genting: Texture2D
+var _tutup_angka: Array[TextureRect] = []
+@onready var bar_waktu: TextureProgressBar = $MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox/TimerBar
+@onready var ikon_perisai_pemain: TextureRect = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader/ShieldIcon
+@onready var bingkai_potret_pemain: PanelContainer = $MainLayout/ArenaStage/PlayerPortraitRow/PlayerPortraitFrame
+@onready var bingkai_potret_lawan: PanelContainer = $MainLayout/ArenaStage/EnemyPortraitRow/EnemyPortraitFrame
+@onready var panel_selesai: PanelContainer = $MatchOverOverlay/CenterBox/MatchOverPanel
 
 
 func _ready() -> void:
-	_sb_hp_pemain_isi = _buat_gaya_kotak(WARNA_HP_PEMAIN_ISI, WARNA_TEPI_TULANG, 0, 1)
-	_sb_hp_lawan_isi = _buat_gaya_kotak(WARNA_HP_LAWAN_ISI, WARNA_TEPI_TULANG, 0, 1)
-	_sb_hp_kosong = _buat_gaya_kotak(WARNA_HP_KOSONG, WARNA_TEPI_KARAT, 2, 1)
-	_sb_pilihan_normal = _buat_gaya_kotak(WARNA_BG_SLOT, WARNA_TEPI_KARAT, 3, 2)
-	_sb_pilihan_dipilih = _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 3, 2)
-	_sb_gelembung_normal = _buat_gaya_gelembung(WARNA_TEPI_KARAT)
-	_sb_gelembung_aktif = _buat_gaya_gelembung(WARNA_TEPI_TULANG)
-	_sb_gelembung_intip = _buat_gaya_gelembung(WARNA_TEPI_AMBER)
+	_sb_hp_pemain_isi = _gaya_v4("hp_isi", 6, 0, 6, 0)
+	_sb_hp_lawan_isi = _gaya_v4("hp_isi", 6, 0, 6, 0)
+	_sb_hp_kosong = _gaya_v4("hp_bingkai", 6, 6, 6, 6)
+	_sb_pilihan_normal = _gaya_v4("tombol_tangan_biasa", 15, 15, 15, 33, Vector4(9, 12, 9, 6))
+	_sb_pilihan_dipilih = _gaya_v4("tombol_tangan_pilih", 15, 15, 15, 33, Vector4(9, 12, 9, 6))
+	_sb_gelembung_normal = _gaya_v4("gelembung_9", 9, 9, 9, 9, Vector4(6, 3, 6, 3), Color(0.85, 0.85, 0.85, 1.0))
+	_sb_gelembung_aktif = _gaya_v4("gelembung_9", 9, 9, 9, 9, Vector4(6, 3, 6, 3))
+	_sb_gelembung_intip = _gaya_v4("gelembung_9", 9, 9, 9, 9, Vector4(6, 3, 6, 3), Color(1.25, 1.05, 0.7, 1.0))
+	_sb_ronde_normal = panel_hitung_mundur.get_theme_stylebox("panel")
+	_sb_ronde_genting = _gaya_v4("kotak_ronde_genting", 9, 9, 9, 9, Vector4(6, 3, 6, 3))
+	_sb_potret_normal = bingkai_potret_pemain.get_theme_stylebox("panel")
+	_sb_potret_kena = _gaya_v4("bingkai_potret_kena", 6, 6, 6, 6, Vector4(3, 3, 3, 3))
+	for k: String in ["kertas", "kena", "seri"]:
+		_sb_banner[k] = _gaya_v4("banner_%s_9" % k, 18, 9, 18, 9, Vector4(30, 9, 30, 6))
+	_tex_timer_isi = load(UI_V4 + "timer_isi.png")
+	_tex_timer_genting = load(UI_V4 + "timer_isi_genting.png")
+	banner_hasil.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	banner_hasil.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	banner_hasil.add_theme_font_size_override("font_size", 22)
 
 	_tombol_pilihan = [tombol_batu, tombol_kertas, tombol_gunting, tombol_senjata, tombol_buas]
 	tombol_batu.icon = IKON_BATU
@@ -276,9 +306,12 @@ func _process(delta: float) -> void:
 		var detik_tampil: int = int(ceil(sisa))
 		if detik_tampil != _detik_terakhir:
 			_detik_terakhir = detik_tampil
+			if detik_tampil > 0: Sfx.mainkan("duel_hitung_tik_akhir" if detik_tampil <= 1 else "duel_hitung_tik")
 			label_hitung_mundur.text = str(detik_tampil)
 			if sisa > 2.0:
 				label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+			_atur_waktu_genting(sisa <= 2.0)
+		bar_waktu.value = clampf(sisa / maxf(timer_ronde.wait_time, 0.1), 0.0, 1.0) * 100.0
 		if sisa <= 2.0:
 			var denyut: float = 0.5 + 0.5 * sin(_waktu_berjalan * 22.0)
 			label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_DARAH.lerp(WARNA_TEKS_TULANG, denyut * 0.35))
@@ -324,6 +357,46 @@ func _process(delta: float) -> void:
 		var mat := latar_arena.material as ShaderMaterial
 		if mat != null:
 			mat.set_shader_parameter("damage_flash", _kilat_damage)
+
+
+func _gaya_v4(nama: String, kiri: float, atas: float, kanan: float, bawah: float, isi: Vector4 = Vector4(-1, -1, -1, -1), warna: Color = Color.WHITE) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(UI_V4 + nama + ".png")
+	sb.texture_margin_left = kiri
+	sb.texture_margin_top = atas
+	sb.texture_margin_right = kanan
+	sb.texture_margin_bottom = bawah
+	sb.content_margin_left = isi.x
+	sb.content_margin_top = isi.y
+	sb.content_margin_right = isi.z
+	sb.content_margin_bottom = isi.w
+	sb.modulate_color = warna
+	return sb
+
+
+func _atur_banner_hasil(jenis: String) -> void:
+	if jenis == "" or not _sb_banner.has(jenis):
+		banner_hasil.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		return
+	banner_hasil.add_theme_stylebox_override("normal", _sb_banner[jenis])
+	var tinta: Color = TINTA_BANNER_KENA if jenis == "kena" else (TINTA_BANNER_SERI if jenis == "seri" else TINTA_BANNER_MENANG)
+	banner_hasil.add_theme_color_override("font_color", tinta)
+	banner_hasil.add_theme_constant_override("shadow_offset_x", 0)
+	banner_hasil.add_theme_constant_override("shadow_offset_y", 0)
+
+
+func _atur_waktu_genting(genting: bool) -> void:
+	panel_hitung_mundur.add_theme_stylebox_override("panel", _sb_ronde_genting if genting else _sb_ronde_normal)
+	bar_waktu.texture_progress = _tex_timer_genting if genting else _tex_timer_isi
+
+
+func _kilat_bingkai_potret(kena_pemain: bool) -> void:
+	var bingkai: PanelContainer = bingkai_potret_pemain if kena_pemain else bingkai_potret_lawan
+	bingkai.add_theme_stylebox_override("panel", _sb_potret_kena)
+	get_tree().create_timer(0.45).timeout.connect(func() -> void:
+		if is_instance_valid(bingkai):
+			bingkai.add_theme_stylebox_override("panel", _sb_potret_normal)
+	)
 
 
 func _buat_gaya_kotak(bg: Color, tepi: Color, tebal_tepi: int = 3, radius: int = 2) -> StyleBoxFlat:
@@ -372,6 +445,7 @@ func _reset_tween_hp() -> void:
 
 func _perbarui_ui_hp(instan: bool = false) -> void:
 	label_nama_pemain.text = tr("YOU")
+	ikon_perisai_pemain.visible = aturan.shield_pemain > 0
 	if aturan.shield_pemain > 0:
 		nilai_hp_pemain.text = "%d / %d  [+%d %s]" % [aturan.hp_pemain, aturan.max_hp, aturan.shield_pemain, tr("SHD")]
 	else:
@@ -402,9 +476,21 @@ func _perbarui_ui_hp(instan: bool = false) -> void:
 
 
 func _atur_gaya_tombol_pilihan() -> void:
-	var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_TULANG, 3, 2)
-	var pressed_sb := _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 3, 2)
-	var disabled_sb := _buat_gaya_kotak(WARNA_BG_SLOT_TERPAKAI, WARNA_TEPI_TERPAKAI, 2, 2)
+	var isi := Vector4(9, 12, 9, 6)
+	var hover_sb := _gaya_v4("tombol_tangan_hover", 15, 15, 15, 33, isi)
+	var pressed_sb := _sb_pilihan_dipilih
+	var disabled_sb := _gaya_v4("tombol_tangan_mati", 15, 15, 15, 33, isi)
+
+	_tutup_angka.clear()
+	for i in range(_tombol_pilihan.size()):
+		var tutup := TextureRect.new()
+		tutup.name = "Keycap"
+		tutup.texture = load(UI_V4 + "tutup_angka_%d.png" % (i + 1))
+		tutup.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tutup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tutup.position = Vector2(-6, -6)
+		_tombol_pilihan[i].add_child(tutup)
+		_tutup_angka.append(tutup)
 
 	for btn in _tombol_pilihan:
 		btn.add_theme_stylebox_override("normal", _sb_pilihan_normal)
@@ -421,6 +507,8 @@ func _sorot_pilihan_terpilih(terpilih: int) -> void:
 	for i in range(_tombol_pilihan.size()):
 		var aktif: bool = (i in aturan.pilihan_pemain_multi) if not aturan.pilihan_pemain_multi.is_empty() else (i == terpilih)
 		_tombol_pilihan[i].add_theme_stylebox_override("normal", _sb_pilihan_dipilih if aktif else _sb_pilihan_normal)
+		if i < _tutup_angka.size():
+			_tutup_angka[i].texture = load(UI_V4 + "tutup_angka_%d%s.png" % [i + 1, "_aktif" if aktif else ""])
 
 
 func _bangun_ui_tambahan() -> void:
@@ -476,20 +564,21 @@ func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
 
 	var idx: int = slot_item.size()
 	var item_res: ItemData = def.get("item_data", null)
-	var warna_tepi: Color = item_res.tier.color.darkened(0.15) if (item_res != null and item_res.tier != null) else WARNA_TEPI_KARAT
-	var normal_sb := _buat_gaya_kotak(WARNA_BG_SLOT, warna_tepi, 2, 0)
-	var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_AMBER, 2, 0)
-	var pressed_sb := _buat_gaya_kotak(WARNA_BG_SLOT_AKTIF, WARNA_TEPI_DARAH, 2, 0)
-	var disabled_sb := _buat_gaya_kotak(WARNA_BG_SLOT_TERPAKAI, WARNA_TEPI_TERPAKAI, 2, 0)
+	var warna_tier: Color = Color.WHITE.lerp(item_res.tier.color, 0.3) if (item_res != null and item_res.tier != null) else Color.WHITE
+	var isi_slot := Vector4(12, 12, 12, 12)
+	var normal_sb := _gaya_v4("slot_gear_biasa", 9, 9, 9, 9, isi_slot, warna_tier)
+	var hover_sb := _gaya_v4("slot_gear_hover", 9, 9, 9, 9, isi_slot)
+	var pressed_sb := _gaya_v4("slot_gear_hover", 9, 9, 9, 9, isi_slot, Color(1.2, 0.85, 0.85, 1.0))
+	var disabled_sb := _gaya_v4("slot_gear_pakai", 9, 9, 9, 9, isi_slot)
 
 	var kotak_slot := VBoxContainer.new()
 	kotak_slot.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	kotak_slot.custom_minimum_size = Vector2(80, 0)
+	kotak_slot.custom_minimum_size = Vector2(84, 0)
 	kotak_slot.alignment = BoxContainer.ALIGNMENT_CENTER
 	kotak_slot.add_theme_constant_override("separation", 4)
 
 	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(72, 72)
+	btn.custom_minimum_size = Vector2(84, 84)
 	btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn.focus_mode = Control.FOCUS_ALL
 	btn.icon = def["icon"]
@@ -559,13 +648,12 @@ func _bangun_strip_pasif() -> void:
 
 	for idx in range(daftar_pasif.size()):
 		var item: ItemData = daftar_pasif[idx]
-		var warna_tier: Color = item.tier.color if item.tier != null else WARNA_TEPI_KARAT
-		var warna_tepi: Color = WARNA_TEPI_KARAT.lerp(warna_tier, 0.35)
-		var normal_sb := _buat_gaya_kotak(WARNA_BG_SLOT, warna_tepi, 2, 0)
-		var hover_sb := _buat_gaya_kotak(WARNA_BG_SLOT_HOVER, WARNA_TEPI_AMBER, 2, 0)
+		var warna_tier: Color = Color.WHITE.lerp(item.tier.color, 0.3) if item.tier != null else Color.WHITE
+		var normal_sb := _gaya_v4("slot_pasif", 6, 6, 6, 6, Vector4(6, 6, 6, 6), warna_tier)
+		var hover_sb := _gaya_v4("slot_pasif_aktif", 6, 6, 6, 6, Vector4(6, 6, 6, 6))
 
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(36, 36)
+		btn.custom_minimum_size = Vector2(48, 48)
 		btn.focus_mode = Control.FOCUS_ALL
 		btn.icon = item.icon
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -685,6 +773,12 @@ func _kilat_pasif(kunci_proc: String) -> void:
 		var btn: Button = s["button"]
 		if is_instance_valid(btn):
 			_pop_kontrol(btn)
+			var sb_lama: StyleBox = btn.get_theme_stylebox("normal")
+			btn.add_theme_stylebox_override("normal", btn.get_theme_stylebox("hover"))
+			get_tree().create_timer(0.6).timeout.connect(func() -> void:
+				if is_instance_valid(btn):
+					btn.add_theme_stylebox_override("normal", sb_lama)
+			)
 			var tw := create_tween()
 			tw.tween_property(btn, "modulate", Color(1.5, 1.35, 0.85, 1.0), 0.08)
 			tw.tween_property(btn, "modulate", Color.WHITE, 0.25)
@@ -991,6 +1085,9 @@ func _reset_hud_ronde() -> void:
 	gelembung_lawan.add_theme_stylebox_override("panel", _sb_gelembung_normal)
 
 	banner_hasil.text = ""
+	_atur_banner_hasil("")
+	_atur_waktu_genting(false)
+	bar_waktu.value = 100.0
 	banner_hasil.modulate.a = 1.0
 	label_status_item.text = ""
 	label_status_item.modulate.a = 1.0
@@ -1019,6 +1116,7 @@ func _saat_pilihan_ditekan(pilihan: int) -> void:
 		return
 	if not aturan.pilih_tangan_pemain(pilihan):
 		return
+	Sfx.mainkan("duel_pilih_tangan", 0.0, 0.05)
 	if aturan.pilihan_pemain_multi.is_empty():
 		ikon_gelembung_pemain.texture = IKON_TIDAK_DIKETAHUI
 		label_gelembung_pemain.text = "..."
@@ -1166,7 +1264,7 @@ func _animasi_hapus_slot(slot: Dictionary) -> void:
 	mat.set_shader_parameter("edge_color", warna_bakar)
 	btn.material = mat
 
-	var lebar_awal := maxf(kotak_slot.size.x, 72.0)
+	var lebar_awal := maxf(kotak_slot.size.x, 84.0)
 	kotak_slot.custom_minimum_size.x = lebar_awal
 	var pos_x_dasar := btn.position.x
 
@@ -1327,6 +1425,12 @@ func _selesaikan_hasil_ronde() -> void:
 	var dmg: int = int(res.get("damage", 0))
 	banner_hasil.text = tr(res["teks_key"]) % dmg if dmg > 0 else tr(res["teks_key"])
 	banner_hasil.add_theme_color_override("font_color", _warna_dari_kunci(str(res["warna"])))
+	if res["hasil"] == "seri":
+		_atur_banner_hasil("seri")
+	elif bool(res["kena_pemain"]):
+		_atur_banner_hasil("kena")
+	else:
+		_atur_banner_hasil("kertas")
 
 	for proc_key in res.get("passive_procs", []):
 		_kilat_pasif(str(proc_key))
@@ -1346,9 +1450,16 @@ func _selesaikan_hasil_ronde() -> void:
 		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 
 	if res["hasil"] == "seri":
+		Sfx.mainkan("duel_ronde_seri")
+	elif bool(res["kena_pemain"]):
+		Sfx.mainkan("duel_kena_damage"); Sfx.mainkan("duel_ronde_kalah", 0.3)
+	else:
+		Sfx.mainkan("duel_ronde_menang")
+	if res["hasil"] == "seri":
 		_intensitas_guncang = float(res["guncang"])
 	else:
 		_picu_efek_hit(bool(res["kena_pemain"]), float(res["guncang"]))
+		_kilat_bingkai_potret(bool(res["kena_pemain"]))
 
 	_pop_kontrol(banner_hasil)
 	_perbarui_ui_hp()
@@ -1370,6 +1481,8 @@ func _akhiri_pertandingan(menang: bool) -> void:
 	if menang and GameState.id_lawan_aktif != "":
 		GameState.simpan_hp_pemain_run(aturan.hp_pemain, max_hp)
 	overlay_selesai.visible = true
+	panel_selesai.add_theme_stylebox_override("panel", _gaya_v4("modal_victory_9" if menang else "modal_defeat_9", 36, 90, 36, 24, Vector4(36, 12, 36, 24)))
+	Sfx.mainkan("duel_menang" if menang else "duel_kalah", 0.5)
 	if menang:
 		judul_selesai.text = tr("VICTORY")
 		judul_selesai.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
@@ -1378,7 +1491,7 @@ func _akhiri_pertandingan(menang: bool) -> void:
 		tombol_aksi_sekunder.visible = false
 	else:
 		judul_selesai.text = tr("DEFEAT")
-		judul_selesai.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+		judul_selesai.add_theme_color_override("font_color", WARNA_TEKS_DARAH.lightened(0.1))
 		subjudul_selesai.text = tr("YOUR BONES STAY IN THE ALLEY.")
 		# Dalam run: kalah = run selesai (tidak ada rematch), kembali ke menu utama
 		tombol_aksi_utama.text = tr("MAIN MENU") if GameState.id_lawan_aktif != "" else tr("REMATCH")
@@ -1458,6 +1571,7 @@ func _putar_intro_duel() -> void:
 func _putar_lempar_dan_selesaikan() -> void:
 	_reset_tween_lengan()
 	aturan.fase = CombatRules.Fase.MELEMPAR
+	Sfx.mainkan("duel_shoot")
 	var pemain_memilih: bool = (aturan.pilihan_pemain != -1)
 	if not pemain_memilih:
 		lengan_pemain.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, true)
@@ -1483,6 +1597,7 @@ func _putar_lempar_dan_selesaikan() -> void:
 		label_gelembung_lawan.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
 		gelembung_lawan.add_theme_stylebox_override("panel", _sb_gelembung_aktif)
 		_pop_kontrol(gelembung_lawan)
+		Sfx.mainkan("duel_reveal")
 	)
 
 	if pemain_memilih:

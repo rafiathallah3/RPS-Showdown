@@ -26,6 +26,7 @@ func _perbarui_titik_belum_dibaca() -> void:
 func interact(_player: Node2D, room: Node) -> void:
 	if not is_interactable:
 		return
+	Sfx.mainkan("kertas_lore")
 	GameState.tandai_lore_terbaca(_kunci_lengkap)
 	_perbarui_titik_belum_dibaca()
 	if room != null and room.has_method("buka_modal_lore"):

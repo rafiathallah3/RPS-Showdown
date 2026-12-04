@@ -47,11 +47,13 @@ func picu_lucky_block() -> void:
 	if sudah_terpicu:
 		return
 	_kristal.play("pecah")
+	Sfx.mainkan("kristal_retak")
 	super()
 
 
 func _jalankan_event(id_event: String) -> void:
 	_kristal.visible = false
+	Sfx.mainkan("kristal_pecah")
 	if id_event == "item":
 		_jatuhkan_item()
 	else:

@@ -1162,6 +1162,7 @@ func _saat_target_reveal_ditekan(node_id: int) -> void:
 	if GameState.buka_satu_node(node_id):
 		if bagian_siap != "" and indeks_siap >= 0:
 			GameState.hapus_item_slot(bagian_siap, indeks_siap)
+		Sfx.mainkan("peta_lensa_recon")
 		_atur_status(tr("Revealed node #%d!") % node_id)
 	else:
 		_atur_status(tr("That node is already revealed."))
@@ -1201,6 +1202,7 @@ func _saat_tombol_node_ditekan(node_id: int) -> void:
 	if node_id < 0 or node_id >= GameState.peta_node.size():
 		return
 	_sedang_berpindah = true
+	Sfx.mainkan("peta_pilih_node")
 	_henti_tween_geser()
 	await _animasi_pindah_ke_node(node_id)
 	if not is_inside_tree():

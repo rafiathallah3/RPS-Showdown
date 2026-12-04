@@ -231,6 +231,7 @@ func interact(_player: Node2D, room: Node) -> void:
 			if room != null and room.has_method("tampilkan_toast"):
 				room.tampilkan_toast(tr("STASH FULL"))
 			return
+		Sfx.mainkan("item_ambil")
 		if persistence_key != "":
 			GameState.tandai_item_terambil(persistence_key)
 		if room != null and room.has_method("tampilkan_toast"):

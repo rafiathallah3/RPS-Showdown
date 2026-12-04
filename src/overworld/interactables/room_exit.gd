@@ -3,12 +3,33 @@ extends Interactable
 ## Pintu keluar ruangan eksplorasi untuk kembali ke peta kota lewat Transisi.
 
 @export var target_scene: String = "res://src/overworld/city_map_nodes.tscn"
+## Pintu pixel art (aspeirte/ruang_pixel/pintu_keluar.aseprite) menggantikan kotak hijau "EXIT".
+const GAMBAR_PINTU: String = "res://assets/sprites/rooms/pintu_keluar.png"
 
 
 func _ready() -> void:
 	prompt_text = "Leave Area"
 	super._ready()
+	_pasang_gambar_pintu()
 	_tambah_lampu_pintu()
+
+
+func _pasang_gambar_pintu() -> void:
+	if not ResourceLoader.exists(GAMBAR_PINTU):
+		return
+	for nama in ["Mat", "Arrow"]:
+		var lama := get_node_or_null(nama)
+		if lama != null:
+			lama.visible = false
+	var pintu := Sprite2D.new()
+	pintu.name = "GambarPintu"
+	pintu.texture = load(GAMBAR_PINTU)
+	pintu.centered = false
+	pintu.scale = Vector2(2, 2)
+	pintu.position = Vector2(-40, -12)    # kusen tepat di dinding selatan, keset di lantai
+	pintu.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(pintu)
+	move_child(pintu, 0)
 
 
 func _tambah_lampu_pintu() -> void:
@@ -27,4 +48,5 @@ func interact(_player: Node2D, _room: Node) -> void:
 		return
 	is_interactable = false
 	set_highlighted(false)
+	Sfx.mainkan("pintu_keluar")
 	Transisi.pindah_ke_file(target_scene)
