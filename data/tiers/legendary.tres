@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_hxc0l")
 id = "legendary"
-display_name = "Legendary "
+display_name = "Legendary"
 rank = 40
 color = Color(0.77411485, 0.69926035, 0.13856313, 1)
 upgrade_cost = 600.0

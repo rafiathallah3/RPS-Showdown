@@ -136,13 +136,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Scrap Items: 0 / 160"
 
-[node name="PoolLabel" type="Label" parent="InfoPanel" unique_id=1596259542]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.86, 0.95, 1)
-theme_override_font_sizes/font_size = 15
-text = "Possible Rewards:"
-autowrap_mode = 3
-
 [node name="SpinButton" type="Button" parent="InfoPanel" unique_id=1549992956]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
@@ -154,6 +147,18 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.92, 0.45, 1)
 theme_override_font_sizes/font_size = 16
 text = "Select lower-tier items below, then spin!"
+autowrap_mode = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="InfoPanel" unique_id=2013355764]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PoolLabel" type="Label" parent="InfoPanel/ScrollContainer" unique_id=1596259542]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.82, 0.86, 0.95, 1)
+theme_override_font_sizes/font_size = 15
+text = "Possible Rewards:"
 autowrap_mode = 3
 
 [node name="InventoryBg" type="Panel" parent="." unique_id=2106924318]

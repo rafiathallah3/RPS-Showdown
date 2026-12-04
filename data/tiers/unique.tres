@@ -6,6 +6,9 @@
 script = ExtResource("1_uka6m")
 id = "unique"
 display_name = "Unique"
+rank = 999
 color = Color(0.9016093, 0.28881013, 0.29630676, 1)
 upgrade_cost = 0.0
+default_sacrifice_price = 0.0
+drop_weight = 0.0
 metadata/_custom_type_script = "uid://bw5lgnnxykuoj"

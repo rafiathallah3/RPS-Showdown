@@ -2,16 +2,18 @@ extends Control
 
 @export var all_items: Array[ItemData] = []
 @export var max_chance: float = 0.95
+
 @onready var tier_option: OptionButton = $TargetTierRow/TargetTierOption
 @onready var wheel: Control = $UpgradeWheel
 @onready var power_label: Label = $InfoPanel/PowerLabel
-@onready var pool_label: Label = $InfoPanel/PoolLabel
+@onready var pool_label: Label = $InfoPanel/ScrollContainer/PoolLabel
 @onready var spin_button: Button = $InfoPanel/SpinButton
 @onready var result_label: Label = $InfoPanel/ResultLabel
 @onready var inventory_box: HBoxContainer = $InventoryScroll/InventoryBox
 @onready var add_common_button: Button = $TestControls/AddCommonButton
 @onready var add_rare_button: Button = $TestControls/AddRareButton
 @onready var reset_button: Button = $TestControls/ResetButton
+
 var inventory: Array[ItemData] = []
 var upgradeable_tiers: Array[TierData] = []
 var target_tier: TierData
@@ -20,6 +22,7 @@ var pending_won: bool = false
 var pending_reward: ItemData = null
 var pending_roll: float = 0.0
 var pending_chance: float = 0.0
+
 func _ready() -> void:
 	# Uses your existing .tres items automatically if All Items is left empty in the Inspector
 	if all_items.is_empty():
@@ -60,12 +63,16 @@ func _setup_tiers() -> void:
 			seen[item.tier.id] = true
 			tiers.append(item.tier)
 	tiers.sort_custom(func(a: TierData, b: TierData) -> bool: return a.rank < b.rank)
-	upgradeable_tiers = [] if tiers.size() <= 1 else tiers.slice(1)
+	upgradeable_tiers.clear()
+	for tier in tiers:
+		if tier.upgrade_cost > 0.0:
+			upgradeable_tiers.append(tier)
 	tier_option.clear()
 	for tier in upgradeable_tiers:
 		tier_option.add_item("%s (Cost: %.0f)" % [tier.display_name, tier.upgrade_cost])
 	if not upgradeable_tiers.is_empty():
 		target_tier = upgradeable_tiers[0]
+
 func _reset_inventory() -> void:
 	inventory.clear()
 	selected_indices.clear()
@@ -74,18 +81,21 @@ func _reset_inventory() -> void:
 		for i in range(4):
 			inventory.append(commons[i % commons.size()])
 	result_label.text = "Select lower-tier items below, then spin!"
+
 func _get_lowest_rank() -> int:
 	var lowest := 999999
 	for item in all_items:
 		if item != null and item.tier != null and item.tier.rank < lowest:
 			lowest = item.tier.rank
 	return lowest
+
 func _get_items_by_rank(rank: int) -> Array[ItemData]:
 	var result: Array[ItemData] = []
 	for item in all_items:
 		if item != null and item.tier != null and item.tier.rank == rank:
 			result.append(item)
 	return result
+
 func _get_items_by_tier(tier: TierData) -> Array[ItemData]:
 	var result: Array[ItemData] = []
 	if tier == null:
@@ -94,6 +104,7 @@ func _get_items_by_tier(tier: TierData) -> Array[ItemData]:
 		if item != null and item.tier != null and item.tier.id == tier.id:
 			result.append(item)
 	return result
+
 func _refresh_ui() -> void:
 	for child in inventory_box.get_children():
 		child.queue_free()
@@ -126,6 +137,7 @@ func _refresh_ui() -> void:
 		slot.add_child(meta_lbl)
 		inventory_box.add_child(slot)
 	_update_chance_and_info()
+
 func _update_chance_and_info() -> void:
 	if target_tier == null:
 		wheel.win_chance = 0.0
@@ -146,10 +158,12 @@ func _update_chance_and_info() -> void:
 		lines.append("- " + reward.display_name)
 	pool_label.text = "\n".join(lines)
 	spin_button.disabled = selected_indices.is_empty() or wheel.is_spin or pool.is_empty()
+
 func _on_tier_selected(index: int) -> void:
 	target_tier = upgradeable_tiers[index]
 	selected_indices.clear()
 	_refresh_ui()
+
 func _on_item_toggled(pressed: bool, idx: int) -> void:
 	if wheel.is_spin:
 		return
@@ -158,6 +172,7 @@ func _on_item_toggled(pressed: bool, idx: int) -> void:
 	elif not pressed:
 		selected_indices.erase(idx)
 	_refresh_ui()
+
 func _on_spin_pressed() -> void:
 	if selected_indices.is_empty() or wheel.is_spin or target_tier == null:
 		return
@@ -186,6 +201,7 @@ func _on_spin_pressed() -> void:
 				child.disabled = true
 	result_label.text = "Spinning..."
 	wheel.spin_result(pending_roll, pending_won)
+
 func _on_spin_finished() -> void:
 	if pending_won and pending_reward != null:
 		inventory.append(pending_reward)
@@ -202,17 +218,20 @@ func _on_spin_finished() -> void:
 	add_rare_button.disabled = false
 	reset_button.disabled = false
 	_refresh_ui()
+
 func _on_add_common_pressed() -> void:
 	var commons := _get_items_by_rank(_get_lowest_rank())
 	if not commons.is_empty():
 		inventory.append(commons.pick_random())
 		_refresh_ui()
+
 func _on_add_rare_pressed() -> void:
 	if not upgradeable_tiers.is_empty():
 		var pool := _get_items_by_tier(upgradeable_tiers[0])
 		if not pool.is_empty():
 			inventory.append(pool.pick_random())
 			_refresh_ui()
+
 func _on_reset_pressed() -> void:
 	_reset_inventory()
 	_refresh_ui()
