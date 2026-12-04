@@ -3,30 +3,26 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_fdn7k"]
 [ext_resource type="Texture2D" uid="uid://bg7mpxdvih37c" path="res://assets/sprites/items/rusted_knife.png" id="1_q44sl"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_wvm6n"]
-
-[ext_resource type="Texture2D" path="res://assets/sprites/items/rusted_knife_sheet.png" id="idle_sheet_tex"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Texture2D" uid="uid://dyw46lc5b5ls7" path="res://assets/sprites/items/rusted_knife_sheet.png" id="idle_sheet_tex"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
 effect_type = 4
 short_label = "33% BLEED"
 value = 10.0
-secondary_value = 0.0
 chance = 0.33
 duration_rounds = -1
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_fdn7k")
-effect = SubResource("ItemEffect_1")
 id = "C04"
 display_name = "Rusty Knife"
 description = "Successful attacks has a 33% chance to deal bleed"
 icon = ExtResource("1_q44sl")
-tier = ExtResource("3_wvm6n")
 idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 4
 idle_fps = 7.0
+tier = ExtResource("3_wvm6n")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

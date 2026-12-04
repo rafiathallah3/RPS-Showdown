@@ -3,8 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://iru1upcq3py0" path="res://assets/sprites/items/suspicious_warm_bread.png" id="1_dq12k"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_k4nxe"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_w4dgj"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
@@ -14,14 +13,13 @@ value = 40.0
 secondary_value = 1.0
 chance = 0.3
 duration_rounds = 3
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_k4nxe")
-effect = SubResource("ItemEffect_1")
 id = "C09"
 display_name = "Suspicious Warm Bread"
 description = " Large heal, but a 30% chance of a stomach ache: −1 HP per round for 3 rounds"
 icon = ExtResource("1_dq12k")
 tier = ExtResource("3_w4dgj")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

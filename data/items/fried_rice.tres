@@ -3,25 +3,21 @@
 [ext_resource type="Texture2D" uid="uid://baeysknooktj5" path="res://assets/sprites/items/quantum_fried_rice.png" id="1_034sm"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_dilsy"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_hitdd"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
 effect_type = 5
 short_label = "2 HANDS"
 value = 2.0
-secondary_value = 0.0
-chance = 1.0
 duration_rounds = 1
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_dilsy")
-effect = SubResource("ItemEffect_1")
 id = "C07"
 display_name = "Quantum Fried Rice"
 description = " In the next round, you choose two hands, and the game then automatically uses the one that yields the better result"
 icon = ExtResource("1_034sm")
 tier = ExtResource("3_hitdd")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

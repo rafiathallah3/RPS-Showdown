@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c2dxtlk2fhhth"]
+
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_cf7gn"]
+[ext_resource type="Texture2D" uid="uid://cbgx38k07ptvq" path="res://assets/sprites/items/Sus potion.png" id="1_lv4sx"]
+[ext_resource type="Texture2D" uid="uid://dvkxiaacoi2ku" path="res://assets/sprites/items/Sus potion-idle Sheet.png" id="2_orvi0"]
+[ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="4_ifk4h"]
+
+[resource]
+script = ExtResource("1_cf7gn")
+id = "C11"
+display_name = "Suspicious Potion"
+description = " Gives a 50/50 chance of healing 50% of your HP and taking 50% of your HP"
+icon = ExtResource("1_lv4sx")
+idle_sheet = ExtResource("2_orvi0")
+tier = ExtResource("4_ifk4h")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

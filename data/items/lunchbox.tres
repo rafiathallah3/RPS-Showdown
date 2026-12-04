@@ -3,8 +3,7 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_njcaw"]
 [ext_resource type="Texture2D" uid="uid://dklac85o8xgxe" path="res://assets/sprites/items/suspicious_lunchbox.png" id="1_qqgiy"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_tmqu8"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
@@ -13,16 +12,14 @@ short_label = "+2 ITEMS"
 value = 2.0
 secondary_value = 10.0
 chance = 0.15
-duration_rounds = 0
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_njcaw")
-effect = SubResource("ItemEffect_1")
 id = "R07"
 display_name = "Suspicious Lunchbox"
 description = "When opened, you receive 2 random consumable items. There is a 15% chance that it contains a \"mimic\" that bites you (dealing a small amount of damage)
 "
 icon = ExtResource("1_qqgiy")
 tier = ExtResource("3_tmqu8")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

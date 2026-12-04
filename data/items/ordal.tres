@@ -3,26 +3,22 @@
 [ext_resource type="Texture2D" uid="uid://calevkp1a02qn" path="res://assets/sprites/items/ordals_phones.png" id="1_7fx2y"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_ong0s"]
 [ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_jfqwu"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
 effect_type = 20
 short_label = "PEEK /3R"
 value = 1.0
-secondary_value = 0.0
-chance = 1.0
 duration_rounds = 3
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_ong0s")
-effect = SubResource("ItemEffect_1")
 id = "R06"
 display_name = "Ordal's Phone"
 description = "Insider Tip: Every 3 rounds, automatically reveals the enemy's move at the start of the round."
 icon = ExtResource("1_7fx2y")
 tier = ExtResource("3_jfqwu")
 item_type = 1
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

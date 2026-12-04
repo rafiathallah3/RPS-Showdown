@@ -3,10 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://6br42dp4ti7x" path="res://assets/sprites/items/the_unstable_dice.png" id="1_03t1u"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_4en01"]
 [ext_resource type="Resource" uid="uid://2rrkrnx4o14o" path="res://data/tiers/legendary.tres" id="3_2wx7d"]
-
-[ext_resource type="Texture2D" path="res://assets/sprites/items/the_unstable_dice_idle_sheet.png" id="idle_sheet_tex"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Texture2D" uid="uid://d2rlj6ahwj8wy" path="res://assets/sprites/items/the_unstable_dice_idle_sheet.png" id="idle_sheet_tex"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
@@ -14,20 +12,17 @@ effect_type = 14
 short_label = "ROLL 1-6"
 value = 25.0
 secondary_value = 20.0
-chance = 1.0
 duration_rounds = 1
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_4en01")
-effect = SubResource("ItemEffect_1")
 id = "L01"
 display_name = "The Unstable Dice"
 description = "Roll the die; the result is a random outcome from 1 to 6: heal, double damage, enemy stunned for 1 round, shield, nothing happens, or one card from your hand is chosen at random for 1 round
 "
 icon = ExtResource("1_03t1u")
-tier = ExtResource("3_2wx7d")
 idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 8
-idle_fps = 8.0
+tier = ExtResource("3_2wx7d")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

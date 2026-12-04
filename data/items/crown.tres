@@ -3,10 +3,8 @@
 [ext_resource type="Texture2D" uid="uid://buvvk1v4hkvj1" path="res://assets/sprites/items/the_hollow_crown.png" id="1_oo4ko"]
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_u6846"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_ka8d8"]
-
-[ext_resource type="Texture2D" path="res://assets/sprites/items/the_hollow_crown_idle_sheet.png" id="idle_sheet_tex"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Texture2D" uid="uid://csvs2eol17hth" path="res://assets/sprites/items/the_hollow_crown_idle_sheet.png" id="idle_sheet_tex"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
@@ -14,21 +12,18 @@ effect_type = 21
 short_label = "STREAK"
 value = 1.0
 secondary_value = 2.0
-chance = 1.0
 duration_rounds = -1
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_u6846")
-effect = SubResource("ItemEffect_1")
 id = "E02"
 display_name = "The Hollow Crown"
 description = " Until the battle ends, each consecutive win grants +1 damage (this effect stacks). However, if you lose, the streak is broken, and the damage you take is doubled (2×)
 "
 icon = ExtResource("1_oo4ko")
-tier = ExtResource("3_ka8d8")
-item_type = 1
 idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 8
-idle_fps = 8.0
+tier = ExtResource("3_ka8d8")
+item_type = 1
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

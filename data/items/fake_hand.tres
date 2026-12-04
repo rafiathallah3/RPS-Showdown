@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://d06ebbayecyml"]
+
+[ext_resource type="Texture2D" uid="uid://dy8kl8igbrr3f" path="res://assets/sprites/items/The Hand.png" id="1_2uuas"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_rvdui"]
+[ext_resource type="Texture2D" uid="uid://b6bd7gm0ogl04" path="res://assets/sprites/items/The Hand- idleSheet.png" id="2_akyf0"]
+[ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="4_0hjxm"]
+
+[resource]
+script = ExtResource("1_rvdui")
+id = "C10"
+display_name = "Fake Hand"
+description = "Will be immune to incoming attacks but will only deal 25% of damage. "
+icon = ExtResource("1_2uuas")
+idle_sheet = ExtResource("2_akyf0")
+tier = ExtResource("4_0hjxm")
+metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

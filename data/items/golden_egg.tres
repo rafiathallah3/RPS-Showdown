@@ -3,8 +3,7 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_00t0q"]
 [ext_resource type="Texture2D" uid="uid://cj5b5m4ran8j6" path="res://assets/sprites/items/golden_goose_egg.png" id="1_naf5b"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_yfspb"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
@@ -12,17 +11,15 @@ effect_type = 15
 short_label = "-20% / +LOOT"
 value = 0.2
 secondary_value = 0.3
-chance = 1.0
 duration_rounds = -1
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_00t0q")
-effect = SubResource("ItemEffect_1")
 id = "C05"
 display_name = "Golden Goose Egg"
 description = "you deal 20% LESS damage while you're holding this item, however you receive 30% more rewards."
 icon = ExtResource("1_naf5b")
 tier = ExtResource("3_yfspb")
 item_type = 1
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

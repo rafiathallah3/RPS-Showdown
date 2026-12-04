@@ -3,25 +3,22 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_5vdrf"]
 [ext_resource type="Texture2D" uid="uid://8otnk3mxbako" path="res://assets/sprites/items/sphere_energy.png" id="1_6dbpa"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="3_frimx"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
 effect_type = 6
 short_label = "50% CRIT"
-value = 0.0
 secondary_value = 2.0
 chance = 0.5
 duration_rounds = 1
-cooldown_rounds = 0
 
 [resource]
 script = ExtResource("1_5vdrf")
-effect = SubResource("ItemEffect_1")
 id = "C08"
 display_name = "Sphere Energy"
 description = "When used, the player gained a 50% chance to do critical damage to the enemy"
 icon = ExtResource("1_6dbpa")
 tier = ExtResource("3_frimx")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

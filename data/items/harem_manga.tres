@@ -3,25 +3,22 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_mho6c"]
 [ext_resource type="Texture2D" uid="uid://cavecmho46inb" path="res://assets/sprites/items/isekai_harem_manga.png" id="1_unjfk"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_10feo"]
-
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("item_effect_script")
 effect_type = 12
 short_label = "3 HANDS"
 value = 3.0
-secondary_value = 0.0
-chance = 1.0
 duration_rounds = 1
 cooldown_rounds = 3
 
 [resource]
 script = ExtResource("1_mho6c")
-effect = SubResource("ItemEffect_1")
 id = "E01"
 display_name = "Isekai Harem Manga"
 description = "You can choose 3 different attacks once every few turns."
 icon = ExtResource("1_unjfk")
 tier = ExtResource("3_10feo")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"
