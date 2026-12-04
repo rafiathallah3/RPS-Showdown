@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7keqrr1gl8dp"
-path="res://.godot/imported/Valentine_Shoot.png-f42ed0bd273faa42f52f8fcfdedfa30a.ctex"
+path="res://.godot/imported/Valentine_Shoot.png-1494524d888c38bd771ad360d05859db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Valentine_Shoot.png"
-dest_files=["res://.godot/imported/Valentine_Shoot.png-f42ed0bd273faa42f52f8fcfdedfa30a.ctex"]
+source_file="res://assets/sprites/Valentine_Shoot.png"
+dest_files=["res://.godot/imported/Valentine_Shoot.png-1494524d888c38bd771ad360d05859db.ctex"]
 
 [params]
 

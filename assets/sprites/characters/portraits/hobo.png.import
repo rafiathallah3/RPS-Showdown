@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://owp10civ16fg"
-path="res://.godot/imported/hobo.png-b4901883fc945cae0f88b62b2608cc95.ctex"
+path="res://.godot/imported/hobo.png-46e5ebadfbb954ee0b2e6a7eb147fd8f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/hobo.png"
-dest_files=["res://.godot/imported/hobo.png-b4901883fc945cae0f88b62b2608cc95.ctex"]
+source_file="res://assets/sprites/characters/portraits/hobo.png"
+dest_files=["res://.godot/imported/hobo.png-46e5ebadfbb954ee0b2e6a7eb147fd8f.ctex"]
 
 [params]
 

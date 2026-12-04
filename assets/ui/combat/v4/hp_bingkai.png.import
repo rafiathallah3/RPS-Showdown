@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b42twly1repy5"
-path="res://.godot/imported/hp_bingkai.png-f31000ac6993994ab8698e326cb80087.ctex"
+path="res://.godot/imported/hp_bingkai.png-01a31464c0dc050391cf6804d085aa2b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/hp_bingkai.png"
-dest_files=["res://.godot/imported/hp_bingkai.png-f31000ac6993994ab8698e326cb80087.ctex"]
+source_file="res://assets/ui/combat/v4/hp_bingkai.png"
+dest_files=["res://.godot/imported/hp_bingkai.png-01a31464c0dc050391cf6804d085aa2b.ctex"]
 
 [params]
 

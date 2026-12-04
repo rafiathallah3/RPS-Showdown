@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxvjtowssfbxy"
-path="res://.godot/imported/obor_sheet.png-6cdd6a68bfe1f9f70176b0f4742adff0.ctex"
+path="res://.godot/imported/obor_sheet.png-9567191c14ddfcb9eb9e9ef478081fe2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/boss_rooms/cataclysm/obor_sheet.png"
-dest_files=["res://.godot/imported/obor_sheet.png-6cdd6a68bfe1f9f70176b0f4742adff0.ctex"]
+source_file="res://assets/sprites/boss_rooms/cataclysm/obor_sheet.png"
+dest_files=["res://.godot/imported/obor_sheet.png-9567191c14ddfcb9eb9e9ef478081fe2.ctex"]
 
 [params]
 
