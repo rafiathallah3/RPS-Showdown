@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2asw5phc7ii7"
-path="res://.godot/imported/the_hollow_crown_use_sheet.png-1352e8b024da8842ed145d4a17f231c6.ctex"
+path="res://.godot/imported/the_hollow_crown_use_sheet.png-5fcca1edeffe028cdf3d86485245e465.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/the_hollow_crown_use_sheet.png"
-dest_files=["res://.godot/imported/the_hollow_crown_use_sheet.png-1352e8b024da8842ed145d4a17f231c6.ctex"]
+source_file="res://Assets/sprites/items/the_hollow_crown_use_sheet.png"
+dest_files=["res://.godot/imported/the_hollow_crown_use_sheet.png-5fcca1edeffe028cdf3d86485245e465.ctex"]
 
 [params]
 

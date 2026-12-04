@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7373wyy6k4x4"
-path="res://.godot/imported/pembatas_dok.png-0ce5e411b9ee70c4dec01910f9e21606.ctex"
+path="res://.godot/imported/pembatas_dok.png-b09c8eb4be95ea174802c90f680584e5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/pembatas_dok.png"
-dest_files=["res://.godot/imported/pembatas_dok.png-0ce5e411b9ee70c4dec01910f9e21606.ctex"]
+source_file="res://Assets/ui/combat/v4/pembatas_dok.png"
+dest_files=["res://.godot/imported/pembatas_dok.png-b09c8eb4be95ea174802c90f680584e5.ctex"]
 
 [params]
 

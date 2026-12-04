@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://kpvo0v26nct4"
-path="res://.godot/imported/item_jatuh.wav-94258fcfe987905deb3ee627d0e41bfe.sample"
+path="res://.godot/imported/item_jatuh.wav-de7eae2aea53be8f9285c1e96204d050.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/item_jatuh.wav"
-dest_files=["res://.godot/imported/item_jatuh.wav-94258fcfe987905deb3ee627d0e41bfe.sample"]
+source_file="res://Assets/audio/sfx/item_jatuh.wav"
+dest_files=["res://.godot/imported/item_jatuh.wav-de7eae2aea53be8f9285c1e96204d050.sample"]
 
 [params]
 

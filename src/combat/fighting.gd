@@ -10,6 +10,7 @@ extends Control
 @export var result_display_time: float = 2.0
 @export var hourglass_bonus_time: int = 3
 @export var item_anim_fps: float = 8.0
+@export var cheat_sheet_texture: Texture2D = preload("res://Assets/ui/STAROFDAVID.jpg")
 
 const IKON_BATU: Texture2D = preload("res://assets/ui/combat/icon_rock.png")
 const IKON_KERTAS: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
@@ -131,6 +132,11 @@ var _tooltip_item: ItemHoverTooltip = null
 var _baris_pasif: HBoxContainer = null
 var _banner_item_pemain: ItemUseBanner = null
 var _banner_item_lawan: ItemUseBanner = null
+var _tombol_cheatsheet: Button = null
+var _overlay_cheatsheet: ColorRect = null
+var _gambar_cheatsheet: TextureRect = null
+var _label_kosong_cheatsheet: Label = null
+var _pause_sebelum_cheatsheet: bool = false
 
 var _waktu_berjalan: float = 0.0
 var _intensitas_guncang: float = 0.0
@@ -244,6 +250,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	if _overlay_cheatsheet != null and _overlay_cheatsheet.visible:
+		get_tree().paused = _pause_sebelum_cheatsheet
 	_reset_tween_lengan()
 	_reset_tween_hp()
 	if _tween_hit != null and _tween_hit.is_running():
@@ -282,6 +290,11 @@ func _simpan_posisi_lengan() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _overlay_cheatsheet != null and _overlay_cheatsheet.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+			_tutup_cheatsheet()
+			get_viewport().set_input_as_handled()
+		return
 	if not aturan.bisa_terima_input():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -541,6 +554,147 @@ func _bangun_ui_tambahan() -> void:
 	_baris_pasif.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_baris_pasif.visible = false
 	seksi_inventory.add_child(_baris_pasif)
+
+	_bangun_tombol_dan_modal_cheatsheet()
+
+
+func _bangun_tombol_dan_modal_cheatsheet() -> void:
+	var baris_bawah_hp := HBoxContainer.new()
+	baris_bawah_hp.name = "CheatSheetButtonRow"
+	baris_bawah_hp.alignment = BoxContainer.ALIGNMENT_BEGIN
+	panel_pemain.add_child(baris_bawah_hp)
+
+	var gaya_btn_normal := _gaya_v4("tombol_modal_biasa_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
+	var gaya_btn_hover := _gaya_v4("tombol_modal_hover_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
+	var gaya_btn_tekan := _gaya_v4("tombol_modal_tekan_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
+
+	_tombol_cheatsheet = Button.new()
+	_tombol_cheatsheet.name = "CheatSheetButton"
+	_tombol_cheatsheet.text = tr("MATCHUPS")
+	_tombol_cheatsheet.custom_minimum_size = Vector2(96, 22)
+	_tombol_cheatsheet.focus_mode = Control.FOCUS_NONE
+	_tombol_cheatsheet.process_mode = Node.PROCESS_MODE_ALWAYS
+	_tombol_cheatsheet.add_theme_font_override("font", PIXEL_FONT)
+	_tombol_cheatsheet.add_theme_font_size_override("font_size", 10)
+	_tombol_cheatsheet.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	_tombol_cheatsheet.add_theme_color_override("font_hover_color", Color.WHITE)
+	_tombol_cheatsheet.add_theme_stylebox_override("normal", gaya_btn_normal)
+	_tombol_cheatsheet.add_theme_stylebox_override("hover", gaya_btn_hover)
+	_tombol_cheatsheet.add_theme_stylebox_override("pressed", gaya_btn_tekan)
+	_tombol_cheatsheet.pressed.connect(_toggle_cheatsheet)
+	baris_bawah_hp.add_child(_tombol_cheatsheet)
+
+	_overlay_cheatsheet = ColorRect.new()
+	_overlay_cheatsheet.name = "CheatSheetOverlay"
+	_overlay_cheatsheet.visible = false
+	_overlay_cheatsheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_overlay_cheatsheet.color = Color(0.03, 0.02, 0.04, 0.78)
+	_overlay_cheatsheet.mouse_filter = Control.MOUSE_FILTER_STOP
+	_overlay_cheatsheet.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+	_overlay_cheatsheet.focus_mode = Control.FOCUS_ALL
+	_overlay_cheatsheet.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_tutup_cheatsheet()
+		elif ev is InputEventKey and ev.pressed and not ev.echo and ev.keycode == KEY_ESCAPE:
+			_tutup_cheatsheet()
+			_overlay_cheatsheet.accept_event()
+	)
+	add_child(_overlay_cheatsheet)
+
+	_gambar_cheatsheet = TextureRect.new()
+	_gambar_cheatsheet.name = "CheatSheetPicture"
+	_gambar_cheatsheet.texture = cheat_sheet_texture
+	_gambar_cheatsheet.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_gambar_cheatsheet.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_gambar_cheatsheet.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_gambar_cheatsheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gambar_cheatsheet.anchor_left = 0.15
+	_gambar_cheatsheet.anchor_right = 0.85
+	_gambar_cheatsheet.anchor_top = 0.12
+	_gambar_cheatsheet.anchor_bottom = 0.78
+	_gambar_cheatsheet.offset_left = 0.0
+	_gambar_cheatsheet.offset_right = 0.0
+	_gambar_cheatsheet.offset_top = 0.0
+	_gambar_cheatsheet.offset_bottom = 0.0
+	_overlay_cheatsheet.add_child(_gambar_cheatsheet)
+
+	_label_kosong_cheatsheet = Label.new()
+	_label_kosong_cheatsheet.name = "CheatSheetMissingLabel"
+	_label_kosong_cheatsheet.visible = false
+	_label_kosong_cheatsheet.text = tr("NO CHEAT SHEET TEXTURE ASSIGNED")
+	_label_kosong_cheatsheet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label_kosong_cheatsheet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_label_kosong_cheatsheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_kosong_cheatsheet.anchor_left = 0.5
+	_label_kosong_cheatsheet.anchor_right = 0.5
+	_label_kosong_cheatsheet.anchor_top = 0.5
+	_label_kosong_cheatsheet.anchor_bottom = 0.5
+	_label_kosong_cheatsheet.offset_left = -260.0
+	_label_kosong_cheatsheet.offset_right = 260.0
+	_label_kosong_cheatsheet.offset_top = -30.0
+	_label_kosong_cheatsheet.offset_bottom = 30.0
+	_label_kosong_cheatsheet.add_theme_font_override("font", PIXEL_FONT)
+	_label_kosong_cheatsheet.add_theme_font_size_override("font_size", 14)
+	_label_kosong_cheatsheet.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	_overlay_cheatsheet.add_child(_label_kosong_cheatsheet)
+
+	var tombol_tutup := Button.new()
+	tombol_tutup.text = tr("CLOSE  (ESC)")
+	tombol_tutup.custom_minimum_size = Vector2(180, 36)
+	tombol_tutup.anchor_left = 0.5
+	tombol_tutup.anchor_right = 0.5
+	tombol_tutup.anchor_top = 0.82
+	tombol_tutup.anchor_bottom = 0.82
+	tombol_tutup.offset_left = -90.0
+	tombol_tutup.offset_right = 90.0
+	tombol_tutup.offset_top = 0.0
+	tombol_tutup.offset_bottom = 36.0
+	tombol_tutup.add_theme_font_override("font", PIXEL_FONT)
+	tombol_tutup.add_theme_font_size_override("font_size", 14)
+	tombol_tutup.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+	tombol_tutup.add_theme_stylebox_override("normal", gaya_btn_normal)
+	tombol_tutup.add_theme_stylebox_override("hover", gaya_btn_hover)
+	tombol_tutup.add_theme_stylebox_override("pressed", gaya_btn_tekan)
+	tombol_tutup.pressed.connect(_tutup_cheatsheet)
+	_overlay_cheatsheet.add_child(tombol_tutup)
+
+
+func _toggle_cheatsheet() -> void:
+	if _overlay_cheatsheet == null:
+		return
+	if _overlay_cheatsheet.visible:
+		_tutup_cheatsheet()
+	else:
+		_buka_cheatsheet()
+
+
+func _buka_cheatsheet() -> void:
+	if _overlay_cheatsheet == null or _overlay_cheatsheet.visible:
+		return
+	if cheat_sheet_texture == null and ResourceLoader.exists("res://Assets/ui/STAROFDAVID.jpg"):
+		cheat_sheet_texture = load("res://Assets/ui/STAROFDAVID.jpg")
+	if _gambar_cheatsheet != null:
+		_gambar_cheatsheet.texture = cheat_sheet_texture
+		_gambar_cheatsheet.visible = cheat_sheet_texture != null
+	if _label_kosong_cheatsheet != null:
+		_label_kosong_cheatsheet.visible = cheat_sheet_texture == null
+	_sembunyikan_tooltip_item()
+	_pause_sebelum_cheatsheet = get_tree().paused
+	_overlay_cheatsheet.visible = true
+	_overlay_cheatsheet.grab_focus()
+	get_tree().paused = true
+	print(
+		"Cheat sheet opened | tex:", cheat_sheet_texture,
+		" size:", cheat_sheet_texture.get_size() if cheat_sheet_texture else Vector2.ZERO,
+		" rect:", _gambar_cheatsheet.get_global_rect() if _gambar_cheatsheet else Rect2()
+	)
+
+
+func _tutup_cheatsheet() -> void:
+	if _overlay_cheatsheet == null or not _overlay_cheatsheet.visible:
+		return
+	_overlay_cheatsheet.visible = false
+	get_tree().paused = _pause_sebelum_cheatsheet
 
 
 func _bangun_slot_inventory() -> void:
@@ -1515,6 +1669,7 @@ func _selesaikan_hasil_ronde() -> void:
 
 
 func _akhiri_pertandingan(menang: bool) -> void:
+	_tutup_cheatsheet()
 	aturan.fase = CombatRules.Fase.SELESAI
 	aturan.pemain_menang = menang
 	if menang and GameState.id_lawan_aktif != "":

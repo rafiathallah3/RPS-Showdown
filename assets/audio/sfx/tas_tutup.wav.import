@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dct8sjh681k6l"
-path="res://.godot/imported/tas_tutup.wav-418f7079735c347ec1884416803d1027.sample"
+path="res://.godot/imported/tas_tutup.wav-b6c7cfe1768baf638ca631841e77cc59.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/tas_tutup.wav"
-dest_files=["res://.godot/imported/tas_tutup.wav-418f7079735c347ec1884416803d1027.sample"]
+source_file="res://Assets/audio/sfx/tas_tutup.wav"
+dest_files=["res://.godot/imported/tas_tutup.wav-b6c7cfe1768baf638ca631841e77cc59.sample"]
 
 [params]
 

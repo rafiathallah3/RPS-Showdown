@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://b25rmk624c43j"
-path="res://.godot/imported/duel_hitung_tik.wav-b851059efba3dad3902b154f0d4e1738.sample"
+path="res://.godot/imported/duel_hitung_tik.wav-90cd1daf36401d99bb737881c7a607cf.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_hitung_tik.wav"
-dest_files=["res://.godot/imported/duel_hitung_tik.wav-b851059efba3dad3902b154f0d4e1738.sample"]
+source_file="res://Assets/audio/sfx/duel_hitung_tik.wav"
+dest_files=["res://.godot/imported/duel_hitung_tik.wav-90cd1daf36401d99bb737881c7a607cf.sample"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://obvtuyylpsaa"
-path="res://.godot/imported/deus_sheet.png-641fddfc9f37dda6243d490768255212.ctex"
+path="res://.godot/imported/deus_sheet.png-138742602870e525341c8ef17373699a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/overworld/deus_sheet.png"
-dest_files=["res://.godot/imported/deus_sheet.png-641fddfc9f37dda6243d490768255212.ctex"]
+source_file="res://Assets/sprites/characters/overworld/deus_sheet.png"
+dest_files=["res://.godot/imported/deus_sheet.png-138742602870e525341c8ef17373699a.ctex"]
 
 [params]
 
