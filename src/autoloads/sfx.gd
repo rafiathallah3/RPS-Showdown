@@ -103,13 +103,14 @@ func _saat_tombol_dihover(b: BaseButton) -> void:
 		return
 	mainkan("ui_hover", 0.0, 0.04)
 
-
 func _saat_tombol_ditekan(b: BaseButton) -> void:
-	var frame := Engine.get_process_frames()
-	await get_tree().process_frame
-	if _frame_bunyi_khusus >= frame:   # script game sudah memutar bunyi khususnya sendiri
+	if not is_instance_valid(b):
 		return
 	var teks: String = (str(b.name) + " " + (b.text if b is Button else "")).to_lower()
+	var frame := Engine.get_process_frames()
+	await get_tree().process_frame
+	if _frame_bunyi_khusus >= frame:   
+		return
 	for k in KATA_BATAL:
 		if k in teks:
 			mainkan("ui_batal"); return
@@ -117,7 +118,6 @@ func _saat_tombol_ditekan(b: BaseButton) -> void:
 		if teks.split(" ").has(k) or (" " in k and k in teks):
 			mainkan("ui_konfirmasi"); return
 	mainkan("ui_klik", 0.0, 0.05)
-
 
 func _saat_tas_tampil_berubah(n: CanvasItem) -> void:
 	var tadinya_terbuka: bool = n.get_meta("sfx_terbuka", false)
