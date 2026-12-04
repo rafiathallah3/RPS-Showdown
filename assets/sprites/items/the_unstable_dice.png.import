@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6br42dp4ti7x"
-path="res://.godot/imported/the_unstable_dice.png-95b048fabaff68c6583f2f136fac633b.ctex"
+path="res://.godot/imported/the_unstable_dice.png-52a5a7bd25bc372629c9b3a27f19b3b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/the_unstable_dice.png"
-dest_files=["res://.godot/imported/the_unstable_dice.png-95b048fabaff68c6583f2f136fac633b.ctex"]
+source_file="res://Assets/sprites/items/the_unstable_dice.png"
+dest_files=["res://.godot/imported/the_unstable_dice.png-52a5a7bd25bc372629c9b3a27f19b3b9.ctex"]
 
 [params]
 

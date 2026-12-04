@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bwa4jl7m3ht8i"
-path="res://.godot/imported/tas_buka.wav-190bf59689f93927637cb6246beeba28.sample"
+path="res://.godot/imported/tas_buka.wav-7d39187f75e033eceaa2495ae4bb7dc8.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/tas_buka.wav"
-dest_files=["res://.godot/imported/tas_buka.wav-190bf59689f93927637cb6246beeba28.sample"]
+source_file="res://Assets/audio/sfx/tas_buka.wav"
+dest_files=["res://.godot/imported/tas_buka.wav-7d39187f75e033eceaa2495ae4bb7dc8.sample"]
 
 [params]
 

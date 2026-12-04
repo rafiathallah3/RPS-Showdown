@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://j86r1uioguhw"
-path="res://.godot/imported/IMAN_Ghossan2.png-5d7ec1a5e5c971c8591bf8b950916edc.ctex"
+path="res://.godot/imported/IMAN_Ghossan2.png-b9b1e262ffcb9bd30647e844d1928c35.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/portraits/IMAN_Ghossan2.png"
-dest_files=["res://.godot/imported/IMAN_Ghossan2.png-5d7ec1a5e5c971c8591bf8b950916edc.ctex"]
+source_file="res://Assets/sprites/characters/portraits/IMAN_Ghossan2.png"
+dest_files=["res://.godot/imported/IMAN_Ghossan2.png-b9b1e262ffcb9bd30647e844d1928c35.ctex"]
 
 [params]
 

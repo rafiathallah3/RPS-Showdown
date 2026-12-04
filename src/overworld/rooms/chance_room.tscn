@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://3yodnmjsju2e"]
 
 [ext_resource type="PackedScene" uid="uid://dnleu522s1x3r" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
-[ext_resource type="Script" path="res://src/overworld/interactables/chance_crystal.gd" id="2_lucky"]
+[ext_resource type="Script" uid="uid://cqwbvps4d2x5c" path="res://src/overworld/interactables/chance_crystal.gd" id="2_lucky"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_bhunq"]
 radius = 65.03076

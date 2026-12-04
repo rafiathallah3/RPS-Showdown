@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fx72xbx7w88t"
-path="res://.godot/imported/sinar_sheet.png-649707cfe0232fec7e4c80061dd4c84f.ctex"
+path="res://.godot/imported/sinar_sheet.png-39a7f0fde985f32ba544d9e4ac092c53.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/notif_karakter/sinar_sheet.png"
-dest_files=["res://.godot/imported/sinar_sheet.png-649707cfe0232fec7e4c80061dd4c84f.ctex"]
+source_file="res://Assets/ui/notif_karakter/sinar_sheet.png"
+dest_files=["res://.godot/imported/sinar_sheet.png-39a7f0fde985f32ba544d9e4ac092c53.ctex"]
 
 [params]
 

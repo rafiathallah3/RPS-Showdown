@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dxtx5fyjsn0mw"
-path="res://.godot/imported/node_hidden.png-27fc5b384c9baa24be57c9f14edf4752.ctex"
+path="res://.godot/imported/node_hidden.png-b53c079623e803f905e136db9c885db9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/map/node_hidden.png"
-dest_files=["res://.godot/imported/node_hidden.png-27fc5b384c9baa24be57c9f14edf4752.ctex"]
+source_file="res://Assets/ui/map/node_hidden.png"
+dest_files=["res://.godot/imported/node_hidden.png-b53c079623e803f905e136db9c885db9.ctex"]
 
 [params]
 

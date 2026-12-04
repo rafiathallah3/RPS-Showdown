@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://cuf3plwg154oa"
-path="res://.godot/imported/duel_menang.wav-8cf5c9276094f3f4652836ab53b630e1.sample"
+path="res://.godot/imported/duel_menang.wav-d1193dbd844a93cdb48cae7c368a50e8.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_menang.wav"
-dest_files=["res://.godot/imported/duel_menang.wav-8cf5c9276094f3f4652836ab53b630e1.sample"]
+source_file="res://Assets/audio/sfx/duel_menang.wav"
+dest_files=["res://.godot/imported/duel_menang.wav-d1193dbd844a93cdb48cae7c368a50e8.sample"]
 
 [params]
 

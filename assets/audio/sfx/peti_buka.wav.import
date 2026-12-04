@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bophi2d5icr1h"
-path="res://.godot/imported/peti_buka.wav-08f5aa8512bd7fb8586b29d733b7aa1e.sample"
+path="res://.godot/imported/peti_buka.wav-bce8e6a483c47419ce7ee8a07f9573e7.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/peti_buka.wav"
-dest_files=["res://.godot/imported/peti_buka.wav-08f5aa8512bd7fb8586b29d733b7aa1e.sample"]
+source_file="res://Assets/audio/sfx/peti_buka.wav"
+dest_files=["res://.godot/imported/peti_buka.wav-bce8e6a483c47419ce7ee8a07f9573e7.sample"]
 
 [params]
 

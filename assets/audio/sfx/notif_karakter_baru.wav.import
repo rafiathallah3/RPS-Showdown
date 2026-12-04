@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://4t0a8oa8aiv7"
-path="res://.godot/imported/notif_karakter_baru.wav-c79e7c77b81c1ed4551ca12146963fb1.sample"
+path="res://.godot/imported/notif_karakter_baru.wav-9f5e354e79a276c34e090473dde448ba.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/notif_karakter_baru.wav"
-dest_files=["res://.godot/imported/notif_karakter_baru.wav-c79e7c77b81c1ed4551ca12146963fb1.sample"]
+source_file="res://Assets/audio/sfx/notif_karakter_baru.wav"
+dest_files=["res://.godot/imported/notif_karakter_baru.wav-9f5e354e79a276c34e090473dde448ba.sample"]
 
 [params]
 

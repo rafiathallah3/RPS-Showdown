@@ -1,85 +1,370 @@
-extends "res://src/overworld/interactables/lucky_block.gd"
-## Kristal di ruang Chance. Logika event memakai lucky_block.gd milik Farrell (file itu tidak diubah):
-## tekan E -> kristal retak & pecah -> satu event acak dari daftar lucky block
-## (kick / kembali ke peta / ambush battle), ditambah satu event "item": kristal menjatuhkan item acak.
-## Kalung Malik hanya bisa keluar lewat event item, lewat GameState.undi_kalung_malik() (langka, maks sekali per run).
+extends Area2D
+## Crystal in the Chance room (standalone: lucky_block.gd is no longer needed).
+## Press E -> shows "Something Happenss..." dialog -> crystal cracks & shatters ->
+## ONE event happens based on "chance" weights (or forced via DEBUG_FORCE_EVENT_ID).
 
 const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
 const SHEET_IDLE: Texture2D = preload("res://assets/sprites/chance/kristal_idle_sheet.png")
 const SHEET_PECAH: Texture2D = preload("res://assets/sprites/chance/kristal_pecah_sheet.png")
 const ALAS: Texture2D = preload("res://assets/sprites/chance/alas.png")
+const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
+
+## Ganti path ini ke file .jpg jumpscare kamu.
+const JUMPSCARE_JPG_PATH: String = "res://assets/ui/WOMBAT.jpg"
+const JUMPSCARE_DURATION: float = 1.8
+const ITEM_PICKUP_FALLBACK_DELAY: float = 6.0
+
+## Set ke "" untuk RNG normal pakai "chance".
+## Untuk testing/debugging satu event tertentu: isi "kick", "back_to_map", "battle", atau "item".
+const DEBUG_FORCE_EVENT_ID: String = "kick"
+
 const DIR_ITEM: String = "res://data/items/"
 const SKALA: float = 2.0
 const DURASI_IDLE: Array[float] = [0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16, 0.16]
 const DURASI_PECAH: Array[float] = [0.12, 0.12, 0.14, 0.06, 0.07, 0.07, 0.08, 0.09, 0.1]
-## Bobot event "item" (sama seperti "chance" di lucky_block.gd).
-const PELUANG_ITEM: float = 33.3
 
+const FALLBACK_EVENT_ID: String = "back_to_map"
+const PRINT_CHANCES_ON_READY: bool = true
+
+var prompt: InteractPrompt = null
+var pemain_di_area: bool = false
+var _badan_pemain: Node2D = null
+var sudah_terpicu: bool = false
+
+var _durasi_pecah: float = 0.0
 var _visual: Node2D
 var _kristal: AnimatedSprite2D
+var _dialog_layer: CanvasLayer = null
+var _dialog_label: Label = null
+
+
+## Bobot peluang tiap event (pakai angka persentase/bobot sesungguhnya).
+func _ambil_daftar_event() -> Array[Dictionary]:
+	return [
+		{
+			"id": "kick",
+			"label": "JUMPSCARE!",
+			"chance": 25.0,
+		},
+		{
+			"id": "back_to_map",
+			"label": "Returned to the world map.",
+			"chance": 25.0,
+		},
+		{
+			"id": "battle",
+			"label": "AMBUSH! Turns into a battle!",
+			"chance": 25.0,
+		},
+		{
+			"id": "item",
+			"label": "The crystal drops an item!",
+			"chance": 25.0,
+		},
+	]
 
 
 func _ready() -> void:
-	var kotak_lama := get_node_or_null("ColorRect")   # blok pink placeholder lama
-	if kotak_lama:
-		kotak_lama.visible = false
+	for nama in ["ColorRect", "InteractPrompt"]:
+		var lama := get_node_or_null(nama) as CanvasItem
+		if lama != null:
+			lama.visible = false
+
 	_buat_visual()
-	# event berjalan tepat setelah animasi pecah selesai
-	var total_pecah: float = 0.0
+	_siapkan_dialog_event()
+
 	for d in DURASI_PECAH:
-		total_pecah += d
-	event_delay = total_pecah
-	super()
+		_durasi_pecah += d
+
+	prompt = InteractPrompt.new()
+	prompt.target = self
+	add_child(prompt)
+
+	body_entered.connect(_saat_badan_masuk)
+	body_exited.connect(_saat_badan_keluar)
+
+	if PRINT_CHANCES_ON_READY:
+		_cetak_semua_peluang()
 
 
-## Daftar event lucky block + event item milik kristal.
-func _ambil_daftar_event() -> Array[Dictionary]:
-	var daftar: Array[Dictionary] = super()
-	daftar.append({
-		"id": "item",
-		"label": "The crystal drops an item!",
-		"chance": PELUANG_ITEM,
-	})
-	return daftar
+func _cetak_semua_peluang() -> void:
+	var daftar := _ambil_daftar_event()
+	var total: float = 0.0
+	for ev in daftar:
+		total += maxf(float(ev.get("chance", 0.0)), 0.0)
+
+	print("[ChanceCrystal] Force ID: '%s' | Total weight: %.1f" % [DEBUG_FORCE_EVENT_ID, total])
+	for ev in daftar:
+		var bobot: float = maxf(float(ev.get("chance", 0.0)), 0.0)
+		var persen: float = (bobot / total * 100.0) if total > 0.0 else (100.0 / maxf(float(daftar.size()), 1.0))
+		print("  - %s: weight %.1f (%.1f%%) | %s" % [
+			str(ev.get("id", "")),
+			bobot,
+			persen,
+			str(ev.get("label", "")),
+		])
+
+
+func _ambil_pemain() -> Node2D:
+	if is_instance_valid(_badan_pemain):
+		return _badan_pemain
+	var di_group := get_tree().get_first_node_in_group("player")
+	if di_group is Node2D:
+		_badan_pemain = di_group
+		return _badan_pemain
+	if get_parent() != null:
+		var pemain_parent := get_parent().find_child("*player*", true, false)
+		if pemain_parent is Node2D:
+			_badan_pemain = pemain_parent
+			return _badan_pemain
+	return null
+
+
+func _set_gerakan_pemain(bisa_jalan: bool) -> void:
+	var pemain := _ambil_pemain()
+	if pemain == null:
+		return
+	if "boleh_bergerak" in pemain:
+		pemain.set("boleh_bergerak", bisa_jalan)
+	if "can_move" in pemain:
+		pemain.set("can_move", bisa_jalan)
+
+
+func _siapkan_dialog_event() -> void:
+	_dialog_layer = CanvasLayer.new()
+	_dialog_layer.name = "ChanceDialogLayer"
+	_dialog_layer.layer = 25
+	_dialog_layer.visible = false
+	add_child(_dialog_layer)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	panel.offset_left = -220.0
+	panel.offset_right = 220.0
+	panel.offset_top = -110.0
+	panel.offset_bottom = -48.0
+
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#261f1b")
+	sb.border_color = Color("#c4b392")
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 18
+	sb.content_margin_right = 18
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
+	panel.add_theme_stylebox_override("panel", sb)
+
+	_dialog_label = Label.new()
+	_dialog_label.add_theme_font_override("font", PIXEL_FONT)
+	_dialog_label.add_theme_font_size_override("font_size", 16)
+	_dialog_label.add_theme_color_override("font_color", Color("#f2e6cf"))
+	_dialog_label.add_theme_color_override("font_shadow_color", Color("#0f0d0c"))
+	_dialog_label.add_theme_constant_override("shadow_offset_x", 2)
+	_dialog_label.add_theme_constant_override("shadow_offset_y", 2)
+	_dialog_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_dialog_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel.add_child(_dialog_label)
+
+	_dialog_layer.add_child(panel)
+
+
+func _tampilkan_dialog(teks: String) -> void:
+	if _dialog_layer != null and _dialog_label != null:
+		_dialog_label.text = teks
+		_dialog_layer.visible = true
+
+
+func _sembunyikan_dialog() -> void:
+	if _dialog_layer != null:
+		_dialog_layer.visible = false
+
+
+func _saat_badan_masuk(badan: Node2D) -> void:
+	if sudah_terpicu:
+		return
+	if badan.is_in_group("player"):
+		pemain_di_area = true
+		_badan_pemain = badan
+		if prompt != null:
+			prompt.tampilkan("Interact")
+
+
+func _saat_badan_keluar(badan: Node2D) -> void:
+	if badan == _badan_pemain:
+		pemain_di_area = false
+		_badan_pemain = null
+		if prompt != null:
+			prompt.sembunyikan()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not sudah_terpicu and pemain_di_area and event.is_action_pressed("interact"):
+		get_viewport().set_input_as_handled()
+		picu_lucky_block()
 
 
 func picu_lucky_block() -> void:
 	if sudah_terpicu:
 		return
+	sudah_terpicu = true
+	pemain_di_area = false
+	if prompt != null:
+		prompt.sembunyikan()
+	set_deferred("monitoring", false)
+	_set_gerakan_pemain(false)
+
+	_tampilkan_dialog("Something Happenss...")
+
 	_kristal.play("pecah")
 	Sfx.mainkan("kristal_retak")
-	super()
+
+	var terpilih: Dictionary = _pilih_event_acak()
+	var id_terpilih: String = str(terpilih.get("id", FALLBACK_EVENT_ID))
+	print("[ChanceCrystal] Result '%s': %s" % [id_terpilih, str(terpilih.get("label", ""))])
+
+	await get_tree().create_timer(_durasi_pecah, false).timeout
+	if not is_inside_tree():
+		return
+
+	_jalankan_event(id_terpilih)
+
+
+## Memilih event berdasarkan "chance" (atau paksa lewat DEBUG_FORCE_EVENT_ID saat debug).
+func _pilih_event_acak() -> Dictionary:
+	var daftar_event: Array[Dictionary] = _ambil_daftar_event()
+	if daftar_event.is_empty():
+		return {"id": FALLBACK_EVENT_ID, "label": "Nothing special happens.", "chance": 0.0}
+
+	if DEBUG_FORCE_EVENT_ID != "":
+		for ev in daftar_event:
+			if str(ev.get("id", "")) == DEBUG_FORCE_EVENT_ID:
+				return ev
+
+	var total_bobot: float = 0.0
+	for ev in daftar_event:
+		total_bobot += maxf(float(ev.get("chance", 0.0)), 0.0)
+
+	if total_bobot <= 0.0:
+		return daftar_event.pick_random()
+
+	var roll: float = randf() * total_bobot
+	var kumulatif: float = 0.0
+	for ev in daftar_event:
+		var bobot: float = maxf(float(ev.get("chance", 0.0)), 0.0)
+		if bobot <= 0.0:
+			continue
+		kumulatif += bobot
+		if roll <= kumulatif:
+			return ev
+
+	return daftar_event[daftar_event.size() - 1]
 
 
 func _jalankan_event(id_event: String) -> void:
 	_kristal.visible = false
 	Sfx.mainkan("kristal_pecah")
-	if id_event == "item":
-		_jatuhkan_item()
+
+	match id_event:
+		"kick":
+			_tampilkan_jumpscare_lalu_keluar()
+
+		"back_to_map":
+			_set_gerakan_pemain(true)
+			_sembunyikan_dialog()
+			GameState.selesai_kejadian()
+
+		"battle":
+			_sembunyikan_dialog()
+			var id_pertarungan: String = GameState.id_lawan_aktif
+			if id_pertarungan == "":
+				id_pertarungan = "node_%d" % GameState.node_saat_ini
+			var pemain := _ambil_pemain()
+			var pos_kembali: Vector2 = pemain.global_position if pemain != null else Vector2.ZERO
+			GameState.mulai_pertarungan(id_pertarungan, "Lucky Block Ambush", pos_kembali)
+
+		"item":
+			_jatuhkan_item()
+
+		_:
+			_set_gerakan_pemain(true)
+			_sembunyikan_dialog()
+			GameState.selesai_kejadian()
+
+
+func _tampilkan_jumpscare_lalu_keluar() -> void:
+	_sembunyikan_dialog()
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	get_tree().root.add_child(layer)
+
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(bg)
+
+	if ResourceLoader.exists(JUMPSCARE_JPG_PATH):
+		var tex: Texture2D = load(JUMPSCARE_JPG_PATH)
+		if tex != null:
+			var img_rect := TextureRect.new()
+			img_rect.texture = tex
+			img_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			img_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			img_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+			layer.add_child(img_rect)
 	else:
-		super(id_event)
+		push_warning("[ChanceCrystal] Jumpscare image not found: " + JUMPSCARE_JPG_PATH)
+
+	await get_tree().create_timer(JUMPSCARE_DURATION, true).timeout
+	get_tree().quit()
 
 
 func _jatuhkan_item() -> void:
-	# lucky block membekukan pemain saat event dipicu; untuk item pemain harus bisa berjalan mengambilnya
-	if is_instance_valid(_badan_pemain) and "boleh_bergerak" in _badan_pemain:
-		_badan_pemain.set("boleh_bergerak", true)
+	# Buka kunci gerak pemain langsung dan pastikan tetap aktif selama mengambil item.
+	_set_gerakan_pemain(true)
+
 	var item := _pilih_item()
 	if item == null:
-		await get_tree().create_timer(1.0, false).timeout
-		GameState.selesai_kejadian()
+		_sembunyikan_dialog()
+		await get_tree().create_timer(0.8, false).timeout
+		if is_inside_tree():
+			_set_gerakan_pemain(true)
+			GameState.selesai_kejadian()
 		return
+
 	var item_dunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
 	item_dunia.item_data = item
 	get_parent().add_child(item_dunia)
 	var tujuan := global_position + Vector2(randf_range(-50, 50), 56)
 	item_dunia.luncurkan_dari_peti(global_position + Vector2(0, -60), tujuan, 48.0, 0.45)
-	await GameState.inventory_berubah
-	await get_tree().create_timer(0.9, false).timeout
-	GameState.selesai_kejadian()
+
+	# Tunggu item diambil ATAU fallback timer habis, lalu kembalikan ke peta.
+	var selesai_diambil: bool = false
+	var cb := func(_arg: Variant = null) -> void:
+		selesai_diambil = true
+	if not GameState.inventory_berubah.is_connected(cb):
+		GameState.inventory_berubah.connect(cb)
+
+	var waktu_tunggu: float = 0.0
+	while is_inside_tree() and not selesai_diambil and waktu_tunggu < ITEM_PICKUP_FALLBACK_DELAY:
+		_set_gerakan_pemain(true)
+		var dt: float = get_process_delta_time()
+		await get_tree().process_frame
+		waktu_tunggu += dt
+
+	if GameState.inventory_berubah.is_connected(cb):
+		GameState.inventory_berubah.disconnect(cb)
+
+	if is_inside_tree():
+		await get_tree().create_timer(0.6, false).timeout
+	_set_gerakan_pemain(true)
+	_sembunyikan_dialog()
+	if is_inside_tree():
+		GameState.selesai_kejadian()
 
 
-## Item acak dari data/items. Kalung Malik hanya lewat undian khusus (langka, sekali per run).
+## Random item from data/items. The Malik necklace only comes from its own rare draw (once per run).
 func _pilih_item() -> ItemData:
 	var kalung := GameState.undi_kalung_malik()
 	if kalung != null:
@@ -96,7 +381,6 @@ func _pilih_item() -> ItemData:
 
 
 func _buat_visual() -> void:
-	# node ini di-scale di scene; visual dibuat di skala dunia supaya piksel tetap 2x2
 	_visual = Node2D.new()
 	_visual.scale = Vector2(1.0 / scale.x, 1.0 / scale.y)
 	add_child(_visual)
@@ -107,7 +391,7 @@ func _buat_visual() -> void:
 	alas.position = Vector2(-18, -14) * SKALA
 	alas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_visual.add_child(alas)
-	var badan := StaticBody2D.new()          # alas padat, pemain tidak bisa menembus
+	var badan := StaticBody2D.new()
 	var bentuk := CollisionShape2D.new()
 	var kotak := RectangleShape2D.new()
 	kotak.size = Vector2(32, 10) * SKALA
@@ -132,7 +416,7 @@ func _buat_visual() -> void:
 	_kristal = AnimatedSprite2D.new()
 	_kristal.sprite_frames = sf
 	_kristal.scale = Vector2(SKALA, SKALA)
-	_kristal.position = Vector2(0, -30) * SKALA    # pusat kristal di atas alas
+	_kristal.position = Vector2(0, -30) * SKALA
 	_kristal.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_visual.add_child(_kristal)
 	_kristal.play("idle")

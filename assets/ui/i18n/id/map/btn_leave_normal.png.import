@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2tpn4vbhr4s7"
-path="res://.godot/imported/btn_leave_normal.png-6cd4ad34692290d757c397fc44c5cd39.ctex"
+path="res://.godot/imported/btn_leave_normal.png-060fc4e97811258559f7b71d9b3e2da7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/i18n/id/map/btn_leave_normal.png"
-dest_files=["res://.godot/imported/btn_leave_normal.png-6cd4ad34692290d757c397fc44c5cd39.ctex"]
+source_file="res://Assets/ui/i18n/id/map/btn_leave_normal.png"
+dest_files=["res://.godot/imported/btn_leave_normal.png-060fc4e97811258559f7b71d9b3e2da7.ctex"]
 
 [params]
 
