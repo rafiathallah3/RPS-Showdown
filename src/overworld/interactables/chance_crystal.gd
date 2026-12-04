@@ -1,6 +1,6 @@
 extends Area2D
 ## Crystal in the Chance room (standalone: lucky_block.gd is no longer needed).
-## Press E -> shows "Something Happenss..." dialog -> crystal cracks & shatters ->
+## Press E -> shows "Something Happenss..." dialog for 1.5s -> crystal cracks & shatters ->
 ## ONE event happens based on "chance" weights (or forced via DEBUG_FORCE_EVENT_ID).
 
 const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
@@ -9,14 +9,16 @@ const SHEET_PECAH: Texture2D = preload("res://assets/sprites/chance/kristal_peca
 const ALAS: Texture2D = preload("res://assets/sprites/chance/alas.png")
 const PIXEL_FONT: FontFile = preload("res://assets/ui/main_menu/pixel_font_x3.fnt")
 
-## Ganti path ini ke file .jpg jumpscare kamu.
+## Ganti path ini ke file .jpg jumpscare dan .ogg audio jumpscare kamu.
 const JUMPSCARE_JPG_PATH: String = "res://assets/ui/WOMBAT.jpg"
+const JUMPSCARE_OGG_PATH: String = "res://assets/ui/placeHolder.ogg"
 const JUMPSCARE_DURATION: float = 1.8
+const DIALOG_DURATION: float = 1.5
 const ITEM_PICKUP_FALLBACK_DELAY: float = 6.0
 
 ## Set ke "" untuk RNG normal pakai "chance".
 ## Untuk testing/debugging satu event tertentu: isi "kick", "back_to_map", "battle", atau "item".
-const DEBUG_FORCE_EVENT_ID: String = "kick"
+const DEBUG_FORCE_EVENT_ID: String = ""
 
 const DIR_ITEM: String = "res://data/items/"
 const SKALA: float = 2.0
@@ -36,6 +38,7 @@ var _visual: Node2D
 var _kristal: AnimatedSprite2D
 var _dialog_layer: CanvasLayer = null
 var _dialog_label: Label = null
+var _dialog_token: int = 0
 
 
 ## Bobot peluang tiap event (pakai angka persentase/bobot sesungguhnya).
@@ -170,13 +173,21 @@ func _siapkan_dialog_event() -> void:
 	_dialog_layer.add_child(panel)
 
 
-func _tampilkan_dialog(teks: String) -> void:
-	if _dialog_layer != null and _dialog_label != null:
-		_dialog_label.text = teks
-		_dialog_layer.visible = true
+func _tampilkan_dialog_sementara(teks: String, durasi: float = DIALOG_DURATION) -> void:
+	if _dialog_layer == null or _dialog_label == null:
+		return
+	_dialog_token += 1
+	var token_aktif: int = _dialog_token
+	_dialog_label.text = teks
+	_dialog_layer.visible = true
+
+	await get_tree().create_timer(durasi, false).timeout
+	if is_inside_tree() and _dialog_token == token_aktif and _dialog_layer != null:
+		_dialog_layer.visible = false
 
 
 func _sembunyikan_dialog() -> void:
+	_dialog_token += 1
 	if _dialog_layer != null:
 		_dialog_layer.visible = false
 
@@ -215,7 +226,7 @@ func picu_lucky_block() -> void:
 	set_deferred("monitoring", false)
 	_set_gerakan_pemain(false)
 
-	_tampilkan_dialog("Something Happenss...")
+	_tampilkan_dialog_sementara("Something Happenss...", DIALOG_DURATION)
 
 	_kristal.play("pecah")
 	Sfx.mainkan("kristal_retak")
@@ -268,7 +279,7 @@ func _jalankan_event(id_event: String) -> void:
 
 	match id_event:
 		"kick":
-			_tampilkan_jumpscare_lalu_keluar()
+			_tampilkan_jumpscare_lalu_ke_menu()
 
 		"back_to_map":
 			_set_gerakan_pemain(true)
@@ -293,7 +304,20 @@ func _jalankan_event(id_event: String) -> void:
 			GameState.selesai_kejadian()
 
 
-func _tampilkan_jumpscare_lalu_keluar() -> void:
+func _muat_audio_ogg(path_ogg: String) -> AudioStream:
+	if path_ogg == "":
+		return null
+	if ResourceLoader.exists(path_ogg):
+		var res := load(path_ogg)
+		if res is AudioStream:
+			return res
+	var global_path := ProjectSettings.globalize_path(path_ogg)
+	if FileAccess.file_exists(global_path):
+		return AudioStreamOggVorbis.load_from_file(global_path)
+	return null
+
+
+func _tampilkan_jumpscare_lalu_ke_menu() -> void:
 	_sembunyikan_dialog()
 	var layer := CanvasLayer.new()
 	layer.layer = 100
@@ -316,17 +340,29 @@ func _tampilkan_jumpscare_lalu_keluar() -> void:
 	else:
 		push_warning("[ChanceCrystal] Jumpscare image not found: " + JUMPSCARE_JPG_PATH)
 
+	var audio_stream := _muat_audio_ogg(JUMPSCARE_OGG_PATH)
+	var player_sfx: AudioStreamPlayer = null
+	if audio_stream != null:
+		player_sfx = AudioStreamPlayer.new()
+		player_sfx.stream = audio_stream
+		layer.add_child(player_sfx)
+		player_sfx.play()
+	else:
+		push_warning("[ChanceCrystal] Jumpscare OGG sound not found: " + JUMPSCARE_OGG_PATH)
+
 	await get_tree().create_timer(JUMPSCARE_DURATION, true).timeout
-	get_tree().quit()
+	if is_instance_valid(player_sfx):
+		player_sfx.stop()
+	if is_instance_valid(layer):
+		layer.queue_free()
+	GameState.keluar_ke_menu()
 
 
 func _jatuhkan_item() -> void:
-	# Buka kunci gerak pemain langsung dan pastikan tetap aktif selama mengambil item.
 	_set_gerakan_pemain(true)
 
 	var item := _pilih_item()
 	if item == null:
-		_sembunyikan_dialog()
 		await get_tree().create_timer(0.8, false).timeout
 		if is_inside_tree():
 			_set_gerakan_pemain(true)
@@ -339,7 +375,6 @@ func _jatuhkan_item() -> void:
 	var tujuan := global_position + Vector2(randf_range(-50, 50), 56)
 	item_dunia.luncurkan_dari_peti(global_position + Vector2(0, -60), tujuan, 48.0, 0.45)
 
-	# Tunggu item diambil ATAU fallback timer habis, lalu kembalikan ke peta.
 	var selesai_diambil: bool = false
 	var cb := func(_arg: Variant = null) -> void:
 		selesai_diambil = true
@@ -359,7 +394,6 @@ func _jatuhkan_item() -> void:
 	if is_inside_tree():
 		await get_tree().create_timer(0.6, false).timeout
 	_set_gerakan_pemain(true)
-	_sembunyikan_dialog()
 	if is_inside_tree():
 		GameState.selesai_kejadian()
 
