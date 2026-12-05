@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3n21e2jublk6"
-path="res://.godot/imported/dads_old_wristwatch_use_sheet.png-fb00d06081b461fd20e63c541ca2ee7e.ctex"
+path="res://.godot/imported/dads_old_wristwatch_use_sheet.png-2e0fecdb1c0894566c699452b620b3d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/dads_old_wristwatch_use_sheet.png"
-dest_files=["res://.godot/imported/dads_old_wristwatch_use_sheet.png-fb00d06081b461fd20e63c541ca2ee7e.ctex"]
+source_file="res://assets/sprites/items/dads_old_wristwatch_use_sheet.png"
+dest_files=["res://.godot/imported/dads_old_wristwatch_use_sheet.png-2e0fecdb1c0894566c699452b620b3d9.ctex"]
 
 [params]
 

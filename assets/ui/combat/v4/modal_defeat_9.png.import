@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cju7cctbpeqkc"
-path="res://.godot/imported/modal_defeat_9.png-9f2060518ab7a979bed9991cdc2fbaea.ctex"
+path="res://.godot/imported/modal_defeat_9.png-624c151a62606d26cd6d4b2bff8a8d9e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/modal_defeat_9.png"
-dest_files=["res://.godot/imported/modal_defeat_9.png-9f2060518ab7a979bed9991cdc2fbaea.ctex"]
+source_file="res://assets/ui/combat/v4/modal_defeat_9.png"
+dest_files=["res://.godot/imported/modal_defeat_9.png-624c151a62606d26cd6d4b2bff8a8d9e.ctex"]
 
 [params]
 

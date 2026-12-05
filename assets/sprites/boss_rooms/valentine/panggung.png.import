@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd5oen6p15240"
-path="res://.godot/imported/panggung.png-a3e1102e1cc74ec1a7f4fc3f08c249d4.ctex"
+path="res://.godot/imported/panggung.png-b1591b6f1a25229d17df97b8d6324f5a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/boss_rooms/valentine/panggung.png"
-dest_files=["res://.godot/imported/panggung.png-a3e1102e1cc74ec1a7f4fc3f08c249d4.ctex"]
+source_file="res://assets/sprites/boss_rooms/valentine/panggung.png"
+dest_files=["res://.godot/imported/panggung.png-b1591b6f1a25229d17df97b8d6324f5a.ctex"]
 
 [params]
 

@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://3seslcmlqjd7"
-path="res://.godot/imported/duel_shoot.wav-9d5c03a497c67c0f4a366247bd5bfdd7.sample"
+path="res://.godot/imported/duel_shoot.wav-c3524c8807c2bca902e089950e317d91.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/duel_shoot.wav"
-dest_files=["res://.godot/imported/duel_shoot.wav-9d5c03a497c67c0f4a366247bd5bfdd7.sample"]
+source_file="res://assets/audio/sfx/duel_shoot.wav"
+dest_files=["res://.godot/imported/duel_shoot.wav-c3524c8807c2bca902e089950e317d91.sample"]
 
 [params]
 

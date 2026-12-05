@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://con1iu325kmus"]
 
 [ext_resource type="PackedScene" uid="uid://dnleu522s1x3r" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
-[ext_resource type="Script" path="res://src/overworld/rooms/room_boss.gd" id="2_boss"]
+[ext_resource type="Script" uid="uid://dmtw71eoudnme" path="res://src/overworld/rooms/room_boss.gd" id="2_boss"]
 
-[node name="RoomBoss" instance=ExtResource("1_base")]
+[node name="RoomBoss" unique_id=2143276483 instance=ExtResource("1_base")]
 script = ExtResource("2_boss")
 room_id = "boss"
 room_title = "Boss"

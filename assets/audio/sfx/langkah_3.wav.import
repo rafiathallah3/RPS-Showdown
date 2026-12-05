@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bxles4fp1td76"
-path="res://.godot/imported/langkah_3.wav-033ae5553e7d2654af0974266bdcd85e.sample"
+path="res://.godot/imported/langkah_3.wav-5fa3d4d852be0e89d7d26657a14ed087.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/langkah_3.wav"
-dest_files=["res://.godot/imported/langkah_3.wav-033ae5553e7d2654af0974266bdcd85e.sample"]
+source_file="res://assets/audio/sfx/langkah_3.wav"
+dest_files=["res://.godot/imported/langkah_3.wav-5fa3d4d852be0e89d7d26657a14ed087.sample"]
 
 [params]
 

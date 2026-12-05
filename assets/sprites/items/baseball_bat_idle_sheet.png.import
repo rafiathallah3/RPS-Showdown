@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sk74fbvm3g1t"
-path="res://.godot/imported/baseball_bat_idle_sheet.png-533d61e9a438d5c5e7b47ca403c77f3f.ctex"
+path="res://.godot/imported/baseball_bat_idle_sheet.png-e65bf0866236a413bca49bf8f2aa529f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/baseball_bat_idle_sheet.png"
-dest_files=["res://.godot/imported/baseball_bat_idle_sheet.png-533d61e9a438d5c5e7b47ca403c77f3f.ctex"]
+source_file="res://assets/sprites/items/baseball_bat_idle_sheet.png"
+dest_files=["res://.godot/imported/baseball_bat_idle_sheet.png-e65bf0866236a413bca49bf8f2aa529f.ctex"]
 
 [params]
 

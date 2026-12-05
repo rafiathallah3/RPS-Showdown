@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci4ccxcp0hqj2"
-path="res://.godot/imported/icon_gun.png-95e00c5fa758a442a048d0eeb34a3fcc.ctex"
+path="res://.godot/imported/icon_gun.png-4c8950dd0befab4565866f7e62df14dc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/icon_gun.png"
-dest_files=["res://.godot/imported/icon_gun.png-95e00c5fa758a442a048d0eeb34a3fcc.ctex"]
+source_file="res://assets/ui/combat/icon_gun.png"
+dest_files=["res://.godot/imported/icon_gun.png-4c8950dd0befab4565866f7e62df14dc.ctex"]
 
 [params]
 

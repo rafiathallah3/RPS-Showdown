@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk7m7trbijiyx"
-path="res://.godot/imported/unread_sheet.png-8fdd41744810087d28b8ccd4e18df557.ctex"
+path="res://.godot/imported/unread_sheet.png-1625311c8d8714ed3b04fc5e182a9f33.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/lore/unread_sheet.png"
-dest_files=["res://.godot/imported/unread_sheet.png-8fdd41744810087d28b8ccd4e18df557.ctex"]
+source_file="res://assets/ui/lore/unread_sheet.png"
+dest_files=["res://.godot/imported/unread_sheet.png-1625311c8d8714ed3b04fc5e182a9f33.ctex"]
 
 [params]
 

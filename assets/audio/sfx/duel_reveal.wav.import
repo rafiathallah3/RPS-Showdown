@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://b1se66126pgnh"
-path="res://.godot/imported/duel_reveal.wav-9a50375f3843f2d2d075ab8134dcef3d.sample"
+path="res://.godot/imported/duel_reveal.wav-b95690ba4d9ecb711e43e5ce03dc7889.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/duel_reveal.wav"
-dest_files=["res://.godot/imported/duel_reveal.wav-9a50375f3843f2d2d075ab8134dcef3d.sample"]
+source_file="res://assets/audio/sfx/duel_reveal.wav"
+dest_files=["res://.godot/imported/duel_reveal.wav-b95690ba4d9ecb711e43e5ce03dc7889.sample"]
 
 [params]
 

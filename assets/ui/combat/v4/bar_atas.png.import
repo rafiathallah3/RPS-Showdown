@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkb1ieqtoqsdu"
-path="res://.godot/imported/bar_atas.png-a7f9d3c483281e83105e4bf1ef92afe2.ctex"
+path="res://.godot/imported/bar_atas.png-154411442aa245d5a5b2c203bea29e2e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/bar_atas.png"
-dest_files=["res://.godot/imported/bar_atas.png-a7f9d3c483281e83105e4bf1ef92afe2.ctex"]
+source_file="res://assets/ui/combat/v4/bar_atas.png"
+dest_files=["res://.godot/imported/bar_atas.png-154411442aa245d5a5b2c203bea29e2e.ctex"]
 
 [params]
 

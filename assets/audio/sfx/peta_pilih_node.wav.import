@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dilpt0mtrmsro"
-path="res://.godot/imported/peta_pilih_node.wav-244b0faba6d234142a1a701032a1f029.sample"
+path="res://.godot/imported/peta_pilih_node.wav-787afa44530be4b8504d15e6bd89c41b.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/peta_pilih_node.wav"
-dest_files=["res://.godot/imported/peta_pilih_node.wav-244b0faba6d234142a1a701032a1f029.sample"]
+source_file="res://assets/audio/sfx/peta_pilih_node.wav"
+dest_files=["res://.godot/imported/peta_pilih_node.wav-787afa44530be4b8504d15e6bd89c41b.sample"]
 
 [params]
 

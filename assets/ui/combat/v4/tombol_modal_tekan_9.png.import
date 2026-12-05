@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://hbc5i27lxmh5"
-path="res://.godot/imported/tombol_modal_tekan_9.png-ecaadfa71f4508d9d606308a48f45454.ctex"
+path="res://.godot/imported/tombol_modal_tekan_9.png-8b4ab83b384aa1730c8120550267eacb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/tombol_modal_tekan_9.png"
-dest_files=["res://.godot/imported/tombol_modal_tekan_9.png-ecaadfa71f4508d9d606308a48f45454.ctex"]
+source_file="res://assets/ui/combat/v4/tombol_modal_tekan_9.png"
+dest_files=["res://.godot/imported/tombol_modal_tekan_9.png-8b4ab83b384aa1730c8120550267eacb.ctex"]
 
 [params]
 
