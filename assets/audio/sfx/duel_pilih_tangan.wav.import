@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://cg5wk7nehej63"
-path="res://.godot/imported/duel_pilih_tangan.wav-49e2f48525b01fe364b49899f3c13831.sample"
+path="res://.godot/imported/duel_pilih_tangan.wav-9eab4648e8047ac70efdf70d26ae2193.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_pilih_tangan.wav"
-dest_files=["res://.godot/imported/duel_pilih_tangan.wav-49e2f48525b01fe364b49899f3c13831.sample"]
+source_file="res://Assets/audio/sfx/duel_pilih_tangan.wav"
+dest_files=["res://.godot/imported/duel_pilih_tangan.wav-9eab4648e8047ac70efdf70d26ae2193.sample"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnn7j3exm2bqc"
-path="res://.godot/imported/slot_gear_pakai.png-5d626469118ff80c5a638ecf1ca63e1f.ctex"
+path="res://.godot/imported/slot_gear_pakai.png-c1f45cfd37d82a67f0953bd2d71ae79d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/slot_gear_pakai.png"
-dest_files=["res://.godot/imported/slot_gear_pakai.png-5d626469118ff80c5a638ecf1ca63e1f.ctex"]
+source_file="res://Assets/ui/combat/v4/slot_gear_pakai.png"
+dest_files=["res://.godot/imported/slot_gear_pakai.png-c1f45cfd37d82a67f0953bd2d71ae79d.ctex"]
 
 [params]
 

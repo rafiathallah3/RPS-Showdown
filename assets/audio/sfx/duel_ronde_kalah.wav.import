@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://c7ufueb223ku2"
-path="res://.godot/imported/duel_ronde_kalah.wav-1ca728f248f478ee5319cdefbcb8fa22.sample"
+path="res://.godot/imported/duel_ronde_kalah.wav-78ca6be6c442af9207290fb7810be181.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_ronde_kalah.wav"
-dest_files=["res://.godot/imported/duel_ronde_kalah.wav-1ca728f248f478ee5319cdefbcb8fa22.sample"]
+source_file="res://Assets/audio/sfx/duel_ronde_kalah.wav"
+dest_files=["res://.godot/imported/duel_ronde_kalah.wav-78ca6be6c442af9207290fb7810be181.sample"]
 
 [params]
 

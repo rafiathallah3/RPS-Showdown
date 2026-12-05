@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b82n4am3arb6b"
-path="res://.godot/imported/timer_isi_genting.png-3700da8ab73b2ab09e80625f60fa268f.ctex"
+path="res://.godot/imported/timer_isi_genting.png-6c6c8be74c4daef0a48b06e0c4778c2e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/timer_isi_genting.png"
-dest_files=["res://.godot/imported/timer_isi_genting.png-3700da8ab73b2ab09e80625f60fa268f.ctex"]
+source_file="res://Assets/ui/combat/v4/timer_isi_genting.png"
+dest_files=["res://.godot/imported/timer_isi_genting.png-6c6c8be74c4daef0a48b06e0c4778c2e.ctex"]
 
 [params]
 

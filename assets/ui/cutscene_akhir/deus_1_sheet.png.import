@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2gv4p8ysjqr4"
-path="res://.godot/imported/deus_1_sheet.png-9399008a801c4f5061a59751d7746686.ctex"
+path="res://.godot/imported/deus_1_sheet.png-075a44800c122a57fbda7e756f14fd58.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/cutscene_akhir/deus_1_sheet.png"
-dest_files=["res://.godot/imported/deus_1_sheet.png-9399008a801c4f5061a59751d7746686.ctex"]
+source_file="res://Assets/ui/cutscene_akhir/deus_1_sheet.png"
+dest_files=["res://.godot/imported/deus_1_sheet.png-075a44800c122a57fbda7e756f14fd58.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhh5dwtmt6tk1"
-path="res://.godot/imported/adrenaline_shot.png-865e3e7466ce612542041e316190a396.ctex"
+path="res://.godot/imported/adrenaline_shot.png-f1cddd8baa4e9d4701c39f0cb6fc57d9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/adrenaline_shot.png"
-dest_files=["res://.godot/imported/adrenaline_shot.png-865e3e7466ce612542041e316190a396.ctex"]
+source_file="res://Assets/sprites/items/adrenaline_shot.png"
+dest_files=["res://.godot/imported/adrenaline_shot.png-f1cddd8baa4e9d4701c39f0cb6fc57d9.ctex"]
 
 [params]
 

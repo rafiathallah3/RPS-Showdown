@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxkiuy3aedobd"
-path="res://.godot/imported/slot_gear_hover.png-658ea27c3490b6347e3ec5252b6643b3.ctex"
+path="res://.godot/imported/slot_gear_hover.png-e14d3d8174e999762f395c7456302609.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/slot_gear_hover.png"
-dest_files=["res://.godot/imported/slot_gear_hover.png-658ea27c3490b6347e3ec5252b6643b3.ctex"]
+source_file="res://Assets/ui/combat/v4/slot_gear_hover.png"
+dest_files=["res://.godot/imported/slot_gear_hover.png-e14d3d8174e999762f395c7456302609.ctex"]
 
 [params]
 

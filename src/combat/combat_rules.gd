@@ -26,6 +26,7 @@ var base_damage: int = BASE_DAMAGE
 var hp_pemain: int = DEFAULT_MAX_HP
 var hp_lawan: int = DEFAULT_MAX_HP
 var shield_pemain: int = 0
+var shield_lawan: int = 0
 var nomor_ronde: int = 1
 var pilihan_pemain: int = -1
 var pilihan_lawan: int = -1
@@ -33,7 +34,7 @@ var pilihan_pemain_multi: Array[int] = []
 var max_pilihan_ronde: int = 1
 var pilihan_terkunci: bool = false
 
-# Buff & debuff aktif dalam duel
+# Buff & debuff aktif dalam duel (pemain)
 var damage_ganda_aktif: bool = false
 var bleed_siap: bool = false
 var stack_bleed_lawan: int = 0
@@ -52,12 +53,27 @@ var caffeinated_take_mult: float = 2.0
 var lawan_stun: bool = false
 var hp_awal_ronde_pemain: int = DEFAULT_MAX_HP
 
+# Buff & debuff aktif dalam duel (AI lawan)
+var bonus_dmg_persen_lawan: float = 0.0
+var damage_ganda_lawan_aktif: bool = false
+var ronde_kurang_dmg_pemain: int = 0
+var faktor_dmg_pemain: float = 1.0
+var stack_bleed_pemain: int = 0
+var peluang_bleed_lawan: float = 0.0
+var peluang_crit_ronde_lawan: float = 0.0
+var peluang_crit_pertarungan_lawan: float = 0.0
+var caffeinated_lawan: bool = false
+var caffeinated_lawan_deal_mult: float = 3.0
+var caffeinated_lawan_take_mult: float = 2.0
+var pemain_stun: bool = false
+var hp_awal_ronde_lawan: int = DEFAULT_MAX_HP
+
 # Prediksi AI: riwayat pilihan & hasil pemain, dipakai untuk menebak langkah berikutnya.
 var riwayat_pilihan_pemain: Array[int] = []
 var riwayat_hasil_pemain: Array[String] = []  # "menang" / "kalah" / "seri" dari sudut pandang pemain
 var peluang_ai_meleset: float = 0.25          # 25% AI sengaja asal pilih, supaya tidak terasa curang
 
-# Status efek pasif selama duel
+# Status efek pasif pemain selama duel
 var pasif_greed_egg: bool = false
 var pasif_greed_penalty: float = 0.20
 var pasif_malik_siap: bool = false
@@ -75,6 +91,24 @@ var crown_bonus_per_win: int = 1
 var crown_loss_mult: float = 2.0
 var pasif_time_machine_siap: bool = false
 
+# Status efek pasif AI lawan selama duel
+var pasif_greed_egg_lawan: bool = false
+var greed_penalty_lawan: float = 0.20
+var pasif_malik_lawan_siap: bool = false
+var pasif_geo_dash_lawan: bool = false
+var geo_dash_bonus_lawan: float = 0.25
+var geo_dash_stacks_lawan: int = 0
+var pasif_grandma_lawan_siap: bool = false
+var grandma_revive_ratio_lawan: float = 0.50
+var pasif_thorns_lawan: bool = false
+var thorns_ratio_lawan: float = 1.0
+var pasif_ordal_interval_lawan: int = 0
+var pasif_hollow_crown_lawan: bool = false
+var crown_streak_lawan: int = 0
+var crown_bonus_per_win_lawan: int = 1
+var crown_loss_mult_lawan: float = 2.0
+var pasif_time_machine_lawan_siap: bool = false
+
 var pemain_menang: bool = false
 var fase: Fase = Fase.INTRO
 
@@ -86,6 +120,7 @@ func reset_pertandingan(hp_maks: int = DEFAULT_MAX_HP, damage_dasar: int = BASE_
 	hp_pemain = max_hp if hp_awal_pemain < 0 else clampi(hp_awal_pemain, 1, max_hp)
 	hp_lawan = max_hp_lawan
 	shield_pemain = 0
+	shield_lawan = 0
 	nomor_ronde = 1
 	pilihan_pemain = -1
 	pilihan_lawan = -1
@@ -113,7 +148,22 @@ func reset_pertandingan(hp_maks: int = DEFAULT_MAX_HP, damage_dasar: int = BASE_
 	lawan_stun = false
 	hp_awal_ronde_pemain = hp_pemain
 
+	bonus_dmg_persen_lawan = 0.0
+	damage_ganda_lawan_aktif = false
+	ronde_kurang_dmg_pemain = 0
+	faktor_dmg_pemain = 1.0
+	stack_bleed_pemain = 0
+	peluang_bleed_lawan = 0.0
+	peluang_crit_ronde_lawan = 0.0
+	peluang_crit_pertarungan_lawan = 0.0
+	caffeinated_lawan = false
+	caffeinated_lawan_deal_mult = 3.0
+	caffeinated_lawan_take_mult = 2.0
+	pemain_stun = false
+	hp_awal_ronde_lawan = hp_lawan
+
 	_reset_status_pasif()
+	_reset_status_pasif_lawan()
 	pemain_menang = false
 	fase = Fase.INTRO
 
@@ -137,7 +187,26 @@ func _reset_status_pasif() -> void:
 	pasif_time_machine_siap = false
 
 
-## Mendaftarkan semua item Passive yang sedang terpasang untuk duel ini.
+func _reset_status_pasif_lawan() -> void:
+	pasif_greed_egg_lawan = false
+	greed_penalty_lawan = 0.20
+	pasif_malik_lawan_siap = false
+	pasif_geo_dash_lawan = false
+	geo_dash_bonus_lawan = 0.25
+	geo_dash_stacks_lawan = 0
+	pasif_grandma_lawan_siap = false
+	grandma_revive_ratio_lawan = 0.50
+	pasif_thorns_lawan = false
+	thorns_ratio_lawan = 1.0
+	pasif_ordal_interval_lawan = 0
+	pasif_hollow_crown_lawan = false
+	crown_streak_lawan = 0
+	crown_bonus_per_win_lawan = 1
+	crown_loss_mult_lawan = 2.0
+	pasif_time_machine_lawan_siap = false
+
+
+## Mendaftarkan semua item Passive pemain untuk duel ini.
 func pasang_daftar_pasif(daftar_pasif: Array[ItemData], punya_kalung_malik: bool = false) -> void:
 	_reset_status_pasif()
 	if punya_kalung_malik:
@@ -171,6 +240,38 @@ func pasang_daftar_pasif(daftar_pasif: Array[ItemData], punya_kalung_malik: bool
 				pasif_time_machine_siap = true
 
 
+## Mendaftarkan 1-3 item Passive AI lawan untuk duel ini.
+func pasang_daftar_pasif_lawan(daftar_pasif: Array[ItemData]) -> void:
+	_reset_status_pasif_lawan()
+	for item: ItemData in daftar_pasif:
+		if item == null or item.effect == null:
+			continue
+		var ef: ItemEffect = item.effect
+		match ef.effect_type:
+			ItemEffect.EffectType.GREED_EGG:
+				pasif_greed_egg_lawan = true
+				greed_penalty_lawan = ef.value if ef.value > 0.0 else 0.20
+			ItemEffect.EffectType.FIRST_DEFEAT_DRAW:
+				pasif_malik_lawan_siap = true
+			ItemEffect.EffectType.FAIL_STACK_DAMAGE:
+				pasif_geo_dash_lawan = true
+				geo_dash_bonus_lawan = ef.value if ef.value > 0.0 else 0.25
+			ItemEffect.EffectType.REVIVE_HALF_HP:
+				pasif_grandma_lawan_siap = true
+				grandma_revive_ratio_lawan = ef.value if ef.value > 0.0 else 0.50
+			ItemEffect.EffectType.THORNS_REFLECT:
+				pasif_thorns_lawan = true
+				thorns_ratio_lawan = ef.value if ef.value > 0.0 else 1.0
+			ItemEffect.EffectType.INSIDER_PEEK:
+				pasif_ordal_interval_lawan = maxi(1, ef.duration_rounds)
+			ItemEffect.EffectType.WIN_STREAK_CROWN:
+				pasif_hollow_crown_lawan = true
+				crown_bonus_per_win_lawan = maxi(1, int(round(ef.value)))
+				crown_loss_mult_lawan = ef.secondary_value if ef.secondary_value > 1.0 else 2.0
+			ItemEffect.EffectType.TIME_MACHINE_REVIVE:
+				pasif_time_machine_lawan_siap = true
+
+
 func mulai_ronde_baru() -> void:
 	pilihan_pemain = -1
 	pilihan_pemain_multi.clear()
@@ -178,10 +279,14 @@ func mulai_ronde_baru() -> void:
 	pilihan_terkunci = false
 	pilihan_lawan = _pilih_lawan_pintar()
 	damage_ganda_aktif = false
+	damage_ganda_lawan_aktif = false
 	bleed_siap = false
 	peluang_crit_ronde = 0.0
+	peluang_crit_ronde_lawan = 0.0
 	lawan_stun = false
+	pemain_stun = false
 	hp_awal_ronde_pemain = hp_pemain
+	hp_awal_ronde_lawan = hp_lawan
 
 
 func bisa_terima_input() -> bool:
@@ -206,23 +311,37 @@ func pilih_tangan_pemain(pilihan: int) -> bool:
 	return true
 
 
-## Memproses efek awal ronde: bleed lawan, sakit perut pemain, durasi wristwatch, dan intip Ordal's Phone.
+## Memproses efek awal ronde: bleed lawan & pemain, sakit perut pemain, dan intip Ordal's Phone.
 func proses_awal_ronde() -> Dictionary:
 	var info := {
 		"bleed_terjadi": false,
 		"bleed_dmg": 0,
+		"bleed_pemain_terjadi": false,
+		"bleed_pemain_dmg": 0,
 		"sakit_perut_terjadi": false,
 		"sakit_perut_dmg": 0,
 		"ordal_peek": false,
+		"ordal_lawan_peek": false,
 		"revived_by": "",
+		"lawan_revived_by": "",
 	}
 	if stack_bleed_lawan > 0:
 		stack_bleed_lawan -= 1
 		hp_lawan = maxi(0, hp_lawan - BLEED_DAMAGE)
 		info["bleed_terjadi"] = true
 		info["bleed_dmg"] = BLEED_DAMAGE
+		if hp_lawan <= 0:
+			info["lawan_revived_by"] = _cek_revive_pasif_lawan()
 
-	if ronde_sakit_perut > 0 and hp_lawan > 0:
+	if stack_bleed_pemain > 0 and hp_lawan > 0:
+		stack_bleed_pemain -= 1
+		_terapkan_damage_ke_pemain(BLEED_DAMAGE)
+		info["bleed_pemain_terjadi"] = true
+		info["bleed_pemain_dmg"] = BLEED_DAMAGE
+		if hp_pemain <= 0:
+			info["revived_by"] = _cek_revive_pasif()
+
+	if ronde_sakit_perut > 0 and hp_lawan > 0 and hp_pemain > 0:
 		ronde_sakit_perut -= 1
 		hp_pemain = maxi(0, hp_pemain - dmg_sakit_perut)
 		info["sakit_perut_terjadi"] = true
@@ -232,6 +351,9 @@ func proses_awal_ronde() -> Dictionary:
 
 	if pasif_ordal_interval > 0 and ((nomor_ronde - 1) % pasif_ordal_interval == 0):
 		info["ordal_peek"] = true
+
+	if pasif_ordal_interval_lawan > 0 and ((nomor_ronde - 1) % pasif_ordal_interval_lawan == 0):
+		info["ordal_lawan_peek"] = true
 
 	return info
 
@@ -245,7 +367,167 @@ func proses_bleed_awal_ronde() -> bool:
 	return true
 
 
-## Menjalankan efek item Active berdasarkan ItemEffect. Mengembalikan Dictionary untuk feedback HUD.
+## Menjalankan efek item Active untuk AI lawan secara roguelite.
+func terapkan_efek_aktif_lawan(ef: ItemEffect) -> Dictionary:
+	if ef == null or ef.effect_type == ItemEffect.EffectType.NONE:
+		return {"ok": false}
+
+	match ef.effect_type:
+		ItemEffect.EffectType.DAMAGE_BONUS_PERCENT:
+			var persen: float = ef.value if ef.value > 0.0 else 0.10
+			bonus_dmg_persen_lawan += persen
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY USED %s! +%d%% DMG") % [TranslationServer.translate(ef.short_label if ef.short_label != "" else "BAT"), int(round(persen * 100.0))],
+				"warna": "darah",
+				"tint_lengan_lawan": Color(1.30, 0.72, 0.72, 1.0),
+			}
+
+		ItemEffect.EffectType.REDUCE_ENEMY_DAMAGE:
+			ronde_kurang_dmg_pemain = maxi(1, ef.duration_rounds)
+			faktor_dmg_pemain = clampf(ef.value, 0.1, 1.0)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY WRISTWATCH! YOUR DMG %d%% FOR %d ROUNDS") % [int(round(faktor_dmg_pemain * 100.0)), ronde_kurang_dmg_pemain],
+				"warna": "amber",
+			}
+
+		ItemEffect.EffectType.BLEED_ON_HIT_CHANCE:
+			var peluang: float = clampf(ef.chance, 0.05, 1.0)
+			peluang_bleed_lawan = minf(1.0, peluang_bleed_lawan + peluang)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY RUSTY KNIFE! %d%% BLEED CHANCE") % int(round(peluang_bleed_lawan * 100.0)),
+				"warna": "darah",
+				"tint_lengan_lawan": Color(1.25, 0.70, 0.70, 1.0),
+			}
+
+		ItemEffect.EffectType.CRIT_CHANCE_ROUND:
+			var peluang_c: float = clampf(ef.chance, 0.05, 1.0)
+			peluang_crit_ronde_lawan = minf(1.0, peluang_crit_ronde_lawan + peluang_c)
+			if ef.secondary_value > 1.0:
+				pengali_crit = maxf(pengali_crit, ef.secondary_value)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY SPHERE ENERGY! %d%% CRIT THIS ROUND") % int(round(peluang_crit_ronde_lawan * 100.0)),
+				"warna": "amber",
+			}
+
+		ItemEffect.EffectType.HEAL_WITH_POISON_RISK:
+			var heal_val: int = maxi(1, int(round(ef.value)))
+			hp_lawan = mini(max_hp_lawan, hp_lawan + heal_val)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY WARM BREAD! ENEMY +%d HP") % heal_val,
+				"warna": "amber",
+				"update_hp": true,
+			}
+
+		ItemEffect.EffectType.HEAL_OR_SHIELD:
+			var rasio_heal: float = ef.value if ef.value > 0.0 else 0.50
+			var efisiensi_shd: float = ef.secondary_value if ef.secondary_value > 0.0 else 0.25
+			var jumlah_dasar: int = int(round(float(max_hp_lawan) * rasio_heal))
+			if hp_lawan > int(round(float(max_hp_lawan) * 0.50)):
+				var kurang_hp: int = max_hp_lawan - hp_lawan
+				var sisa_overheal: int = maxi(0, jumlah_dasar - kurang_hp)
+				hp_lawan = max_hp_lawan
+				var dapat_shield: int = maxi(1, int(round(float(sisa_overheal if sisa_overheal > 0 else jumlah_dasar) * efisiensi_shd)))
+				shield_lawan += dapat_shield
+				return {
+					"ok": true,
+					"status_text": TranslationServer.translate("ENEMY ES TEH MANIS! FULL HP + %d SHD") % dapat_shield,
+					"warna": "amber",
+					"update_hp": true,
+				}
+			hp_lawan = mini(max_hp_lawan, hp_lawan + jumlah_dasar)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY ES TEH MANIS! +%d HP") % jumlah_dasar,
+				"warna": "amber",
+				"update_hp": true,
+			}
+
+		ItemEffect.EffectType.CRIT_CHANCE_BATTLE:
+			var peluang_b: float = clampf(ef.chance, 0.05, 1.0)
+			peluang_crit_pertarungan_lawan = minf(1.0, peluang_crit_pertarungan_lawan + peluang_b)
+			if ef.secondary_value > 1.0:
+				pengali_crit = maxf(pengali_crit, ef.secondary_value)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY LOVE LETTER! +%d%% CRIT ALL BATTLE") % int(round(peluang_b * 100.0)),
+				"warna": "amber",
+			}
+
+		ItemEffect.EffectType.FORBIDDEN_INDOMIE:
+			var bonus_dmg: float = ef.value if ef.value > 0.0 else 0.50
+			var penalti_hp: int = maxi(1, int(round(ef.secondary_value)))
+			max_hp_lawan = maxi(MIN_MAX_HP, max_hp_lawan - penalti_hp)
+			hp_lawan = max_hp_lawan
+			bonus_dmg_persen_lawan += bonus_dmg
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY FORBIDDEN INDOMIE! FULL HP + +%d%% DMG") % int(round(bonus_dmg * 100.0)),
+				"warna": "darah",
+				"update_hp": true,
+			}
+
+		ItemEffect.EffectType.CAFFEINATED:
+			caffeinated_lawan = true
+			caffeinated_lawan_deal_mult = ef.value if ef.value > 0.0 else 3.0
+			caffeinated_lawan_take_mult = ef.secondary_value if ef.secondary_value > 0.0 else 2.0
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY CAFFEINATED! 3X OUT / 2X IN DMG"),
+				"warna": "darah",
+				"tint_lengan_lawan": Color(1.35, 0.65, 0.65, 1.0),
+			}
+
+		ItemEffect.EffectType.UNSTABLE_DICE:
+			var gulung: int = randi_range(1, 6)
+			match gulung:
+				1:
+					var heal_d: int = maxi(1, int(round(ef.value))) if ef.value > 0.0 else 25
+					hp_lawan = mini(max_hp_lawan, hp_lawan + heal_d)
+					return {
+						"ok": true, "warna": "amber", "update_hp": true,
+						"status_text": TranslationServer.translate("ENEMY DICE [1]: HEAL +%d HP!") % heal_d,
+					}
+				2:
+					damage_ganda_lawan_aktif = true
+					return {
+						"ok": true, "warna": "darah", "tint_lengan_lawan": Color(1.30, 0.70, 0.70, 1.0),
+						"status_text": TranslationServer.translate("ENEMY DICE [2]: 2X DMG THIS ROUND!"),
+					}
+				3:
+					pemain_stun = true
+					return {
+						"ok": true, "warna": "darah",
+						"status_text": TranslationServer.translate("ENEMY DICE [3]: YOU ARE STUNNED THIS ROUND!"),
+					}
+				4:
+					var shd_d: int = maxi(1, int(round(ef.secondary_value))) if ef.secondary_value > 0.0 else 20
+					shield_lawan += shd_d
+					return {
+						"ok": true, "warna": "amber", "update_hp": true,
+						"status_text": TranslationServer.translate("ENEMY DICE [4]: +%d ENEMY SHIELD!") % shd_d,
+					}
+				5:
+					return {
+						"ok": true, "warna": "redup",
+						"status_text": TranslationServer.translate("ENEMY DICE [5]: NOTHING HAPPENS..."),
+					}
+				_:
+					var acak: int = randi() % JUMLAH_PILIHAN
+					pilihan_lawan = acak
+					return {
+						"ok": true, "warna": "amber",
+						"status_text": TranslationServer.translate("ENEMY DICE [6]: ENEMY LOCKED (%s)!") % TranslationServer.translate(pilihan_ke_nama(acak)),
+					}
+
+	return {"ok": false}
+
+
+## Menjalankan efek item Active untuk pemain berdasarkan ItemEffect.
 func terapkan_efek_aktif(ef: ItemEffect, hasil_dadu_paksa: int = -1) -> Dictionary:
 	if ef == null or ef.effect_type == ItemEffect.EffectType.NONE:
 		return {"ok": false}
@@ -487,15 +769,17 @@ func _proses_dadu_tidak_stabil(ef: ItemEffect, hasil_paksa: int = -1) -> Diction
 ## Menghitung hasil benturan ronde beserta seluruh modifier Active & Passive.
 func hitung_hasil_ronde() -> Dictionary:
 	var proc_pasif: Array[String] = []
+	var proc_pasif_lawan: Array[String] = []
 	_selesaikan_multi_pilihan()
 
 	var hasil_dict: Dictionary
 
-	# Cek stun dari Unstable Dice
-	if lawan_stun:
-		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, true)
+	if lawan_stun and not pemain_stun:
+		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, proc_pasif_lawan, true)
+	elif pemain_stun and not lawan_stun:
+		hasil_dict = _selesaikan_kekalahan_pemain("stunned", "STUNNED! -%d HP", 14.0, proc_pasif, proc_pasif_lawan)
 	elif pilihan_pemain == -1:
-		hasil_dict = _selesaikan_kekalahan_pemain("timeout", "TOO SLOW! -%d HP", 10.0, proc_pasif)
+		hasil_dict = _selesaikan_kekalahan_pemain("timeout", "TOO SLOW! -%d HP", 10.0, proc_pasif, proc_pasif_lawan)
 	elif pilihan_pemain == pilihan_lawan:
 		_kurangi_durasi_akhir_ronde()
 		hasil_dict = {
@@ -506,13 +790,16 @@ func hitung_hasil_ronde() -> Dictionary:
 			"guncang": 4.0,
 			"warna": "amber",
 			"passive_procs": proc_pasif,
+			"enemy_passive_procs": proc_pasif_lawan,
 			"revived_by": "",
+			"enemy_revived_by": "",
 			"reflected_dmg": 0,
+			"enemy_reflected_dmg": 0,
 		}
 	elif apakah_pemain_menang(pilihan_pemain, pilihan_lawan):
-		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, false)
+		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, proc_pasif_lawan, false)
 	else:
-		hasil_dict = _selesaikan_kekalahan_pemain("kalah", "CRUSHED! -%d HP", 12.0, proc_pasif)
+		hasil_dict = _selesaikan_kekalahan_pemain("kalah", "CRUSHED! -%d HP", 12.0, proc_pasif, proc_pasif_lawan)
 
 	_catat_riwayat_pemain(hasil_dict)
 	return hasil_dict
@@ -535,8 +822,11 @@ func _selesaikan_multi_pilihan() -> void:
 	pilihan_pemain = terbaik
 
 
-func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], dari_stun: bool) -> Dictionary:
+func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], proc_pasif_lawan: Array[String], dari_stun: bool) -> Dictionary:
 	var dmg_float: float = float(base_damage)
+
+	if ronde_kurang_dmg_pemain > 0:
+		dmg_float *= faktor_dmg_pemain
 
 	if pasif_hollow_crown:
 		crown_streak += 1
@@ -555,17 +845,30 @@ func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], dari_stun: bool) -
 		dmg_float *= 2.0
 	if caffeinated_aktif:
 		dmg_float *= caffeinated_deal_mult
+	if caffeinated_lawan:
+		dmg_float *= caffeinated_lawan_take_mult
 	if pasif_greed_egg:
 		dmg_float *= (1.0 - pasif_greed_penalty)
 		proc_pasif.append("greed_egg")
+
+	if pasif_hollow_crown_lawan:
+		crown_streak_lawan = 0
+		dmg_float *= crown_loss_mult_lawan
+		proc_pasif_lawan.append("crown")
+	if pasif_geo_dash_lawan:
+		geo_dash_stacks_lawan += 1
+		proc_pasif_lawan.append("geo_dash")
 
 	var total_crit: float = clampf(peluang_crit_ronde + peluang_crit_pertarungan, 0.0, 1.0)
 	var kena_crit: bool = total_crit > 0.0 and randf() < total_crit
 	if kena_crit:
 		dmg_float *= pengali_crit
 
-	var dmg: int = maxi(1, int(round(dmg_float)))
-	hp_lawan = maxi(0, hp_lawan - dmg)
+	var dmg_total: int = maxi(1, int(round(dmg_float)))
+	var diserap_lawan: int = mini(shield_lawan, dmg_total)
+	shield_lawan -= diserap_lawan
+	var dmg_hp_lawan: int = dmg_total - diserap_lawan
+	hp_lawan = maxi(0, hp_lawan - dmg_hp_lawan)
 
 	var bleed_masuk: bool = bleed_siap
 	if not bleed_masuk and peluang_bleed_pertarungan > 0.0 and randf() < peluang_bleed_pertarungan:
@@ -573,12 +876,35 @@ func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], dari_stun: bool) -
 	if bleed_masuk:
 		stack_bleed_lawan += 1
 
+	var enemy_reflected: int = 0
+	if pasif_thorns_lawan and dmg_total > 0:
+		enemy_reflected = maxi(1, int(round(float(dmg_total) * thorns_ratio_lawan)))
+		_terapkan_damage_ke_pemain(enemy_reflected)
+		proc_pasif_lawan.append("thorns")
+
+	var enemy_revived_by: String = ""
+	if hp_lawan <= 0:
+		enemy_revived_by = _cek_revive_pasif_lawan()
+		if enemy_revived_by != "":
+			proc_pasif_lawan.append(enemy_revived_by)
+
+	var revived_by: String = ""
+	if hp_pemain <= 0:
+		revived_by = _cek_revive_pasif()
+		if revived_by != "":
+			proc_pasif.append(revived_by)
+
 	_kurangi_durasi_akhir_ronde()
 
 	var teks: String = "HIT! -%d HP"
 	var warna: String = "heal"
 	var guncang: float = 11.0
-	if dari_stun:
+	if dmg_hp_lawan == 0 and diserap_lawan > 0:
+		teks = "SHIELDED! -%d SHD"
+		dmg_total = diserap_lawan
+		warna = "amber"
+		guncang = 7.0
+	elif dari_stun:
 		teks = "STUNNED! -%d HP"
 		warna = "amber"
 		guncang = 14.0
@@ -606,20 +932,23 @@ func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], dari_stun: bool) -
 	return {
 		"hasil": "menang",
 		"teks_key": teks,
-		"damage": dmg,
+		"damage": dmg_total,
 		"kena_pemain": false,
 		"guncang": guncang,
 		"warna": warna,
 		"crit": kena_crit,
 		"bleed": bleed_masuk,
 		"passive_procs": proc_pasif,
-		"revived_by": "",
+		"enemy_passive_procs": proc_pasif_lawan,
+		"revived_by": revived_by,
+		"enemy_revived_by": enemy_revived_by,
 		"reflected_dmg": 0,
+		"enemy_reflected_dmg": enemy_reflected,
 	}
 
 
-func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncang: float, proc_pasif: Array[String]) -> Dictionary:
-	# Malik's Necklace: kekalahan pertama berubah menjadi seri
+func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncang: float, proc_pasif: Array[String], proc_pasif_lawan: Array[String]) -> Dictionary:
+	# Malik's Necklace (pemain): kekalahan pertama berubah menjadi seri
 	if pasif_malik_siap:
 		pasif_malik_siap = false
 		proc_pasif.append("malik_necklace")
@@ -632,15 +961,62 @@ func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncan
 			"guncang": 6.0,
 			"warna": "amber",
 			"passive_procs": proc_pasif,
+			"enemy_passive_procs": proc_pasif_lawan,
 			"revived_by": "",
+			"enemy_revived_by": "",
 			"reflected_dmg": 0,
+			"enemy_reflected_dmg": 0,
+		}
+
+	# Malik's Necklace (AI lawan): jika pemain menang tapi lawan punya Malik's Necklace, berubah menjadi seri
+	if pasif_malik_lawan_siap:
+		pasif_malik_lawan_siap = false
+		proc_pasif_lawan.append("malik_necklace")
+		_kurangi_durasi_akhir_ronde()
+		return {
+			"hasil": "seri",
+			"teks_key": "ENEMY MALIK'S NECKLACE! SAVED AS DRAW",
+			"damage": 0,
+			"kena_pemain": false,
+			"guncang": 6.0,
+			"warna": "amber",
+			"passive_procs": proc_pasif,
+			"enemy_passive_procs": proc_pasif_lawan,
+			"revived_by": "",
+			"enemy_revived_by": "",
+			"reflected_dmg": 0,
+			"enemy_reflected_dmg": 0,
 		}
 
 	var dmg_float: float = float(base_damage)
+	if bonus_dmg_persen_lawan > 0.0:
+		dmg_float *= (1.0 + bonus_dmg_persen_lawan)
+	if damage_ganda_lawan_aktif:
+		dmg_float *= 2.0
+	if caffeinated_lawan:
+		dmg_float *= caffeinated_lawan_deal_mult
 	if ronde_kurang_dmg_lawan > 0:
 		dmg_float *= faktor_dmg_lawan
 	if caffeinated_aktif:
 		dmg_float *= caffeinated_take_mult
+	if pasif_greed_egg_lawan:
+		dmg_float *= (1.0 - greed_penalty_lawan)
+		proc_pasif_lawan.append("greed_egg")
+
+	if pasif_hollow_crown_lawan:
+		crown_streak_lawan += 1
+		dmg_float += float(crown_streak_lawan * crown_bonus_per_win_lawan)
+		proc_pasif_lawan.append("crown")
+
+	if pasif_geo_dash_lawan and geo_dash_stacks_lawan > 0:
+		dmg_float *= (1.0 + float(geo_dash_stacks_lawan) * geo_dash_bonus_lawan)
+		geo_dash_stacks_lawan = 0
+		proc_pasif_lawan.append("geo_dash")
+
+	var total_crit_lawan: float = clampf(peluang_crit_ronde_lawan + peluang_crit_pertarungan_lawan, 0.0, 1.0)
+	if total_crit_lawan > 0.0 and randf() < total_crit_lawan:
+		dmg_float *= pengali_crit
+
 	if pasif_hollow_crown:
 		crown_streak = 0
 		dmg_float *= crown_loss_mult
@@ -654,10 +1030,19 @@ func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncan
 	var dmg_hp_masuk: int = int(info_serap["hp_damage"])
 	var reflected: int = 0
 
+	if peluang_bleed_lawan > 0.0 and randf() < peluang_bleed_lawan:
+		stack_bleed_pemain += 1
+
 	if pasif_thorns and dmg_total > 0:
 		reflected = maxi(1, int(round(float(dmg_total) * thorns_ratio)))
 		hp_lawan = maxi(0, hp_lawan - reflected)
 		proc_pasif.append("thorns")
+
+	var enemy_revived_by: String = ""
+	if hp_lawan <= 0:
+		enemy_revived_by = _cek_revive_pasif_lawan()
+		if enemy_revived_by != "":
+			proc_pasif_lawan.append(enemy_revived_by)
 
 	var revived_by: String = ""
 	if hp_pemain <= 0:
@@ -680,8 +1065,11 @@ func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncan
 		"guncang": guncang,
 		"warna": "darah",
 		"passive_procs": proc_pasif,
+		"enemy_passive_procs": proc_pasif_lawan,
 		"revived_by": revived_by,
+		"enemy_revived_by": enemy_revived_by,
 		"reflected_dmg": reflected,
+		"enemy_reflected_dmg": 0,
 		"shield_absorbed": int(info_serap["shield_absorbed"]),
 	}
 
@@ -706,11 +1094,27 @@ func _cek_revive_pasif() -> String:
 	return ""
 
 
+func _cek_revive_pasif_lawan() -> String:
+	if pasif_grandma_lawan_siap:
+		pasif_grandma_lawan_siap = false
+		hp_lawan = maxi(1, int(round(float(max_hp_lawan) * grandma_revive_ratio_lawan)))
+		return "grandma_recipe"
+	if pasif_time_machine_lawan_siap:
+		pasif_time_machine_lawan_siap = false
+		hp_lawan = maxi(1, hp_awal_ronde_lawan)
+		return "time_machine"
+	return ""
+
+
 func _kurangi_durasi_akhir_ronde() -> void:
 	if ronde_kurang_dmg_lawan > 0:
 		ronde_kurang_dmg_lawan -= 1
 		if ronde_kurang_dmg_lawan == 0:
 			faktor_dmg_lawan = 1.0
+	if ronde_kurang_dmg_pemain > 0:
+		ronde_kurang_dmg_pemain -= 1
+		if ronde_kurang_dmg_pemain == 0:
+			faktor_dmg_pemain = 1.0
 
 
 ## Mencatat pilihan & hasil pemain ronde ini untuk prediksi AI ronde berikutnya.
@@ -740,11 +1144,11 @@ func _prediksi_pilihan_pemain() -> int:
 	var hasil_terakhir: String = riwayat_hasil_pemain[-1]
 	match hasil_terakhir:
 		"menang":
-			return terakhir  # win-stay: pemain cenderung mengulang langkah yang menang
+			return terakhir
 		"kalah":
 			var pengalah: Array = _siapa_mengalahkan(terakhir)
 			if pengalah.size() > 0:
-				return pengalah[randi() % pengalah.size()]  # lose-shift
+				return pengalah[randi() % pengalah.size()]
 	return _pilihan_tersering_pemain()
 
 

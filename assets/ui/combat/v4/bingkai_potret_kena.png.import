@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxoxr5a13uxbx"
-path="res://.godot/imported/bingkai_potret_kena.png-3f928f93468e01aab95a3627828f8ef3.ctex"
+path="res://.godot/imported/bingkai_potret_kena.png-22a5b01971bdf2c5ada91e8df99bd170.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/bingkai_potret_kena.png"
-dest_files=["res://.godot/imported/bingkai_potret_kena.png-3f928f93468e01aab95a3627828f8ef3.ctex"]
+source_file="res://Assets/ui/combat/v4/bingkai_potret_kena.png"
+dest_files=["res://.godot/imported/bingkai_potret_kena.png-22a5b01971bdf2c5ada91e8df99bd170.ctex"]
 
 [params]
 
