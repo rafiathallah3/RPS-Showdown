@@ -5,7 +5,7 @@ extends RefCounted
 const REVEAL_ITEM_ID: String = "recon_lens"
 const STASH_SIZE: int = 16
 const EQUIPPED_SIZE: int = 4
-const PASSIVE_SIZE: int = 4
+const PASSIVE_SIZE: int = 3
 
 var inventory: Array[ItemData] = []
 var stash_slots: Array[ItemData] = []

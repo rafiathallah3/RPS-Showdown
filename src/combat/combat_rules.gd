@@ -12,12 +12,6 @@ const BLEED_DAMAGE: int = 10
 const HEAL_AMOUNT: int = 20
 const JUMLAH_PILIHAN: int = 5
 
-## Matriks kemenangan 5-way tournament (tiap gerakan mengalahkan tepat 2 gerakan lain):
-## - Crush (Rock)       -> Dissect (Scissors), Shoot (Gun)
-## - Embrace (Paper)    -> Crush (Rock), Shoot (Gun)
-## - Dissect (Scissors) -> Embrace (Paper), Devour (Beast)
-## - Shoot (Gun)        -> Dissect (Scissors), Devour (Beast)
-## - Devour (Beast)     -> Embrace (Paper), Crush (Rock)
 const MATRIKS_MENANG: Dictionary = {
 	Pilihan.BATU: [Pilihan.GUNTING, Pilihan.SENJATA],
 	Pilihan.KERTAS: [Pilihan.BATU, Pilihan.SENJATA],
