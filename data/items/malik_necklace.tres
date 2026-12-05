@@ -25,4 +25,5 @@ idle_frames = 8
 tier = ExtResource("3_mv7ii")
 item_type = 1
 effect = SubResource("ItemEffect_1")
+max_durability = 2
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

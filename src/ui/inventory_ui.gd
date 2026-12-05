@@ -398,6 +398,37 @@ func _create_slot_button(section: String, index: int) -> Button:
 	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	btn.add_child(icon_rect)
 
+	var heal_badge := Label.new()
+	heal_badge.name = "HealBadge"
+	heal_badge.text = "+"
+	heal_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	heal_badge.offset_left = -18
+	heal_badge.offset_top = 1
+	heal_badge.offset_right = -3
+	heal_badge.offset_bottom = 17
+	heal_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	heal_badge.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	heal_badge.add_theme_font_size_override("font_size", 15)
+	heal_badge.add_theme_color_override("font_color", Color("#5ed47a"))
+	heal_badge.add_theme_color_override("font_outline_color", Color("#0a0a0a"))
+	heal_badge.add_theme_constant_override("outline_size", 4)
+	heal_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heal_badge.visible = false
+	btn.add_child(heal_badge)
+
+	var dur_pips := HBoxContainer.new()
+	dur_pips.name = "DurabilityPips"
+	dur_pips.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	dur_pips.offset_left = 6
+	dur_pips.offset_right = -6
+	dur_pips.offset_top = -8
+	dur_pips.offset_bottom = -4
+	dur_pips.alignment = BoxContainer.ALIGNMENT_CENTER
+	dur_pips.add_theme_constant_override("separation", 2)
+	dur_pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dur_pips.visible = false
+	btn.add_child(dur_pips)
+
 	btn.gui_input.connect(_on_slot_gui_input.bind(section, index))
 	btn.mouse_entered.connect(_on_slot_hovered.bind(section, index))
 	btn.mouse_exited.connect(_on_slot_unhovered)
@@ -597,6 +628,29 @@ func _refresh_section(section: String, count: int, base_bg: Color, highlight_tar
 		else:
 			icon_rect.texture = null
 
+		var heal_badge: Label = btn.get_node_or_null("HealBadge")
+		if heal_badge != null:
+			heal_badge.visible = (item != null and item.is_healing_item())
+
+		var dur_pips: HBoxContainer = btn.get_node_or_null("DurabilityPips")
+		if dur_pips != null:
+			for child in dur_pips.get_children():
+				child.queue_free()
+			var tampil_dur: bool = item != null and not item.is_map_only() and not GameState.adalah_item_reveal(item)
+			dur_pips.visible = tampil_dur
+			if tampil_dur:
+				var maks: int = maxi(1, item.max_durability)
+				var sisa: int = item.get_durability()
+				var warna_isi: Color = Color("#5ed47a") if sisa >= 3 else (Color("#e8b84b") if sisa == 2 else Color("#e05252"))
+				var warna_kosong := Color(0.16, 0.14, 0.14, 0.78)
+				for p in range(maks):
+					var pip := ColorRect.new()
+					pip.custom_minimum_size = Vector2(8.0, 4.0)
+					pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+					pip.color = warna_isi if p < sisa else warna_kosong
+					pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+					dur_pips.add_child(pip)
+
 		btn.modulate = Color(1, 1, 1, 0.45) if dim_incompatible else Color.WHITE
 
 		var bg_col := base_bg
@@ -670,7 +724,13 @@ func _refresh_inspector() -> void:
 		_type_label.add_theme_color_override("font_color", COL_AMBER)
 		_type_badge.add_theme_stylebox_override("panel", _make_panel_style(COL_PANEL_WARM, COL_AMBER.darkened(0.3), 2, 2, 4))
 
-	_desc_label.text = item.description.strip_edges()
+	var desc_teks: String = item.description.strip_edges()
+	if not item.is_map_only() and not GameState.adalah_item_reveal(item):
+		var dur_info: String = tr("Durability: %d/%d fight(s)") % [item.get_durability(), maxi(1, item.max_durability)]
+		if item.is_healing_item():
+			dur_info += "  •  " + tr("Healing (+)")
+		desc_teks = (desc_teks + "\n\n" + dur_info) if desc_teks != "" else dur_info
+	_desc_label.text = desc_teks
 	_desc_label.add_theme_color_override("font_color", COL_TEXT_PARCHMENT)
 
 	var active_sec := _held_section if _held_item != null else _selected_section

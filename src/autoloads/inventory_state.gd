@@ -74,29 +74,33 @@ func boleh_taruh_di_bagian(item: ItemData, bagian: String) -> bool:
 func tambah_item(item: ItemData) -> bool:
 	if item == null:
 		return false
-	if item.is_map_only() or adalah_item_reveal(item):
+	var inst: ItemData = item.duplicate() as ItemData
+	if inst == null:
+		inst = item
+	inst.get_durability()
+	if inst.is_map_only() or adalah_item_reveal(inst):
 		var st_idx := stash_slots.find(null)
 		if st_idx == -1:
 			return false
-		stash_slots[st_idx] = item
-	elif item.is_passive():
+		stash_slots[st_idx] = inst
+	elif inst.is_passive():
 		var p_idx := passive_slots.find(null)
 		if p_idx != -1:
-			passive_slots[p_idx] = item
+			passive_slots[p_idx] = inst
 		else:
 			var st_idx := stash_slots.find(null)
 			if st_idx == -1:
 				return false
-			stash_slots[st_idx] = item
+			stash_slots[st_idx] = inst
 	else:
 		var eq_idx := equipped_slots.find(null)
 		if eq_idx != -1:
-			equipped_slots[eq_idx] = item
+			equipped_slots[eq_idx] = inst
 		else:
 			var st_idx := stash_slots.find(null)
 			if st_idx == -1:
 				return false
-			stash_slots[st_idx] = item
+			stash_slots[st_idx] = inst
 	sinkronkan_daftar()
 	return true
 
@@ -137,6 +141,17 @@ func pakai_item_equip(item: ItemData) -> bool:
 	if idx == -1:
 		return false
 	equipped_slots[idx] = null
+	sinkronkan_daftar()
+	return true
+
+
+func pakai_item_passive(item: ItemData) -> bool:
+	if item == null:
+		return false
+	var idx := passive_slots.find(item)
+	if idx == -1:
+		return false
+	passive_slots[idx] = null
 	sinkronkan_daftar()
 	return true
 

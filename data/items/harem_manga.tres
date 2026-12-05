@@ -21,4 +21,5 @@ description = "You can choose 3 different attacks once every few turns."
 icon = ExtResource("1_unjfk")
 tier = ExtResource("3_10feo")
 effect = SubResource("ItemEffect_1")
+max_durability = 2
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

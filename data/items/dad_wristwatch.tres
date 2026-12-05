@@ -22,4 +22,5 @@ description = " For the next 3 rounds, Enemies will only deal 75% of their damag
 icon = ExtResource("1_456cy")
 tier = ExtResource("3_8lckd")
 effect = SubResource("ItemEffect_1")
+max_durability = 2
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

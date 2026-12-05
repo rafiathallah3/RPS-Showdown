@@ -26,4 +26,5 @@ idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 8
 tier = ExtResource("3_2wx7d")
 effect = SubResource("ItemEffect_1")
+max_durability = 2
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

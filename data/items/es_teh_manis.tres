@@ -21,4 +21,6 @@ description = "After drinking heal yourself for 50% max hp, if this ability is u
 icon = ExtResource("1_dt7oe")
 tier = ExtResource("3_dt7oe")
 effect = SubResource("ItemEffect_1")
+max_durability = 1
+is_healing = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

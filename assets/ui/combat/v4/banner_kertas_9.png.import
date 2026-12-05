@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://on05arbt60qu"
-path="res://.godot/imported/banner_kertas_9.png-9455cc3abbeed13277c7a4d326ab33cd.ctex"
+path="res://.godot/imported/banner_kertas_9.png-414b332a84c3ae131107cc51cf1b9199.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/banner_kertas_9.png"
-dest_files=["res://.godot/imported/banner_kertas_9.png-9455cc3abbeed13277c7a4d326ab33cd.ctex"]
+source_file="res://assets/ui/combat/v4/banner_kertas_9.png"
+dest_files=["res://.godot/imported/banner_kertas_9.png-414b332a84c3ae131107cc51cf1b9199.ctex"]
 
 [params]
 

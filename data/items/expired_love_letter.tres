@@ -22,4 +22,5 @@ description = "Enemies will receive higher chance of getting critical attack"
 icon = ExtResource("1_kf4fl")
 tier = ExtResource("3_ij8nm")
 effect = SubResource("ItemEffect_1")
+max_durability = 2
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

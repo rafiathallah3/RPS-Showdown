@@ -22,4 +22,5 @@ description = "Give Caffeinated Effect where the PC will do 3x the damage while 
 icon = ExtResource("1_fb8hc")
 tier = ExtResource("3_tycbb")
 effect = SubResource("ItemEffect_1")
+max_durability = 2
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

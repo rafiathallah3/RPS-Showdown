@@ -23,4 +23,5 @@ description = "When opened, you receive 2 random consumable items. There is a 15
 icon = ExtResource("1_qqgiy")
 tier = ExtResource("3_tmqu8")
 effect = SubResource("ItemEffect_1")
+max_durability = 1
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

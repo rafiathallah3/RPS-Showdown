@@ -14,6 +14,34 @@ enum ItemType { ACTIVE, PASSIVE, MAP }
 @export var item_type: ItemType = ItemType.ACTIVE
 @export var effect: ItemEffect
 @export var upgrade_power_override: float = -1.0
+@export_range(1, 3, 1) var max_durability: int = 3
+@export var is_healing: bool = false
+
+## Runtime durability (auto-initialized from max_durability on first read).
+var current_durability: int = -1
+
+
+func get_durability() -> int:
+	if current_durability < 0:
+		current_durability = maxi(1, max_durability)
+	return current_durability
+
+
+func consume_durability(amount: int = 1) -> bool:
+	var cur: int = get_durability()
+	current_durability = maxi(0, cur - amount)
+	return current_durability <= 0
+
+
+func is_healing_item() -> bool:
+	if is_healing:
+		return true
+	var et: int = get_effect_type()
+	return et in [
+		ItemEffect.EffectType.HEAL_WITH_POISON_RISK,
+		ItemEffect.EffectType.HEAL_OR_SHIELD,
+		ItemEffect.EffectType.FORBIDDEN_INDOMIE,
+	]
 
 
 func get_effect_type() -> int:

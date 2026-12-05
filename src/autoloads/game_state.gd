@@ -378,6 +378,13 @@ func pakai_item_equip(item: ItemData) -> bool:
 	return true
 
 
+func pakai_item_passive(item: ItemData) -> bool:
+	if not _inv.pakai_item_passive(item):
+		return false
+	inventory_berubah.emit(item)
+	return true
+
+
 func hapus_item_di(indeks: int) -> ItemData:
 	var terhapus := _inv.hapus_item_di(indeks)
 	if terhapus != null:

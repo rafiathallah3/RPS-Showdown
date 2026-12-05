@@ -25,4 +25,6 @@ idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 8
 tier = ExtResource("3_16ymf")
 effect = SubResource("ItemEffect_1")
+max_durability = 1
+is_healing = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

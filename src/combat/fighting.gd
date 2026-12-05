@@ -780,6 +780,9 @@ func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
 	cd_label.add_theme_constant_override("outline_size", 5)
 	cd_overlay.add_child(cd_label)
 
+	if item_res != null:
+		_pasang_pip_durabilitas(btn, item_res, 5.0)
+
 	var lbl := Label.new()
 	lbl.text = def["short"]
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -855,6 +858,7 @@ func _bangun_strip_pasif() -> void:
 		btn.mouse_exited.connect(_sembunyikan_tooltip_item)
 		btn.focus_entered.connect(_tampilkan_tooltip_slot_pasif.bind(idx))
 		btn.focus_exited.connect(_sembunyikan_tooltip_item)
+		_pasang_pip_durabilitas(btn, item, 4.0)
 
 		var badge := Label.new()
 		badge.name = "StackBadge"
@@ -958,6 +962,7 @@ func _kilat_pasif(kunci_proc: String) -> void:
 	for s: Dictionary in slot_pasif:
 		if s["proc_key"] != kunci_proc:
 			continue
+		s["triggered_in_fight"] = true
 		var btn: Button = s["button"]
 		if is_instance_valid(btn):
 			_pop_kontrol(btn)
@@ -975,21 +980,55 @@ func _kilat_pasif(kunci_proc: String) -> void:
 			tampilkan_penggunaan_item(item_res, true, true)
 
 
+func _pasang_pip_durabilitas(btn: Button, item: ItemData, tinggi_pip: float = 4.0) -> void:
+	var maks: int = maxi(1, item.max_durability)
+	var sisa: int = item.get_durability()
+	var baris := HBoxContainer.new()
+	baris.name = "DurabilityPips"
+	baris.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	baris.offset_left = 8.0
+	baris.offset_right = -8.0
+	baris.offset_top = -(tinggi_pip + 5.0)
+	baris.offset_bottom = -5.0
+	baris.alignment = BoxContainer.ALIGNMENT_CENTER
+	baris.add_theme_constant_override("separation", 3)
+	baris.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var warna_isi: Color = Color("#5ed47a") if sisa >= 3 else (Color("#e8b84b") if sisa == 2 else Color("#e05252"))
+	var warna_kosong := Color(0.16, 0.14, 0.14, 0.78)
+	for p in range(maks):
+		var pip := ColorRect.new()
+		pip.custom_minimum_size = Vector2(10.0, tinggi_pip)
+		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pip.color = warna_isi if p < sisa else warna_kosong
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		baris.add_child(pip)
+	btn.add_child(baris)
+
+
 func _tampilkan_tooltip_slot_aktif(idx: int) -> void:
 	if _tooltip_item == null or idx < 0 or idx >= slot_item.size():
 		return
 	var s: Dictionary = slot_item[idx]
 	var item: ItemData = s.get("item_data", null)
 	var btn: Button = s.get("button", null)
-	if item == null or not is_instance_valid(btn) or s["used"]:
+	if item == null or not is_instance_valid(btn):
 		return
 	var catatan: String = ""
-	var cd: int = int(s.get("cooldown", 0))
-	if cd > 0:
-		catatan = tr("COOLDOWN: %d ROUND(S)") % cd
-	elif item.effect != null:
-		var cd_dasar: int = maxi(1, item.effect.cooldown_rounds)
-		catatan = tr("COOLDOWN: %d ROUND(S) — CONSUMED AFTER DUEL") % cd_dasar
+	var dur_teks: String = tr("DURABILITY: %d/%d") % [item.get_durability(), maxi(1, item.max_durability)]
+	if s["used"]:
+		catatan = tr("USED THIS FIGHT — %s") % dur_teks
+	else:
+		var cd: int = int(s.get("cooldown", 0))
+		if cd > 0:
+			catatan = tr("COOLDOWN: %d ROUND(S) — %s") % [cd, dur_teks]
+		elif item.is_healing_item():
+			catatan = tr("HEAL (1 USE) — %s") % dur_teks
+		elif item.effect != null:
+			var cd_dasar: int = maxi(1, item.effect.cooldown_rounds)
+			catatan = tr("CD: %dR — %s") % [cd_dasar, dur_teks]
+		else:
+			catatan = dur_teks
 	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
 
 
@@ -1436,9 +1475,21 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 	tampilkan_penggunaan_item(res_item, true, false, str(hasil.get("status_text", "")))
 
 	slot["used_in_fight"] = true
-	slot["cooldown"] = maxi(1, res_item.effect.cooldown_rounds)
-	slot["button"].disabled = true
-	_perbarui_visual_cooldown_slot(slot)
+	if res_item.is_healing_item():
+		slot["used"] = true
+		slot["cooldown"] = 0
+		slot["button"].disabled = true
+		slot["button"].modulate = Color(0.55, 0.52, 0.52, 1.0)
+		var cd_overlay: ColorRect = slot.get("cd_overlay", null)
+		if cd_overlay != null and is_instance_valid(cd_overlay):
+			cd_overlay.visible = false
+		if is_instance_valid(slot["label"]):
+			slot["label"].text = tr("USED")
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+	else:
+		slot["cooldown"] = maxi(1, res_item.effect.cooldown_rounds)
+		slot["button"].disabled = true
+		_perbarui_visual_cooldown_slot(slot)
 
 
 func _tambah_item_acak_lunchbox(jumlah: int) -> void:
@@ -1703,9 +1754,25 @@ func _konsumsi_item_terpakai_setelah_duel() -> void:
 		if not bool(slot.get("used_in_fight", false)):
 			continue
 		var res_item: ItemData = slot.get("item_data", null)
-		if res_item != null:
+		if res_item != null and res_item.consume_durability(1):
 			GameState.pakai_item_equip(res_item)
 		slot["used_in_fight"] = false
+
+	for s: Dictionary in slot_pasif:
+		var pasif_item: ItemData = s.get("item_data", null)
+		if pasif_item == null:
+			continue
+		var et: int = pasif_item.get_effect_type()
+		var hanya_saat_proc: bool = et in [
+			ItemEffect.EffectType.REVIVE_HALF_HP,
+			ItemEffect.EffectType.TIME_MACHINE_REVIVE,
+			ItemEffect.EffectType.FIRST_DEFEAT_DRAW,
+		]
+		var sudah_proc: bool = bool(s.get("triggered_in_fight", false)) or bool(s.get("removed", false))
+		if hanya_saat_proc and not sudah_proc:
+			continue
+		if pasif_item.consume_durability(1):
+			GameState.pakai_item_passive(pasif_item)
 
 
 func _akhiri_pertandingan(menang: bool) -> void:

@@ -23,4 +23,6 @@ description = " Large heal, but a 30% chance of a stomach ache: −1 HP per roun
 icon = ExtResource("1_dq12k")
 tier = ExtResource("3_w4dgj")
 effect = SubResource("ItemEffect_1")
+max_durability = 1
+is_healing = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"
