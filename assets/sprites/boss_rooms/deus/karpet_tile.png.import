@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dlj25ogxyrkd6"
-path="res://.godot/imported/karpet_tile.png-f9c376992a3156ed6eb7c9712277bcc0.ctex"
+path="res://.godot/imported/karpet_tile.png-88767d5b28e7ea1ace1253e836a63b8d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/boss_rooms/deus/karpet_tile.png"
-dest_files=["res://.godot/imported/karpet_tile.png-f9c376992a3156ed6eb7c9712277bcc0.ctex"]
+source_file="res://Assets/sprites/boss_rooms/deus/karpet_tile.png"
+dest_files=["res://.godot/imported/karpet_tile.png-88767d5b28e7ea1ace1253e836a63b8d.ctex"]
 
 [params]
 

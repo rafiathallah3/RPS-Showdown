@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://qwpkxi70pf36"
-path="res://.godot/imported/kristal_retak.wav-fb90162f0064322f5ca78c37af2e0165.sample"
+path="res://.godot/imported/kristal_retak.wav-32d9d845ddedb2b76f6ce3a910c656c7.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/kristal_retak.wav"
-dest_files=["res://.godot/imported/kristal_retak.wav-fb90162f0064322f5ca78c37af2e0165.sample"]
+source_file="res://Assets/audio/sfx/kristal_retak.wav"
+dest_files=["res://.godot/imported/kristal_retak.wav-32d9d845ddedb2b76f6ce3a910c656c7.sample"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cimtu4u8hoj8i"
-path="res://.godot/imported/dekor.png-98021c8a86c173d6f91187aafad7dde7.ctex"
+path="res://.godot/imported/dekor.png-7cb71cd6ecb4a727f615b8920f3b2936.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/rooms/abandoned_shop/dekor.png"
-dest_files=["res://.godot/imported/dekor.png-98021c8a86c173d6f91187aafad7dde7.ctex"]
+source_file="res://Assets/sprites/rooms/abandoned_shop/dekor.png"
+dest_files=["res://.godot/imported/dekor.png-7cb71cd6ecb4a727f615b8920f3b2936.ctex"]
 
 [params]
 

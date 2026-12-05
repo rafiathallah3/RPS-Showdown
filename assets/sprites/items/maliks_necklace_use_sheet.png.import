@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjqe3fr4c4cbe"
-path="res://.godot/imported/maliks_necklace_use_sheet.png-7e5c6a51cf77a3f5407be744b2592377.ctex"
+path="res://.godot/imported/maliks_necklace_use_sheet.png-e9f5cf4899b6847e5e6c416c84c2fea6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/maliks_necklace_use_sheet.png"
-dest_files=["res://.godot/imported/maliks_necklace_use_sheet.png-7e5c6a51cf77a3f5407be744b2592377.ctex"]
+source_file="res://Assets/sprites/items/maliks_necklace_use_sheet.png"
+dest_files=["res://.godot/imported/maliks_necklace_use_sheet.png-e9f5cf4899b6847e5e6c416c84c2fea6.ctex"]
 
 [params]
 

@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bvhion1q8a0l7"
-path="res://.godot/imported/duel_kena_damage.wav-fdcc192b2ad14444c9bb45291289f2f6.sample"
+path="res://.godot/imported/duel_kena_damage.wav-26affda31dfece7e84041cfc34aa9afe.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_kena_damage.wav"
-dest_files=["res://.godot/imported/duel_kena_damage.wav-fdcc192b2ad14444c9bb45291289f2f6.sample"]
+source_file="res://Assets/audio/sfx/duel_kena_damage.wav"
+dest_files=["res://.godot/imported/duel_kena_damage.wav-26affda31dfece7e84041cfc34aa9afe.sample"]
 
 [params]
 

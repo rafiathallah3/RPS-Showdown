@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://da48eaya7k71h"
-path="res://.godot/imported/triple_shot_espresso_use_sheet.png-694ed3577302bc4d629ba9200f342939.ctex"
+path="res://.godot/imported/triple_shot_espresso_use_sheet.png-d72230beb1bdf44baecbf53ab5a01b97.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/triple_shot_espresso_use_sheet.png"
-dest_files=["res://.godot/imported/triple_shot_espresso_use_sheet.png-694ed3577302bc4d629ba9200f342939.ctex"]
+source_file="res://Assets/sprites/items/triple_shot_espresso_use_sheet.png"
+dest_files=["res://.godot/imported/triple_shot_espresso_use_sheet.png-d72230beb1bdf44baecbf53ab5a01b97.ctex"]
 
 [params]
 

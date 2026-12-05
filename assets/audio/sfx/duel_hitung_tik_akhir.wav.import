@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://b0h5mukxl0k7x"
-path="res://.godot/imported/duel_hitung_tik_akhir.wav-1fb2675d6dd32a0030298df5f4b7b072.sample"
+path="res://.godot/imported/duel_hitung_tik_akhir.wav-7f0fd44d89c49ecf99c74c6cdd59901e.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_hitung_tik_akhir.wav"
-dest_files=["res://.godot/imported/duel_hitung_tik_akhir.wav-1fb2675d6dd32a0030298df5f4b7b072.sample"]
+source_file="res://Assets/audio/sfx/duel_hitung_tik_akhir.wav"
+dest_files=["res://.godot/imported/duel_hitung_tik_akhir.wav-7f0fd44d89c49ecf99c74c6cdd59901e.sample"]
 
 [params]
 

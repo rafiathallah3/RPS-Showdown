@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cpct387hd5tk2"
-path="res://.godot/imported/ring_hover.png-261caf1c20dfb674ce811b8205cbe1f9.ctex"
+path="res://.godot/imported/ring_hover.png-1ddd83c999a1bf07739c6ecfc9bef303.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/map/ring_hover.png"
-dest_files=["res://.godot/imported/ring_hover.png-261caf1c20dfb674ce811b8205cbe1f9.ctex"]
+source_file="res://Assets/ui/map/ring_hover.png"
+dest_files=["res://.godot/imported/ring_hover.png-1ddd83c999a1bf07739c6ecfc9bef303.ctex"]
 
 [params]
 

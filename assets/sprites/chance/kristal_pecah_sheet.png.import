@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjprfbldb8fe8"
-path="res://.godot/imported/kristal_pecah_sheet.png-46f5641eb1b40397f009dbb1458eb558.ctex"
+path="res://.godot/imported/kristal_pecah_sheet.png-9c3c19e0013094c621065e878c00c665.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/chance/kristal_pecah_sheet.png"
-dest_files=["res://.godot/imported/kristal_pecah_sheet.png-46f5641eb1b40397f009dbb1458eb558.ctex"]
+source_file="res://Assets/sprites/chance/kristal_pecah_sheet.png"
+dest_files=["res://.godot/imported/kristal_pecah_sheet.png-9c3c19e0013094c621065e878c00c665.ctex"]
 
 [params]
 

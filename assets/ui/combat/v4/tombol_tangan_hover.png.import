@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8qkl4f8f5b28"
-path="res://.godot/imported/tombol_tangan_hover.png-22e1b1e0343af1b53f29a4b58aa98d00.ctex"
+path="res://.godot/imported/tombol_tangan_hover.png-2dcb680dd159a44b4553215d5ebad417.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/tombol_tangan_hover.png"
-dest_files=["res://.godot/imported/tombol_tangan_hover.png-22e1b1e0343af1b53f29a4b58aa98d00.ctex"]
+source_file="res://Assets/ui/combat/v4/tombol_tangan_hover.png"
+dest_files=["res://.godot/imported/tombol_tangan_hover.png-2dcb680dd159a44b4553215d5ebad417.ctex"]
 
 [params]
 
