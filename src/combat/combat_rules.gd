@@ -58,6 +58,11 @@ var caffeinated_take_mult: float = 2.0
 var lawan_stun: bool = false
 var hp_awal_ronde_pemain: int = DEFAULT_MAX_HP
 
+# Prediksi AI: riwayat pilihan & hasil pemain, dipakai untuk menebak langkah berikutnya.
+var riwayat_pilihan_pemain: Array[int] = []
+var riwayat_hasil_pemain: Array[String] = []  # "menang" / "kalah" / "seri" dari sudut pandang pemain
+var peluang_ai_meleset: float = 0.25          # 25% AI sengaja asal pilih, supaya tidak terasa curang
+
 # Status efek pasif selama duel
 var pasif_greed_egg: bool = false
 var pasif_greed_penalty: float = 0.20
@@ -93,6 +98,8 @@ func reset_pertandingan(hp_maks: int = DEFAULT_MAX_HP, damage_dasar: int = BASE_
 	pilihan_pemain_multi.clear()
 	max_pilihan_ronde = 1
 	pilihan_terkunci = false
+	riwayat_pilihan_pemain.clear()
+	riwayat_hasil_pemain.clear()
 
 	damage_ganda_aktif = false
 	bleed_siap = false
@@ -175,7 +182,7 @@ func mulai_ronde_baru() -> void:
 	pilihan_pemain_multi.clear()
 	max_pilihan_ronde = 1
 	pilihan_terkunci = false
-	pilihan_lawan = randi() % JUMLAH_PILIHAN
+	pilihan_lawan = _pilih_lawan_pintar()
 	damage_ganda_aktif = false
 	bleed_siap = false
 	peluang_crit_ronde = 0.0
@@ -488,16 +495,16 @@ func hitung_hasil_ronde() -> Dictionary:
 	var proc_pasif: Array[String] = []
 	_selesaikan_multi_pilihan()
 
+	var hasil_dict: Dictionary
+
 	# Cek stun dari Unstable Dice
 	if lawan_stun:
-		return _selesaikan_kemenangan_pemain(proc_pasif, true)
-
-	if pilihan_pemain == -1:
-		return _selesaikan_kekalahan_pemain("timeout", "TOO SLOW! -%d HP", 10.0, proc_pasif)
-
-	if pilihan_pemain == pilihan_lawan:
+		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, true)
+	elif pilihan_pemain == -1:
+		hasil_dict = _selesaikan_kekalahan_pemain("timeout", "TOO SLOW! -%d HP", 10.0, proc_pasif)
+	elif pilihan_pemain == pilihan_lawan:
 		_kurangi_durasi_akhir_ronde()
-		return {
+		hasil_dict = {
 			"hasil": "seri",
 			"teks_key": "DRAW!",
 			"damage": 0,
@@ -508,11 +515,13 @@ func hitung_hasil_ronde() -> Dictionary:
 			"revived_by": "",
 			"reflected_dmg": 0,
 		}
+	elif apakah_pemain_menang(pilihan_pemain, pilihan_lawan):
+		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, false)
+	else:
+		hasil_dict = _selesaikan_kekalahan_pemain("kalah", "CRUSHED! -%d HP", 12.0, proc_pasif)
 
-	if apakah_pemain_menang(pilihan_pemain, pilihan_lawan):
-		return _selesaikan_kemenangan_pemain(proc_pasif, false)
-
-	return _selesaikan_kekalahan_pemain("kalah", "CRUSHED! -%d HP", 12.0, proc_pasif)
+	_catat_riwayat_pemain(hasil_dict)
+	return hasil_dict
 
 
 func _selesaikan_multi_pilihan() -> void:
@@ -708,6 +717,62 @@ func _kurangi_durasi_akhir_ronde() -> void:
 		ronde_kurang_dmg_lawan -= 1
 		if ronde_kurang_dmg_lawan == 0:
 			faktor_dmg_lawan = 1.0
+
+
+## Mencatat pilihan & hasil pemain ronde ini untuk prediksi AI ronde berikutnya.
+func _catat_riwayat_pemain(hasil_dict: Dictionary) -> void:
+	if pilihan_pemain < 0:
+		return
+	riwayat_pilihan_pemain.append(pilihan_pemain)
+	match str(hasil_dict.get("hasil", "seri")):
+		"menang": riwayat_hasil_pemain.append("menang")
+		"seri": riwayat_hasil_pemain.append("seri")
+		_: riwayat_hasil_pemain.append("kalah")
+
+
+## Memilih langkah lawan: meniru kebiasaan pemain (win-stay / lose-shift), dengan sedikit peluang asal pilih.
+func _pilih_lawan_pintar() -> int:
+	if riwayat_pilihan_pemain.is_empty() or randf() < peluang_ai_meleset:
+		return randi() % JUMLAH_PILIHAN
+	var prediksi: int = _prediksi_pilihan_pemain()
+	var pengalah: Array = _siapa_mengalahkan(prediksi)
+	if pengalah.is_empty():
+		return randi() % JUMLAH_PILIHAN
+	return pengalah[randi() % pengalah.size()]
+
+
+func _prediksi_pilihan_pemain() -> int:
+	var terakhir: int = riwayat_pilihan_pemain[-1]
+	var hasil_terakhir: String = riwayat_hasil_pemain[-1]
+	match hasil_terakhir:
+		"menang":
+			return terakhir  # win-stay: pemain cenderung mengulang langkah yang menang
+		"kalah":
+			var pengalah: Array = _siapa_mengalahkan(terakhir)
+			if pengalah.size() > 0:
+				return pengalah[randi() % pengalah.size()]  # lose-shift
+	return _pilihan_tersering_pemain()
+
+
+func _pilihan_tersering_pemain() -> int:
+	var hitungan: Dictionary = {}
+	for p: int in riwayat_pilihan_pemain:
+		hitungan[p] = hitungan.get(p, 0) + 1
+	var terbanyak: int = riwayat_pilihan_pemain[0]
+	var jumlah_terbanyak: int = -1
+	for p in hitungan:
+		if hitungan[p] > jumlah_terbanyak:
+			jumlah_terbanyak = hitungan[p]
+			terbanyak = p
+	return terbanyak
+
+
+func _siapa_mengalahkan(target: int) -> Array:
+	var hasil: Array = []
+	for pelaku in MATRIKS_MENANG:
+		if target in MATRIKS_MENANG[pelaku]:
+			hasil.append(pelaku)
+	return hasil
 
 
 static func apakah_pemain_menang(p: int, e: int) -> bool:
