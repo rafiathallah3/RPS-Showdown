@@ -13,6 +13,7 @@ short_label = "33% BLEED"
 value = 10.0
 chance = 0.33
 duration_rounds = -1
+cooldown_rounds = 3
 
 [resource]
 script = ExtResource("1_fdn7k")

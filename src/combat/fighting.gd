@@ -759,6 +759,27 @@ func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
 	btn.focus_entered.connect(_tampilkan_tooltip_slot_aktif.bind(idx))
 	btn.focus_exited.connect(_sembunyikan_tooltip_item)
 
+	var cd_overlay := ColorRect.new()
+	cd_overlay.name = "CooldownOverlay"
+	cd_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cd_overlay.color = Color(0.05, 0.04, 0.05, 0.64)
+	cd_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cd_overlay.visible = false
+	btn.add_child(cd_overlay)
+
+	var cd_label := Label.new()
+	cd_label.name = "CooldownLabel"
+	cd_label.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cd_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cd_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cd_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cd_label.add_theme_font_override("font", PIXEL_FONT)
+	cd_label.add_theme_font_size_override("font_size", 26)
+	cd_label.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	cd_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.03, 1.0))
+	cd_label.add_theme_constant_override("outline_size", 5)
+	cd_overlay.add_child(cd_label)
+
 	var lbl := Label.new()
 	lbl.text = def["short"]
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -778,8 +799,11 @@ func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
 		"slot_box": kotak_slot,
 		"button": btn,
 		"label": lbl,
+		"cd_overlay": cd_overlay,
+		"cd_label": cd_label,
 		"item_data": item_res,
 		"used": false,
+		"used_in_fight": false,
 		"cooldown": 0,
 	})
 
@@ -963,8 +987,9 @@ func _tampilkan_tooltip_slot_aktif(idx: int) -> void:
 	var cd: int = int(s.get("cooldown", 0))
 	if cd > 0:
 		catatan = tr("COOLDOWN: %d ROUND(S)") % cd
-	elif item.effect != null and item.effect.adalah_reusable():
-		catatan = tr("REUSABLE — %d ROUND COOLDOWN") % item.effect.cooldown_rounds
+	elif item.effect != null:
+		var cd_dasar: int = maxi(1, item.effect.cooldown_rounds)
+		catatan = tr("COOLDOWN: %d ROUND(S) — CONSUMED AFTER DUEL") % cd_dasar
 	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
 
 
@@ -1053,18 +1078,29 @@ func _atur_tombol_item_aktif(aktif: bool) -> void:
 		btn.disabled = (not aktif) or slot["used"] or cd > 0
 
 
-func _reset_label_item() -> void:
-	for slot in slot_item:
-		if slot["used"] or not is_instance_valid(slot["label"]):
-			continue
+func _perbarui_visual_cooldown_slot(slot: Dictionary) -> void:
+	var cd: int = int(slot.get("cooldown", 0))
+	var cd_overlay: ColorRect = slot.get("cd_overlay", null)
+	var cd_label: Label = slot.get("cd_label", null)
+	if cd_overlay != null and is_instance_valid(cd_overlay):
+		cd_overlay.visible = cd > 0
+	if cd_label != null and is_instance_valid(cd_label):
+		cd_label.text = str(cd) if cd > 0 else ""
+	if is_instance_valid(slot["label"]):
 		var lbl: Label = slot["label"]
-		var cd: int = int(slot.get("cooldown", 0))
 		if cd > 0:
 			lbl.text = "CD: %d" % cd
 			lbl.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
 		else:
 			lbl.text = slot["def"]["short"]
 			lbl.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
+
+
+func _reset_label_item() -> void:
+	for slot in slot_item:
+		if slot["used"] or not is_instance_valid(slot["label"]):
+			continue
+		_perbarui_visual_cooldown_slot(slot)
 
 
 func _tentukan_set_lengan() -> void:
@@ -1399,16 +1435,10 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 
 	tampilkan_penggunaan_item(res_item, true, false, str(hasil.get("status_text", "")))
 
-	if res_item.effect.adalah_reusable():
-		slot["cooldown"] = res_item.effect.cooldown_rounds
-		slot["button"].disabled = true
-		slot["label"].text = "CD: %d" % int(slot["cooldown"])
-		slot["label"].add_theme_color_override("font_color", WARNA_TEKS_REDUP)
-	else:
-		slot["used"] = true
-		slot["button"].disabled = true
-		GameState.pakai_item_equip(res_item)
-		_animasi_hapus_slot(slot)
+	slot["used_in_fight"] = true
+	slot["cooldown"] = maxi(1, res_item.effect.cooldown_rounds)
+	slot["button"].disabled = true
+	_perbarui_visual_cooldown_slot(slot)
 
 
 func _tambah_item_acak_lunchbox(jumlah: int) -> void:
@@ -1668,8 +1698,19 @@ func _selesaikan_hasil_ronde() -> void:
 		timer_reset.start()
 
 
+func _konsumsi_item_terpakai_setelah_duel() -> void:
+	for slot: Dictionary in slot_item:
+		if not bool(slot.get("used_in_fight", false)):
+			continue
+		var res_item: ItemData = slot.get("item_data", null)
+		if res_item != null:
+			GameState.pakai_item_equip(res_item)
+		slot["used_in_fight"] = false
+
+
 func _akhiri_pertandingan(menang: bool) -> void:
 	_tutup_cheatsheet()
+	_konsumsi_item_terpakai_setelah_duel()
 	aturan.fase = CombatRules.Fase.SELESAI
 	aturan.pemain_menang = menang
 	if menang and GameState.id_lawan_aktif != "":

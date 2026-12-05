@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://xl0fd72qv5n7"
+path="res://.godot/imported/Tutorial Room-Recovered.aseprite-7ec03c032409b28c88c2d0c7ae81f2ea.res"
+
+[deps]
+
+source_file="res://assets/sprites/rooms/Tutorial Room-Recovered.aseprite"
+dest_files=["res://.godot/imported/Tutorial Room-Recovered.aseprite-7ec03c032409b28c88c2d0c7ae81f2ea.res"]
+
+[params]
+

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dnleu522s1x3r" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="Script" path="res://src/overworld/rooms/room_tutorial.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/loot_chest.tscn" id="3_chest"]
+[ext_resource type="PackedScene" path="res://src/overworld/interactables/lore_paper.tscn" id="4_lore"]
+[ext_resource type="Resource" uid="uid://bif7fqkucnxti" path="res://data/items/es_teh_manis.tres" id="5_esteh"]
+[ext_resource type="Resource" uid="uid://2u0dxi3ik13a" path="res://data/items/rusty_knife.tres" id="6_knife"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="7_item_script"]
+
+[node name="RoomTutorial" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+room_id = "tutorial_room"
+room_title = "Tutorial Room"
+floor_color = Color(0.08, 0.08, 0.09, 1)
+wall_color = Color(0.14, 0.14, 0.18, 1)
+accent_color = Color(0.75, 0.24, 0.22, 1)
+is_dark_room = false
+
+[node name="StarterChest" parent="Interactables" index="1" instance=ExtResource("3_chest")]
+position = Vector2(130, 175)
+chest_id = "tutorial_starter_chest"
+loot = Array[ExtResource("7_item_script")]([ExtResource("5_esteh"), ExtResource("6_knife")])
+
+[node name="LoreControls" parent="Interactables" index="2" instance=ExtResource("4_lore")]
+position = Vector2(240, 225)
+lore_id = "tutorial_controls"
+lore_title = "Field Manual: Survival Basics"
+lore_body = "Move with WASD and press E or SPACE to inspect notes, loot crates, and use doors. Press TAB or I to open your bag—equip gear into active slots before stepping into a duel."
+
+[node name="LoreCombat" parent="Interactables" index="3" instance=ExtResource("4_lore")]
+position = Vector2(345, 295)
+lore_id = "tutorial_combat"
+lore_title = "Scratched Note: The Duel"
+lore_body = "In combat, pick ROCK, PAPER, SCISSORS, GUN, or BEAST before the timer runs out. Each hand beats two others. Once you clear a room or fight, it gets crossed off on your map—follow the bright next node to keep moving."

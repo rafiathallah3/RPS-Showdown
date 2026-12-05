@@ -12,6 +12,7 @@ short_label = "3X / 2X"
 value = 3.0
 secondary_value = 2.0
 duration_rounds = -1
+cooldown_rounds = 4
 
 [resource]
 script = ExtResource("1_nghtl")

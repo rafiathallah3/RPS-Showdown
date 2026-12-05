@@ -11,6 +11,7 @@ effect_type = 3
 short_label = "-25% IN"
 value = 0.75
 duration_rounds = 3
+cooldown_rounds = 4
 
 [resource]
 script = ExtResource("1_0vkv6")

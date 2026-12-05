@@ -1040,6 +1040,8 @@ func gambar_garis_koneksi(pos_asal: Vector2, pos_tujuan: Vector2, jenis: String 
 	garis.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	garis.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	garis.width = 2.0 * SKALA_LATAR
+	if jenis == "path_open":
+		garis.modulate = Color(1.22, 1.18, 1.08, 1.0)
 	wadah_garis.add_child(garis)
 
 
@@ -1066,7 +1068,10 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 
 	if data_node.revealed:
 		tile.texture = load(FOLDER_PETA + "node_%s.png" % _gambar_untuk_node(data_node))
-		tombol.tooltip_text = GameState.DATA_BOS[data_node.bos]["nama"] if ada_bos else _ambil_label_tipe(data_node.type)
+		if data_node.id == 1 and data_node.type == MapNodeData.Type.SAFEZONE:
+			tombol.tooltip_text = "Tutorial"
+		else:
+			tombol.tooltip_text = GameState.DATA_BOS[data_node.bos]["nama"] if ada_bos else _ambil_label_tipe(data_node.type)
 	else:
 		tombol.tooltip_text = "?"
 	tile.size = ukuran_node
@@ -1093,35 +1098,40 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 			tombol.disabled = true
 
 	if bisa_dipilih:
+		var warna_tile_aktif := Color(1.15, 1.12, 1.05)
+		tile.modulate = warna_tile_aktif
 		var cincin := _tekstur_peta("ring_open")
 		cincin.size = ukuran_node
+		cincin.modulate = Color(1.35, 1.28, 1.1, 1.0)
 		tombol.add_child(cincin)
 		tombol.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		tombol.mouse_entered.connect(func() -> void:
 			cincin.texture = load(FOLDER_PETA + "ring_hover.png")
-			tile.modulate = Color(1.18, 1.15, 1.1))
+			tile.modulate = Color(1.32, 1.28, 1.18))
 		tombol.mouse_exited.connect(func() -> void:
 			cincin.texture = load(FOLDER_PETA + "ring_open.png")
-			tile.modulate = Color.WHITE)
+			tile.modulate = warna_tile_aktif)
 		var kedip := cincin.create_tween().set_loops()
-		kedip.tween_property(cincin, "modulate:a", 0.45, 0.5)
-		kedip.tween_property(cincin, "modulate:a", 1.0, 0.5)
-	elif sudah_selesai:
-		tile.modulate = Color(0.62, 0.6, 0.58)
-		var silang := _tekstur_peta("cleared")
-		silang.size = ukuran_node
-		tombol.add_child(silang)
-	elif data_node.id == GameState.node_saat_ini:
-		var penanda := _tekstur_peta("marker")
-		penanda.size = penanda.texture.get_size() * SKALA_TILE * 2
-		penanda.position = Vector2(floorf((ukuran_node.x - penanda.size.x) * 0.5), -penanda.size.y - 4)
-		tombol.add_child(penanda)
-		_penanda_aktif = penanda
-		var lompat := penanda.create_tween().set_loops()
-		lompat.tween_property(penanda, "position:y", penanda.position.y + 3, 0.4).set_trans(Tween.TRANS_SINE)
-		lompat.tween_property(penanda, "position:y", penanda.position.y, 0.4).set_trans(Tween.TRANS_SINE)
+		kedip.tween_property(cincin, "modulate:a", 0.7, 0.45)
+		kedip.tween_property(cincin, "modulate:a", 1.0, 0.45)
 	else:
-		tile.modulate = Color(0.82, 0.8, 0.78)   # belum bisa dituju: sedikit redup
+		if sudah_selesai:
+			tile.modulate = Color(0.62, 0.6, 0.58)
+			var silang := _tekstur_peta("cleared")
+			silang.size = ukuran_node
+			tombol.add_child(silang)
+		elif data_node.id != GameState.node_saat_ini:
+			tile.modulate = Color(0.82, 0.8, 0.78)   # belum bisa dituju: sedikit redup
+
+		if data_node.id == GameState.node_saat_ini:
+			var penanda := _tekstur_peta("marker")
+			penanda.size = penanda.texture.get_size() * SKALA_TILE * 2
+			penanda.position = Vector2(floorf((ukuran_node.x - penanda.size.x) * 0.5), -penanda.size.y - 4)
+			tombol.add_child(penanda)
+			_penanda_aktif = penanda
+			var lompat := penanda.create_tween().set_loops()
+			lompat.tween_property(penanda, "position:y", penanda.position.y + 3, 0.4).set_trans(Tween.TRANS_SINE)
+			lompat.tween_property(penanda, "position:y", penanda.position.y, 0.4).set_trans(Tween.TRANS_SINE)
 
 	_tombol_node_map[data_node.id] = tombol
 	var target_wadah_node: Control = _konten_node if _konten_node != null else wadah_node
@@ -1216,7 +1226,9 @@ func _saat_tombol_node_ditekan(node_id: int) -> void:
 		MapNodeData.Type.BOSS, MapNodeData.Type.MINIBOSS:
 			GameState.masuk_ruang_bos(node_id)
 		MapNodeData.Type.SAFEZONE:
-			if not GameState.SCENE_RUANG_EKSPLORASI.is_empty():
+			if node_id == 1:
+				GameState.masuk_ruang_eksplorasi(GameState.SCENE_RUANG_TUTORIAL)
+			elif not GameState.SCENE_RUANG_EKSPLORASI.is_empty():
 				var idx_ruang: int = node_id % int(GameState.SCENE_RUANG_EKSPLORASI.size())
 				GameState.masuk_ruang_eksplorasi(GameState.SCENE_RUANG_EKSPLORASI[idx_ruang])
 		MapNodeData.Type.CHANCE:

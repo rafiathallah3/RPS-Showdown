@@ -11,6 +11,7 @@ effect_type = 5
 short_label = "2 HANDS"
 value = 2.0
 duration_rounds = 1
+cooldown_rounds = 3
 
 [resource]
 script = ExtResource("1_dilsy")

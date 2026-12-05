@@ -25,7 +25,7 @@ const LANGKAH_DUEL: Array = [
 	["MainLayout/TopBar", "BEAT THE CLOCK",
 		"Pick before the timer runs out, or you lose 15 HP.\nEmpty the enemy's HP bar to win the duel."],
 	["MainLayout/BottomDock/DockMargin/DockHBox/InventorySection", "SCAVENGED GEAR",
-		"Click an item to use it. Each item works once per duel,\nso save it for the right moment."],
+		"Click an item to use it. Items recharge on cooldown between rounds\nand are consumed once the duel ends."],
 ]
 
 const LANGKAH_PETA: Array = [

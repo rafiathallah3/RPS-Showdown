@@ -49,4 +49,6 @@ func interact(_player: Node2D, _room: Node) -> void:
 	is_interactable = false
 	set_highlighted(false)
 	Sfx.mainkan("pintu_keluar")
+	if GameState.node_saat_ini > 0 and GameState.node_saat_ini < GameState.peta_node.size():
+		GameState.tandai_lawan_kalah("node_%d" % GameState.node_saat_ini)
 	Transisi.pindah_ke_file(target_scene)

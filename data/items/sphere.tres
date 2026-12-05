@@ -12,6 +12,7 @@ short_label = "50% CRIT"
 secondary_value = 2.0
 chance = 0.5
 duration_rounds = 1
+cooldown_rounds = 2
 
 [resource]
 script = ExtResource("1_5vdrf")

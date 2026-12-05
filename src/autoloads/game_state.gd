@@ -12,6 +12,7 @@ const SCENE_LOADING: String = "res://src/ui/loading_screen.tscn"
 const SCENE_KEJADIAN: String = "res://src/overworld/rooms/chance_room.tscn"
 const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
 const SCENE_RUANG_BOS: String = "res://src/overworld/rooms/room_boss.tscn"
+const SCENE_RUANG_TUTORIAL: String = "res://src/overworld/rooms/room_tutorial.tscn"
 const SCENE_CUTSCENE: String = "res://src/ui/opening_cutscene.tscn"
 const SCENE_AKHIR: String = "res://src/ui/akhir_run.tscn"
 

@@ -12,6 +12,7 @@ short_label = "+2 ITEMS"
 value = 2.0
 secondary_value = 10.0
 chance = 0.15
+cooldown_rounds = 5
 
 [resource]
 script = ExtResource("1_njcaw")

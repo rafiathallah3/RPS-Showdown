@@ -11,6 +11,7 @@ script = ExtResource("item_effect_script")
 effect_type = 2
 short_label = "+3S TIME"
 value = 3.0
+cooldown_rounds = 2
 
 [resource]
 script = ExtResource("1_165ji")

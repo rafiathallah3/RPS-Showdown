@@ -11,6 +11,7 @@ effect_type = 8
 short_label = "HEAL/SHD"
 value = 0.5
 secondary_value = 0.25
+cooldown_rounds = 4
 
 [resource]
 script = ExtResource("1_ujajq")

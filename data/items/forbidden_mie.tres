@@ -13,6 +13,7 @@ short_label = "FULL+50%"
 value = 0.5
 secondary_value = 20.0
 duration_rounds = -1
+cooldown_rounds = 5
 
 [resource]
 script = ExtResource("1_r8hip")
