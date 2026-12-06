@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://es7dei7rw8t0"
-path="res://.godot/imported/cataclysm_sheet.png-1512df2990b0d16c3972b88d9d4be6ff.ctex"
+path="res://.godot/imported/cataclysm_sheet.png-80a96c94950905500f52ac1319824a9e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/overworld/cataclysm_sheet.png"
-dest_files=["res://.godot/imported/cataclysm_sheet.png-1512df2990b0d16c3972b88d9d4be6ff.ctex"]
+source_file="res://Assets/sprites/characters/overworld/cataclysm_sheet.png"
+dest_files=["res://.godot/imported/cataclysm_sheet.png-80a96c94950905500f52ac1319824a9e.ctex"]
 
 [params]
 

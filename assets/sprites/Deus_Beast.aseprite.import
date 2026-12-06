@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://cpos3nemetsx4"
-path="res://.godot/imported/Deus_Beast.aseprite-2f32cfadece0167fb2aab510fc3123bb.res"
+path="res://.godot/imported/Deus_Beast.aseprite-3fb418d2138f003c2c13b7252225dc76.res"
 
 [deps]
 
-source_file="res://assets/sprites/Deus_Beast.aseprite"
-dest_files=["res://.godot/imported/Deus_Beast.aseprite-2f32cfadece0167fb2aab510fc3123bb.res"]
+source_file="res://Assets/sprites/Deus_Beast.aseprite"
+dest_files=["res://.godot/imported/Deus_Beast.aseprite-3fb418d2138f003c2c13b7252225dc76.res"]
 
 [params]
 

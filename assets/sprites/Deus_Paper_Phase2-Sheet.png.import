@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://baf2gdjspsn4f"
-path="res://.godot/imported/Deus_Paper_Phase2-Sheet.png-01e76b2ece97673016cad35c0a4ba2fd.ctex"
+path="res://.godot/imported/Deus_Paper_Phase2-Sheet.png-1578b12d21af7688e268e4d5e425af27.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Deus_Paper_Phase2-Sheet.png"
-dest_files=["res://.godot/imported/Deus_Paper_Phase2-Sheet.png-01e76b2ece97673016cad35c0a4ba2fd.ctex"]
+source_file="res://Assets/sprites/Deus_Paper_Phase2-Sheet.png"
+dest_files=["res://.godot/imported/Deus_Paper_Phase2-Sheet.png-1578b12d21af7688e268e4d5e425af27.ctex"]
 
 [params]
 

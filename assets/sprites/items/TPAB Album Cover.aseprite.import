@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://xnua2chowjf3"
-path="res://.godot/imported/TPAB Album Cover.aseprite-ef0e164e6710cec635da7d5c1362640c.res"
+path="res://.godot/imported/TPAB Album Cover.aseprite-8beb35787b48cdd561e01e6f7e3f43e3.res"
 
 [deps]
 
-source_file="res://assets/sprites/items/TPAB Album Cover.aseprite"
-dest_files=["res://.godot/imported/TPAB Album Cover.aseprite-ef0e164e6710cec635da7d5c1362640c.res"]
+source_file="res://Assets/sprites/items/TPAB Album Cover.aseprite"
+dest_files=["res://.godot/imported/TPAB Album Cover.aseprite-8beb35787b48cdd561e01e6f7e3f43e3.res"]
 
 [params]
 

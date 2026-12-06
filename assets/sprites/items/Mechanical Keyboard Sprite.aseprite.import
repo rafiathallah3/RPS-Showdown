@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://crp3qqxj2aq7g"
-path="res://.godot/imported/Mechanical Keyboard Sprite.aseprite-3f8caff7b39c5e137f6c66b3a9c3d2c6.res"
+path="res://.godot/imported/Mechanical Keyboard Sprite.aseprite-73b27bbb7de7e0202e87385255ebc444.res"
 
 [deps]
 
-source_file="res://assets/sprites/items/Mechanical Keyboard Sprite.aseprite"
-dest_files=["res://.godot/imported/Mechanical Keyboard Sprite.aseprite-3f8caff7b39c5e137f6c66b3a9c3d2c6.res"]
+source_file="res://Assets/sprites/items/Mechanical Keyboard Sprite.aseprite"
+dest_files=["res://.godot/imported/Mechanical Keyboard Sprite.aseprite-73b27bbb7de7e0202e87385255ebc444.res"]
 
 [params]
 

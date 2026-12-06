@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0vgnhba1igmd"
-path="res://.godot/imported/Passport.png-16529b6c4f878477c9de27dbeb298a53.ctex"
+path="res://.godot/imported/Passport.png-6b6dae195f0b92f2286b77f42e7521f9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/Passport.png"
-dest_files=["res://.godot/imported/Passport.png-16529b6c4f878477c9de27dbeb298a53.ctex"]
+source_file="res://Assets/sprites/items/Passport.png"
+dest_files=["res://.godot/imported/Passport.png-6b6dae195f0b92f2286b77f42e7521f9.ctex"]
 
 [params]
 

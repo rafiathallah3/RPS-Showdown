@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxg25jqvgdht1"
-path="res://.godot/imported/bingkai_potret.png-f609ad7336500cd49d7ad0f75c16019d.ctex"
+path="res://.godot/imported/bingkai_potret.png-e0a7fb66df8c7082ebfe52d0975e9105.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/bingkai_potret.png"
-dest_files=["res://.godot/imported/bingkai_potret.png-f609ad7336500cd49d7ad0f75c16019d.ctex"]
+source_file="res://Assets/ui/combat/v4/bingkai_potret.png"
+dest_files=["res://.godot/imported/bingkai_potret.png-e0a7fb66df8c7082ebfe52d0975e9105.ctex"]
 
 [params]
 

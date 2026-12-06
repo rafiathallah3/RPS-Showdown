@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwjjaup33sp8x"
-path="res://.godot/imported/valentine.png-0d6513d9dd3288b5def9584ab1c98d40.ctex"
+path="res://.godot/imported/valentine.png-8902dc9d9bd4af452d03dbcb970c289b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/portraits/valentine.png"
-dest_files=["res://.godot/imported/valentine.png-0d6513d9dd3288b5def9584ab1c98d40.ctex"]
+source_file="res://Assets/sprites/characters/portraits/valentine.png"
+dest_files=["res://.godot/imported/valentine.png-8902dc9d9bd4af452d03dbcb970c289b.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ds3aqqg7vbjqj"
-path="res://.godot/imported/paradoxical_existence.png-460d2a01f64f2ab484b946225a4faf8f.ctex"
+path="res://.godot/imported/paradoxical_existence.png-7a09511bf5ce1bd0d3fdecd104567af5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/paradoxical_existence.png"
-dest_files=["res://.godot/imported/paradoxical_existence.png-460d2a01f64f2ab484b946225a4faf8f.ctex"]
+source_file="res://Assets/sprites/items/paradoxical_existence.png"
+dest_files=["res://.godot/imported/paradoxical_existence.png-7a09511bf5ce1bd0d3fdecd104567af5.ctex"]
 
 [params]
 

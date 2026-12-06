@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://fxhdb6ucjpyu"
-path="res://.godot/imported/peta_lensa_recon.wav-cfca6964bc616b85ecbbe873cda5fc71.sample"
+path="res://.godot/imported/peta_lensa_recon.wav-f2c60d9e58c990b95589eddf5a855fe5.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/peta_lensa_recon.wav"
-dest_files=["res://.godot/imported/peta_lensa_recon.wav-cfca6964bc616b85ecbbe873cda5fc71.sample"]
+source_file="res://Assets/audio/sfx/peta_lensa_recon.wav"
+dest_files=["res://.godot/imported/peta_lensa_recon.wav-f2c60d9e58c990b95589eddf5a855fe5.sample"]
 
 [params]
 

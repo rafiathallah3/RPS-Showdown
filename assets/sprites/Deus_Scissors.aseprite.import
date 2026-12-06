@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://crfkank02ybpw"
-path="res://.godot/imported/Deus_Scissors.aseprite-b18526d84a1fc0f816eddfa9980f6f97.res"
+path="res://.godot/imported/Deus_Scissors.aseprite-3696b0c3b4378675aae915a53e946d4c.res"
 
 [deps]
 
-source_file="res://assets/sprites/Deus_Scissors.aseprite"
-dest_files=["res://.godot/imported/Deus_Scissors.aseprite-b18526d84a1fc0f816eddfa9980f6f97.res"]
+source_file="res://Assets/sprites/Deus_Scissors.aseprite"
+dest_files=["res://.godot/imported/Deus_Scissors.aseprite-3696b0c3b4378675aae915a53e946d4c.res"]
 
 [params]
 

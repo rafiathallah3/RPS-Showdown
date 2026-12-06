@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr17q68y5dlvo"
-path="res://.godot/imported/totem_sheet.png-024b1c606794cab51237cb3c1be5e12d.ctex"
+path="res://.godot/imported/totem_sheet.png-e66d28802b691e36cf0772293f9645e1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/boss_rooms/cataclysm/totem_sheet.png"
-dest_files=["res://.godot/imported/totem_sheet.png-024b1c606794cab51237cb3c1be5e12d.ctex"]
+source_file="res://Assets/sprites/boss_rooms/cataclysm/totem_sheet.png"
+dest_files=["res://.godot/imported/totem_sheet.png-e66d28802b691e36cf0772293f9645e1.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0b8tmn1wn6nv"
-path="res://.godot/imported/Deus_Beast_Phase2-Sheet.png-ccb28a91ee3d5cfdfd001dbfbb04d55d.ctex"
+path="res://.godot/imported/Deus_Beast_Phase2-Sheet.png-21266def55892383fa170c686d197298.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Deus_Beast_Phase2-Sheet.png"
-dest_files=["res://.godot/imported/Deus_Beast_Phase2-Sheet.png-ccb28a91ee3d5cfdfd001dbfbb04d55d.ctex"]
+source_file="res://Assets/sprites/Deus_Beast_Phase2-Sheet.png"
+dest_files=["res://.godot/imported/Deus_Beast_Phase2-Sheet.png-21266def55892383fa170c686d197298.ctex"]
 
 [params]
 

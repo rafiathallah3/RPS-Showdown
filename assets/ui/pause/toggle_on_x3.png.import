@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ulbom82jkj16"
-path="res://.godot/imported/toggle_on_x3.png-8569f15e2b00a89718dfc3bc16aa40c6.ctex"
+path="res://.godot/imported/toggle_on_x3.png-4eb470d58669ebcfbcd4e39f2610f8ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/pause/toggle_on_x3.png"
-dest_files=["res://.godot/imported/toggle_on_x3.png-8569f15e2b00a89718dfc3bc16aa40c6.ctex"]
+source_file="res://Assets/ui/pause/toggle_on_x3.png"
+dest_files=["res://.godot/imported/toggle_on_x3.png-4eb470d58669ebcfbcd4e39f2610f8ae.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b14wxkj8ddwgo"
-path="res://.godot/imported/Orb of Paroxysm'-Sheet.png-589fa2f74d283b939f9cbbe230222aa2.ctex"
+path="res://.godot/imported/Orb of Paroxysm'-Sheet.png-ff15214c6504d489f5a3d0a21c5c1ec7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/Orb of Paroxysm'-Sheet.png"
-dest_files=["res://.godot/imported/Orb of Paroxysm'-Sheet.png-589fa2f74d283b939f9cbbe230222aa2.ctex"]
+source_file="res://Assets/sprites/items/Orb of Paroxysm'-Sheet.png"
+dest_files=["res://.godot/imported/Orb of Paroxysm'-Sheet.png-ff15214c6504d489f5a3d0a21c5c1ec7.ctex"]
 
 [params]
 

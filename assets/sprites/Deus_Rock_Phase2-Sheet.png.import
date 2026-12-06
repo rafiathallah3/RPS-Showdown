@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnsj7jpgi4k02"
-path="res://.godot/imported/Deus_Rock_Phase2-Sheet.png-ba31d92949851b3ae421d68118e9c72e.ctex"
+path="res://.godot/imported/Deus_Rock_Phase2-Sheet.png-09afbda9ec38848fdd69ba3f29313018.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/Deus_Rock_Phase2-Sheet.png"
-dest_files=["res://.godot/imported/Deus_Rock_Phase2-Sheet.png-ba31d92949851b3ae421d68118e9c72e.ctex"]
+source_file="res://Assets/sprites/Deus_Rock_Phase2-Sheet.png"
+dest_files=["res://.godot/imported/Deus_Rock_Phase2-Sheet.png-09afbda9ec38848fdd69ba3f29313018.ctex"]
 
 [params]
 

@@ -47,7 +47,7 @@ func _ambil_daftar_event() -> Array[Dictionary]:
 		{
 			"id": "kick",
 			"label": "JUMPSCARE!",
-			"chance": 25.0,
+			"chance": 10.0,
 		},
 		{
 			"id": "back_to_map",
@@ -279,7 +279,7 @@ func _jalankan_event(id_event: String) -> void:
 
 	match id_event:
 		"kick":
-			_tampilkan_jumpscare_lalu_ke_menu()
+			_tampilkan_jumpscare_lalu_ke_peta()
 
 		"back_to_map":
 			_set_gerakan_pemain(true)
@@ -316,8 +316,7 @@ func _muat_audio_ogg(path_ogg: String) -> AudioStream:
 		return AudioStreamOggVorbis.load_from_file(global_path)
 	return null
 
-
-func _tampilkan_jumpscare_lalu_ke_menu() -> void:
+func _tampilkan_jumpscare_lalu_ke_peta() -> void:
 	_sembunyikan_dialog()
 	var layer := CanvasLayer.new()
 	layer.layer = 100
@@ -355,7 +354,9 @@ func _tampilkan_jumpscare_lalu_ke_menu() -> void:
 		player_sfx.stop()
 	if is_instance_valid(layer):
 		layer.queue_free()
-	GameState.keluar_ke_menu()
+	if is_inside_tree():
+		_set_gerakan_pemain(true)
+		GameState.selesai_kejadian()
 
 
 func _jatuhkan_item() -> void:

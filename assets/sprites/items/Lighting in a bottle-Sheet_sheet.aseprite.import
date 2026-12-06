@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://cbixihg13csmq"
-path="res://.godot/imported/Lighting in a bottle-Sheet_sheet.aseprite-58b6a6f0c25e7f60d044f292144e047c.res"
+path="res://.godot/imported/Lighting in a bottle-Sheet_sheet.aseprite-28115a402afd381734f21d60cb2e7591.res"
 
 [deps]
 
-source_file="res://assets/sprites/items/Lighting in a bottle-Sheet_sheet.aseprite"
-dest_files=["res://.godot/imported/Lighting in a bottle-Sheet_sheet.aseprite-58b6a6f0c25e7f60d044f292144e047c.res"]
+source_file="res://Assets/sprites/items/Lighting in a bottle-Sheet_sheet.aseprite"
+dest_files=["res://.godot/imported/Lighting in a bottle-Sheet_sheet.aseprite-28115a402afd381734f21d60cb2e7591.res"]
 
 [params]
 

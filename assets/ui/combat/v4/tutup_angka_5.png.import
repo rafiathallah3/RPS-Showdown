@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1pmbtb1psd1m"
-path="res://.godot/imported/tutup_angka_5.png-0281e024f70f2d307c636296faa56805.ctex"
+path="res://.godot/imported/tutup_angka_5.png-840f4acb7e5d10838e11a877588471db.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/combat/v4/tutup_angka_5.png"
-dest_files=["res://.godot/imported/tutup_angka_5.png-0281e024f70f2d307c636296faa56805.ctex"]
+source_file="res://Assets/ui/combat/v4/tutup_angka_5.png"
+dest_files=["res://.godot/imported/tutup_angka_5.png-840f4acb7e5d10838e11a877588471db.ctex"]
 
 [params]
 

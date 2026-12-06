@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dv0q1md12ujdd"]
 
-[ext_resource type="Script" path="res://src/upgrader/item_data.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/mechanical_keyboard.png" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/mechanical_keyboard_idle_sheet.png" id="3_sheet"]
-[ext_resource type="Resource" path="res://data/tiers/legendary.tres" id="4_tier"]
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="5_effect"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://147o4rao23u1" path="res://assets/sprites/items/mechanical_keyboard.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://b8myja02bybla" path="res://assets/sprites/items/mechanical_keyboard_idle_sheet.png" id="3_sheet"]
+[ext_resource type="Resource" uid="uid://2rrkrnx4o14o" path="res://data/tiers/legendary.tres" id="4_tier"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="5_effect"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("5_effect")
@@ -21,7 +21,6 @@ icon = ExtResource("2_icon")
 idle_sheet = ExtResource("3_sheet")
 idle_frames = 8
 tier = ExtResource("4_tier")
-item_type = 0
 effect = SubResource("ItemEffect_1")
 max_durability = 1
 enemy_blacklisted = true
