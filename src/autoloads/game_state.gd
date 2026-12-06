@@ -32,6 +32,7 @@ const DIR_PORTRAIT: String = "res://assets/sprites/characters/portraits/"
 const PORTRAIT_KHUSUS: Dictionary = {
 	"cataclysm": DIR_PORTRAIT + "Cataclysm_Portrait-Sheet.png",
 }
+const PORTRAIT_HADAP_KIRI: Array[String] = ["cataclysm"]
 
 ## Urutan = urutan di menu pilih karakter. Hobo & Valentine terbuka dari awal.
 ## "syarat" = petunjuk cara membuka (tampil di kartu terkunci).
@@ -698,6 +699,27 @@ func bos_aktif() -> String:
 	if node_bos_aktif < 0 or node_bos_aktif >= peta_node.size():
 		return ""
 	return peta_node[node_bos_aktif].bos
+
+
+func portrait_hadap_kiri(id_karakter: String) -> bool:
+	return id_karakter in PORTRAIT_HADAP_KIRI
+
+
+func kurangi_durabilitas_item(item: ItemData, bagian: String = "equipped") -> bool:
+	if item == null:
+		return false
+	var arr: Array[ItemData] = _inv.ambil_array_slot(bagian)
+	if not (item in arr):
+		return false
+	var hancur: bool = item.consume_durability(1)
+	if hancur:
+		if bagian == "passive":
+			pakai_item_passive(item)
+		else:
+			pakai_item_equip(item)
+	else:
+		inventory_berubah.emit(item)
+	return hancur
 
 
 func portrait_karakter(id_karakter: String) -> Texture2D:

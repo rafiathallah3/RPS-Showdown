@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="ItemData" format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bwrju6ualddqs"]
 
-[ext_resource type="Script" path="res://src/upgrader/item_data.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/items/bloodstained_knife.png" id="2_icon"]
-[ext_resource type="Resource" path="res://data/tiers/rare.tres" id="3_tier"]
-[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="4_effect"]
+[ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://gq4jdu8uet72" path="res://assets/sprites/items/bloodstained_knife.png" id="2_icon"]
+[ext_resource type="Resource" uid="uid://benw5p3mqyfbo" path="res://data/tiers/rare.tres" id="3_tier"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="4_effect"]
 
 [sub_resource type="Resource" id="ItemEffect_1"]
 script = ExtResource("4_effect")

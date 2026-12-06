@@ -334,3 +334,13 @@ Your choice is locked until the run ends.,Your choice is locked until the run en
 FINISH A RUN WITHOUT LOSING ANY HP,FINISH A RUN WITHOUT LOSING ANY HP,SELESAIKAN RUN TANPA KEHILANGAN HP
 DEFEAT DEUS,DEFEAT DEUS,KALAHKAN DEUS
 SOME THINGS ARE BETTER LEFT BROKEN...,SOME THINGS ARE BETTER LEFT BROKEN...,BEBERAPA HAL LEBIH BAIK DIBIARKAN HANCUR...
+One-time use,One-time use,Sekali pakai
+ONE-TIME USE,ONE-TIME USE,SEKALI PAKAI
+ENEMY ONE-TIME USE,ENEMY ONE-TIME USE,MUSUH — SEKALI PAKAI
+DURABILITY: %d/%d,DURABILITY: %d/%d,DURABILITAS: %d/%d
+Durability: %d/%d fight(s),Durability: %d/%d fight(s),Durabilitas: %d/%d duel
+Healing (+),Healing (+),Penyembuh (+)
+USED THIS FIGHT — %s,USED THIS FIGHT — %s,TERPAKAI DI DUEL INI — %s
+COOLDOWN: %d ROUND(S) — %s,COOLDOWN: %d ROUND(S) — %s,COOLDOWN: %d RONDE — %s
+CD: %dR — %s,CD: %dR — %s,CD: %dR — %s
+1 USE/FIGHT — %s,1 USE/FIGHT — %s,1X PER DUEL — %s

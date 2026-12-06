@@ -229,8 +229,10 @@ func _susun_baris() -> Array[Dictionary]:
 	var hasil: Array[Dictionary] = []
 	for b in DIALOG.get(_id_bos, []):
 		var bos: bool = b[0] == "b"
+		var id_pembicara: String = _id_bos if bos else id_pemain
 		hasil.append({"nama": nama_bos if bos else nama_pemain, "portrait": portrait_bos if bos else portrait_pemain,
-			"teks": b[1], "kanan": not bos})
+			"teks": b[1], "kanan": not bos, "flip_dasar": GameState.portrait_hadap_kiri(id_pembicara)})
 	if id_pemain == _id_bos:
-		hasil.insert(1, {"nama": nama_bos, "portrait": portrait_bos, "teks": DIALOG_CERMIN, "kanan": false})
+		hasil.insert(1, {"nama": nama_bos, "portrait": portrait_bos, "teks": DIALOG_CERMIN, "kanan": false,
+			"flip_dasar": GameState.portrait_hadap_kiri(_id_bos)})
 	return hasil

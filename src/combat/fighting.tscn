@@ -16,7 +16,7 @@
 [ext_resource type="Texture2D" uid="uid://dk5x7pmdn8j3c" path="res://assets/ui/combat/v4/tombol_tangan_pilih.png" id="t_hand_pilih"]
 [ext_resource type="Texture2D" uid="uid://b42twly1repy5" path="res://assets/ui/combat/v4/hp_bingkai.png" id="t_hp_bg"]
 [ext_resource type="Texture2D" uid="uid://cftqudrhyjw45" path="res://assets/ui/combat/v4/hp_isi.png" id="t_hp_isi"]
-[ext_resource type="Texture2D" path="res://assets/ui/combat/v4/hp_jejak.png" id="t_hp_jejak"]
+[ext_resource type="Texture2D" uid="uid://b0parufun1jwi" path="res://assets/ui/combat/v4/hp_jejak.png" id="t_hp_jejak"]
 [ext_resource type="Texture2D" uid="uid://df3xeb5y8a13x" path="res://assets/ui/combat/icon_beast.png" id="t_icon_beast"]
 [ext_resource type="Texture2D" uid="uid://ci4ccxcp0hqj2" path="res://assets/ui/combat/icon_gun.png" id="t_icon_gun"]
 [ext_resource type="Texture2D" uid="uid://bb4l85pxtmrq6" path="res://assets/ui/combat/icon_paper.png" id="t_icon_paper"]
@@ -59,17 +59,17 @@ texture_margin_top = 6.0
 texture_margin_right = 6.0
 texture_margin_bottom = 6.0
 
-[sub_resource type="StyleBoxTexture" id="Style_hp_fill"]
-texture = ExtResource("t_hp_isi")
-texture_margin_left = 6.0
-texture_margin_right = 6.0
+[sub_resource type="StyleBoxEmpty" id="Style_empty"]
 
 [sub_resource type="StyleBoxTexture" id="Style_hp_trail"]
 texture = ExtResource("t_hp_jejak")
 texture_margin_left = 6.0
 texture_margin_right = 6.0
 
-[sub_resource type="StyleBoxEmpty" id="Style_empty"]
+[sub_resource type="StyleBoxTexture" id="Style_hp_fill"]
+texture = ExtResource("t_hp_isi")
+texture_margin_left = 6.0
+texture_margin_right = 6.0
 
 [sub_resource type="StyleBoxTexture" id="Style_cheatsheet_normal"]
 content_margin_left = 8.0
@@ -379,12 +379,12 @@ theme_override_font_sizes/font_size = 16
 text = "100 / 100"
 horizontal_alignment = 2
 
-[node name="PlayerHPWrap" type="Control" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel"]
+[node name="PlayerHPWrap" type="Control" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1836017494]
 custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="PlayerHPBG" type="Panel" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap"]
+[node name="PlayerHPBG" type="Panel" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap" unique_id=268340995]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -394,7 +394,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_hp_bg")
 
-[node name="PlayerHPTrail" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap"]
+[node name="PlayerHPTrail" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap" unique_id=183826539]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -420,7 +420,7 @@ theme_override_styles/fill = SubResource("Style_hp_fill")
 value = 100.0
 show_percentage = false
 
-[node name="PlayerStatusRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel"]
+[node name="PlayerStatusRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=891844045]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_constants/separation = 4
@@ -483,7 +483,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 26
 text = "15"
 horizontal_alignment = 1
-vertical_alignment = 1
+vertical_alignment = 2
 
 [node name="TimerBar" type="TextureProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=726441630]
 texture_filter = 1
@@ -512,7 +512,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
 text = "100 / 100"
 
-[node name="EnemyShieldIcon" type="TextureRect" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader"]
+[node name="EnemyShieldIcon" type="TextureRect" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader" unique_id=255257350]
 visible = false
 texture_filter = 1
 layout_mode = 2
@@ -533,12 +533,12 @@ theme_override_font_sizes/font_size = 18
 text = "ENEMY"
 horizontal_alignment = 2
 
-[node name="EnemyHPWrap" type="Control" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel"]
+[node name="EnemyHPWrap" type="Control" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=1809413878]
 custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="EnemyHPBG" type="Panel" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap"]
+[node name="EnemyHPBG" type="Panel" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap" unique_id=1577849512]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -548,7 +548,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_hp_bg")
 
-[node name="EnemyHPTrail" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap"]
+[node name="EnemyHPTrail" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap" unique_id=883711862]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -576,7 +576,7 @@ value = 100.0
 fill_mode = 1
 show_percentage = false
 
-[node name="EnemyStatusRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel"]
+[node name="EnemyStatusRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=1597618681]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_constants/separation = 4
@@ -1039,7 +1039,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 11
 text = "SCAVENGED GEAR (1X PER MATCH)"
 
-[node name="InventoryScroll" type="ScrollContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection"]
+[node name="InventoryScroll" type="ScrollContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=1963650617]
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 follow_focus = true
@@ -1138,7 +1138,6 @@ theme_override_constants/margin_bottom = 0
 [node name="ModalVBox" type="VBoxContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin" unique_id=952147266]
 layout_mode = 2
 theme_override_constants/separation = 0
-alignment = 0
 
 [node name="MatchOverTitle" type="Label" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=849380717]
 custom_minimum_size = Vector2(0, 45)
@@ -1150,7 +1149,7 @@ text = "VICTORY"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BodyMargin" type="MarginContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox"]
+[node name="BodyMargin" type="MarginContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=253915592]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 8
@@ -1158,7 +1157,7 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 6
 
-[node name="BodyVBox" type="VBoxContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/BodyMargin"]
+[node name="BodyVBox" type="VBoxContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/BodyMargin" unique_id=488999217]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1

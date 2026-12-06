@@ -69,6 +69,7 @@ func _mulai(idKarakter: String) -> void:
 	_sinar.modulate.a = 0.0
 	_sheetPortrait = GameState.portrait_karakter(idKarakter)
 	_portrait = _gambar(_portraitAtlas, posJendela)
+	_portrait.flip_h = GameState.portrait_hadap_kiri(idKarakter)
 	_portraitAtlas.atlas = _sheetPortrait
 	_portraitAtlas.region = Rect2(8, 6, 48, 48)
 	_portrait.self_modulate = Color(0.05, 0.04, 0.05)          # siluet dulu

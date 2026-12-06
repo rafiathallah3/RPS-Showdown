@@ -143,7 +143,8 @@ func _tampilkan(i: int) -> void:
 	var b: Dictionary = _baris[i]
 	var kanan: bool = b.get("kanan", false)
 	_pasang_portrait(b.get("portrait"))
-	_portrait.flip_h = kanan  # pemain di kanan menghadap ke kiri
+	var flip_dasar: bool = bool(b.get("flip_dasar", false))
+	_portrait.flip_h = (kanan != flip_dasar)  # pemain di kanan menghadap ke kiri
 	_isi_baris.move_child(_bingkai_portrait, -1 if kanan else 0)
 	_nama.text = tr(String(b.get("nama", ""))).to_upper()
 	_nama.add_theme_color_override("font_color", COL_NAMA_PEMAIN if kanan else COL_NAMA)

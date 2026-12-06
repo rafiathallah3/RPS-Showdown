@@ -13,13 +13,12 @@ short_label = "FULL+50%"
 value = 0.5
 secondary_value = 20.0
 duration_rounds = -1
-cooldown_rounds = 5
 
 [resource]
 script = ExtResource("1_r8hip")
 id = "R08"
 display_name = "The Forbidden Indomie"
-description = "Full heal and +50% damage until the battle ends, but Max HP is permanently reduced for the remainder of the run"
+description = "Full heal and +50% damage until the battle ends, but Max HP is permanently reduced for the remainder of the run. (One-time use)"
 icon = ExtResource("1_a0cs0")
 idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 8

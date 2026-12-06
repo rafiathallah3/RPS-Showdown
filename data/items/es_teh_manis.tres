@@ -11,13 +11,12 @@ effect_type = 8
 short_label = "HEAL/SHD"
 value = 0.5
 secondary_value = 0.25
-cooldown_rounds = 4
 
 [resource]
 script = ExtResource("1_ujajq")
 id = "R01"
 display_name = "Es Teh Manis"
-description = "After drinking heal yourself for 50% max hp, if this ability is used when you have >50% hp, it will convert into shields with 25% efficiency."
+description = "After drinking heal yourself for 50% max hp, if this ability is used when you have >50% hp, it will convert into shields with 25% efficiency. (One-time use)"
 icon = ExtResource("1_dt7oe")
 tier = ExtResource("3_dt7oe")
 effect = SubResource("ItemEffect_1")

@@ -44,6 +44,14 @@ const DEUS_PAPER_P2_PATH: String = "res://assets/sprites/Deus_Paper_Phase2-Sheet
 const DEUS_SCISSORS_P2_PATH: String = "res://assets/sprites/Deus_Scissors_Phase2sheet.png"
 const DEUS_BEAST_P2_PATH: String = "res://assets/sprites/Deus_Beast_Phase2-Sheet.png"
 const DEUS_GUN_PATH: String = "res://assets/sprites/Deus_Gun.png"
+const DEUS_PORTRAIT_P1_PATH: String = "res://assets/sprites/characters/portraits/deus_idle_sheet.png"
+const DEUS_PORTRAIT_P2_PATH: String = "res://assets/sprites/characters/portraits/DeusGhossan-Sheet.png"
+const DEUS_PORTRAIT_P2_FRAMES: Array[Rect2] = [
+	Rect2(0.0, 0.0, 64.0, 64.0),
+	Rect2(64.0, 0.0, 64.0, 64.0),
+	Rect2(0.0, 64.0, 64.0, 64.0),
+]
+const DEUS_PORTRAIT_P2_FPS: float = 7.0
 const LENGAN_FRAME_W: float = 256.0
 const LENGAN_ANIM_FPS: float = 7.0
 
@@ -262,6 +270,9 @@ var _sheet_portrait_lawan: Texture2D = null
 var _atlas_portrait_lawan := AtlasTexture.new()
 var _frame_portrait_lawan: int = 0
 var _waktu_portrait_lawan: float = 0.0
+var _frames_portrait_lawan: Array[Rect2] = []
+var _fps_portrait_lawan: float = 0.0
+var _durabilitas_sudah_dikonsumsi: bool = false
 
 var _sb_hp_pemain_isi: StyleBoxTexture
 var _sb_hp_lawan_isi: StyleBoxTexture
@@ -1233,7 +1244,7 @@ func _proses_giliran_item_lawan() -> void:
 	# ADS/APS Trophy System pemain: mencegat & membatalkan item aktif lawan
 	if aturan.coba_intercept_item_lawan():
 		_ronde_terakhir_item_lawan = aturan.nomor_ronde
-		if item_ai.effect.adalah_reusable():
+		if item_ai.effect.adalah_reusable() and not item_ai.is_healing_item():
 			slot_ai["cooldown"] = maxi(1, item_ai.effect.cooldown_rounds)
 		else:
 			slot_ai["used"] = true
@@ -1253,7 +1264,7 @@ func _proses_giliran_item_lawan() -> void:
 	_jumlah_item_dipakai_lawan += 1
 	_ronde_terakhir_item_lawan = aturan.nomor_ronde
 
-	if item_ai.effect.adalah_reusable():
+	if item_ai.effect.adalah_reusable() and not item_ai.is_healing_item():
 		slot_ai["cooldown"] = maxi(1, item_ai.effect.cooldown_rounds)
 	else:
 		slot_ai["used"] = true
@@ -1558,6 +1569,8 @@ func _tampilkan_tooltip_slot_aktif_lawan(idx: int) -> void:
 		catatan = tr("ENEMY ITEM — USED THIS FIGHT")
 	elif cd > 0:
 		catatan = tr("ENEMY COOLDOWN: %d ROUND(S)") % cd
+	elif item.is_healing_item():
+		catatan = tr("ENEMY ONE-TIME USE")
 	elif item.effect != null and item.effect.adalah_reusable():
 		catatan = tr("ENEMY REUSABLE — %d ROUND COOLDOWN") % item.effect.cooldown_rounds
 	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
@@ -1669,6 +1682,8 @@ func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
 	cd_badge.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.06, 1.0))
 	cd_badge.add_theme_constant_override("outline_size", 3)
 	btn.add_child(cd_badge)
+	if item_res != null and not item_res.is_healing_item():
+		_pasang_pip_durabilitas(btn, item_res, 4.0)
 
 	var lbl := Label.new()
 	lbl.text = def["short"]
@@ -1692,6 +1707,7 @@ func _tambah_slot_item_ke_baris(def: Dictionary) -> void:
 		"cd_badge": cd_badge,
 		"item_data": item_res,
 		"used": false,
+		"used_in_fight": false,
 		"cooldown": 0,
 	})
 
@@ -1755,6 +1771,7 @@ func _bangun_strip_pasif() -> void:
 		badge.add_theme_font_size_override("font_size", 9)
 		badge.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 		btn.add_child(badge)
+		_pasang_pip_durabilitas(btn, item, 3.0)
 
 		_baris_pasif.add_child(btn)
 		if item.idle_sheet != null and item.idle_frames > 1:
@@ -1765,6 +1782,7 @@ func _bangun_strip_pasif() -> void:
 			"button": btn,
 			"badge": badge,
 			"proc_key": _kunci_proc_pasif(item),
+			"triggered_in_fight": false,
 		})
 	_perbarui_badge_pasif()
 
@@ -1868,6 +1886,7 @@ func _kilat_pasif(kunci_proc: String) -> void:
 	for s: Dictionary in slot_pasif:
 		if s["proc_key"] != kunci_proc:
 			continue
+		s["triggered_in_fight"] = true
 		var btn: Button = s["button"]
 		if is_instance_valid(btn):
 			_pop_kontrol(btn)
@@ -1885,20 +1904,56 @@ func _kilat_pasif(kunci_proc: String) -> void:
 			tampilkan_penggunaan_item(item_res, true, true)
 
 
+func _pasang_pip_durabilitas(btn: Button, item: ItemData, tinggi_pip: float = 4.0) -> void:
+	var maks: int = maxi(1, item.max_durability)
+	var sisa: int = item.get_durability()
+	var baris := HBoxContainer.new()
+	baris.name = "DurabilityPips"
+	baris.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	baris.offset_left = 8.0
+	baris.offset_right = -8.0
+	baris.offset_top = -(tinggi_pip + 5.0)
+	baris.offset_bottom = -5.0
+	baris.alignment = BoxContainer.ALIGNMENT_CENTER
+	baris.add_theme_constant_override("separation", 3)
+	baris.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var warna_isi: Color = Color("#5ed47a") if sisa >= 3 else (Color("#e8b84b") if sisa == 2 else Color("#e05252"))
+	var warna_kosong := Color(0.16, 0.14, 0.14, 0.78)
+	for p in range(maks):
+		var pip := ColorRect.new()
+		pip.custom_minimum_size = Vector2(8.0, tinggi_pip)
+		pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pip.color = warna_isi if p < sisa else warna_kosong
+		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		baris.add_child(pip)
+	btn.add_child(baris)
+
+
 func _tampilkan_tooltip_slot_aktif(idx: int) -> void:
 	if _tooltip_item == null or idx < 0 or idx >= slot_item.size():
 		return
 	var s: Dictionary = slot_item[idx]
 	var item: ItemData = s.get("item_data", null)
 	var btn: Button = s.get("button", null)
-	if item == null or not is_instance_valid(btn) or s["used"]:
+	if item == null or not is_instance_valid(btn):
 		return
 	var catatan: String = ""
-	var cd: int = int(s.get("cooldown", 0))
-	if cd > 0:
-		catatan = tr("COOLDOWN: %d ROUND(S)") % cd
-	elif item.effect != null and item.effect.adalah_reusable():
-		catatan = tr("REUSABLE — %d ROUND COOLDOWN") % item.effect.cooldown_rounds
+	var dur_teks: String = tr("DURABILITY: %d/%d") % [item.get_durability(), maxi(1, item.max_durability)]
+	if item.is_healing_item():
+		catatan = tr("ONE-TIME USE")
+	elif s["used"]:
+		catatan = tr("USED THIS FIGHT — %s") % dur_teks
+	else:
+		var cd: int = int(s.get("cooldown", 0))
+		if cd > 0:
+			catatan = tr("COOLDOWN: %d ROUND(S) — %s") % [cd, dur_teks]
+		elif item.effect != null and item.effect.adalah_reusable():
+			catatan = tr("CD: %dR — %s") % [item.effect.cooldown_rounds, dur_teks]
+		elif maxi(1, item.max_durability) <= 1:
+			catatan = tr("ONE-TIME USE")
+		else:
+			catatan = tr("1 USE/FIGHT — %s") % dur_teks
 	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
 
 
@@ -1917,18 +1972,20 @@ func _tampilkan_tooltip_slot_pasif(idx: int) -> void:
 
 
 func _catatan_status_pasif(item: ItemData) -> String:
+	var dur_teks: String = tr("DURABILITY: %d/%d") % [item.get_durability(), maxi(1, item.max_durability)]
+	var base: String = tr("ACTIVE PASSIVE")
 	match item.get_effect_type():
 		ItemEffect.EffectType.WIN_STREAK_CROWN:
-			return tr("WIN STREAK: +%d DMG") % (aturan.crown_streak * aturan.crown_bonus_per_win)
+			base = tr("WIN STREAK: +%d DMG") % (aturan.crown_streak * aturan.crown_bonus_per_win)
 		ItemEffect.EffectType.FAIL_STACK_DAMAGE:
-			return tr("FAIL STACKS: %d (+%d%% NEXT WIN)") % [aturan.geo_dash_stacks, int(round(aturan.geo_dash_stacks * aturan.geo_dash_bonus_per_fail * 100.0))]
+			base = tr("FAIL STACKS: %d (+%d%% NEXT WIN)") % [aturan.geo_dash_stacks, int(round(aturan.geo_dash_stacks * aturan.geo_dash_bonus_per_fail * 100.0))]
 		ItemEffect.EffectType.FIRST_DEFEAT_DRAW:
-			return tr("READY — TRIGGERS ONCE") if aturan.pasif_malik_siap else tr("USED THIS FIGHT")
+			base = tr("READY — TRIGGERS ONCE") if aturan.pasif_malik_siap else tr("USED THIS FIGHT")
 		ItemEffect.EffectType.REVIVE_HALF_HP:
-			return tr("READY — TRIGGERS ONCE") if aturan.pasif_grandma_siap else tr("USED THIS FIGHT")
+			base = tr("READY — TRIGGERS ONCE") if aturan.pasif_grandma_siap else tr("USED THIS FIGHT")
 		ItemEffect.EffectType.TIME_MACHINE_REVIVE:
-			return tr("READY — TRIGGERS ONCE") if aturan.pasif_time_machine_siap else tr("USED THIS FIGHT")
-	return tr("ACTIVE PASSIVE")
+			base = tr("READY — TRIGGERS ONCE") if aturan.pasif_time_machine_siap else tr("USED THIS FIGHT")
+	return "%s — %s" % [base, dur_teks]
 
 
 func _sembunyikan_tooltip_item() -> void:
@@ -2020,10 +2077,18 @@ func _id_karakter_lawan() -> String:
 
 
 func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void:
-	var tex: Texture2D = GameState.portrait_karakter(id_karakter)
+	var id_efektif: String = id_karakter
+	var tex: Texture2D = null
+	if id_efektif == "deus" and not _deus_fase2_aktif and ResourceLoader.exists(DEUS_PORTRAIT_P1_PATH):
+		tex = load(DEUS_PORTRAIT_P1_PATH) as Texture2D
 	if tex == null:
-		tex = GameState.portrait_karakter("iman" if adalah_pemain else "cataclysm")
+		tex = GameState.portrait_karakter(id_efektif)
+	if tex == null:
+		id_efektif = "iman" if adalah_pemain else "cataclysm"
+		tex = GameState.portrait_karakter(id_efektif)
 	var target_rect: TextureRect = portrait_pemain if adalah_pemain else portrait_lawan
+	var flip_dasar: bool = GameState.portrait_hadap_kiri(id_efektif)
+	target_rect.flip_h = ((not adalah_pemain) != flip_dasar)
 	if adalah_pemain:
 		_sheet_portrait_pemain = null
 		_frame_portrait_pemain = 0
@@ -2032,6 +2097,8 @@ func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void
 		_sheet_portrait_lawan = null
 		_frame_portrait_lawan = 0
 		_waktu_portrait_lawan = 0.0
+		_frames_portrait_lawan.clear()
+		_fps_portrait_lawan = 0.0
 	if tex == null:
 		target_rect.texture = null
 		return
@@ -2051,6 +2118,23 @@ func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void
 		target_rect.texture = tex
 
 
+func _pasang_portrait_deus_fase2() -> void:
+	if not ResourceLoader.exists(DEUS_PORTRAIT_P2_PATH):
+		return
+	var tex: Texture2D = load(DEUS_PORTRAIT_P2_PATH) as Texture2D
+	if tex == null:
+		return
+	_sheet_portrait_lawan = tex
+	_frames_portrait_lawan = DEUS_PORTRAIT_P2_FRAMES.duplicate()
+	_fps_portrait_lawan = DEUS_PORTRAIT_P2_FPS
+	_frame_portrait_lawan = 0
+	_waktu_portrait_lawan = 0.0
+	_atlas_portrait_lawan.atlas = tex
+	_atlas_portrait_lawan.region = _frames_portrait_lawan[0]
+	portrait_lawan.texture = _atlas_portrait_lawan
+	portrait_lawan.flip_h = true
+
+
 func _perbarui_animasi_portrait(delta: float) -> void:
 	if _sheet_portrait_pemain != null:
 		_waktu_portrait_pemain += delta
@@ -2064,13 +2148,20 @@ func _perbarui_animasi_portrait(delta: float) -> void:
 
 	if _sheet_portrait_lawan != null:
 		_waktu_portrait_lawan += delta
-		var jumlah_l: int = floori(float(_sheet_portrait_lawan.get_width()) / _sheet_portrait_lawan.get_height())
-		var durasi_l: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_lawan % KotakDialog.DURASI_PORTRAIT.size()]
-		if _waktu_portrait_lawan >= durasi_l and jumlah_l > 0:
-			_waktu_portrait_lawan -= durasi_l
-			_frame_portrait_lawan = (_frame_portrait_lawan + 1) % jumlah_l
-			var hl_h: float = float(_sheet_portrait_lawan.get_height())
-			_atlas_portrait_lawan.region = Rect2(_frame_portrait_lawan * hl_h, 0.0, hl_h, hl_h)
+		if not _frames_portrait_lawan.is_empty() and _fps_portrait_lawan > 0.0:
+			var durasi_grid: float = 1.0 / _fps_portrait_lawan
+			if _waktu_portrait_lawan >= durasi_grid:
+				_waktu_portrait_lawan -= durasi_grid
+				_frame_portrait_lawan = (_frame_portrait_lawan + 1) % _frames_portrait_lawan.size()
+				_atlas_portrait_lawan.region = _frames_portrait_lawan[_frame_portrait_lawan]
+		else:
+			var jumlah_l: int = floori(float(_sheet_portrait_lawan.get_width()) / _sheet_portrait_lawan.get_height())
+			var durasi_l: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_lawan % KotakDialog.DURASI_PORTRAIT.size()]
+			if _waktu_portrait_lawan >= durasi_l and jumlah_l > 0:
+				_waktu_portrait_lawan -= durasi_l
+				_frame_portrait_lawan = (_frame_portrait_lawan + 1) % jumlah_l
+				var hl_h: float = float(_sheet_portrait_lawan.get_height())
+				_atlas_portrait_lawan.region = Rect2(_frame_portrait_lawan * hl_h, 0.0, hl_h, hl_h)
 
 
 func _perbarui_animasi_lengan(delta: float) -> void:
@@ -2120,6 +2211,7 @@ func mulai_pertandingan() -> void:
 	_generasi_match += 1
 	_deus_fase2_aktif = false
 	_sedang_transisi_fase2 = false
+	_durabilitas_sudah_dikonsumsi = false
 	_sheet_lengan_pemain = null
 	_sheet_lengan_lawan = null
 	timer_ronde.stop()
@@ -2461,7 +2553,16 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 
 	tampilkan_penggunaan_item(res_item, true, false, str(hasil.get("status_text", "")))
 
-	if res_item.effect.adalah_reusable():
+	var adalah_sekali_pakai_permanen: bool = res_item.is_healing_item() or (not res_item.effect.adalah_reusable() and maxi(1, res_item.max_durability) <= 1)
+	if adalah_sekali_pakai_permanen:
+		slot["used"] = true
+		slot["used_in_fight"] = false
+		slot["cooldown"] = 0
+		slot["button"].disabled = true
+		GameState.pakai_item_equip(res_item)
+		_animasi_hapus_slot(slot)
+	elif res_item.effect.adalah_reusable():
+		slot["used_in_fight"] = true
 		var cd_val: int = maxi(1, res_item.effect.cooldown_rounds)
 		slot["cooldown"] = cd_val
 		slot["button"].disabled = true
@@ -2470,10 +2571,15 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 			cd_badge.text = str(cd_val)
 			cd_badge.visible = true
 	else:
+		# Item aktif non-heal tanpa cooldown dengan durabilitas > 1 (mis. Fake Hand): 1x per duel
 		slot["used"] = true
+		slot["used_in_fight"] = true
+		slot["cooldown"] = 0
 		slot["button"].disabled = true
-		GameState.pakai_item_equip(res_item)
-		_animasi_hapus_slot(slot)
+		slot["button"].modulate = Color(0.55, 0.52, 0.52, 1.0)
+		if is_instance_valid(slot["label"]):
+			slot["label"].text = tr("USED")
+			slot["label"].add_theme_color_override("font_color", WARNA_TEKS_REDUP)
 
 
 func _tambah_item_acak_lunchbox(jumlah: int) -> void:
@@ -2972,6 +3078,8 @@ func _putar_transisi_fase2_deus() -> void:
 			return
 		_set_lengan_lawan = SET_LENGAN_DEUS_FASE2
 		_pasang_tekstur_lengan(CombatRules.Pilihan.BATU, false)
+		_pasang_portrait_deus_fase2()
+		_pop_kontrol(bingkai_potret_lawan)
 		aturan.hp_lawan = aturan.max_hp_lawan
 		_intensitas_guncang = 14.0
 		_spawn_teks_tempur(false, tr("PHASE 2!"), WARNA_TEKS_AMBER, 26, true)
@@ -2999,11 +3107,46 @@ func _putar_transisi_fase2_deus() -> void:
 	)
 
 
+func _konsumsi_item_terpakai_setelah_duel() -> void:
+	if _durabilitas_sudah_dikonsumsi:
+		return
+	_durabilitas_sudah_dikonsumsi = true
+
+	for slot: Dictionary in slot_item:
+		if not bool(slot.get("used_in_fight", false)):
+			continue
+		var res_item: ItemData = slot.get("item_data", null)
+		if res_item != null:
+			GameState.kurangi_durabilitas_item(res_item, "equipped")
+		slot["used_in_fight"] = false
+
+	for s: Dictionary in slot_pasif:
+		var pasif_item: ItemData = s.get("item_data", null)
+		if pasif_item == null:
+			continue
+		var et: int = pasif_item.get_effect_type()
+		var hanya_saat_proc: bool = et in [
+			ItemEffect.EffectType.REVIVE_HALF_HP,
+			ItemEffect.EffectType.TIME_MACHINE_REVIVE,
+			ItemEffect.EffectType.FIRST_DEFEAT_DRAW,
+			ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE,
+		]
+		var sudah_proc: bool = (
+			bool(s.get("triggered_in_fight", false))
+			or bool(s.get("removed", false))
+			or (et == ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE and aturan.electric_chair_aktif)
+		)
+		if hanya_saat_proc and not sudah_proc:
+			continue
+		GameState.kurangi_durabilitas_item(pasif_item, "passive")
+
+
 func _akhiri_pertandingan(menang: bool) -> void:
 	if menang and _bisa_picu_fase2_deus():
 		_putar_transisi_fase2_deus()
 		return
 	_tutup_cheatsheet()
+	_konsumsi_item_terpakai_setelah_duel()
 	aturan.fase = CombatRules.Fase.SELESAI
 	aturan.pemain_menang = menang
 	if menang and GameState.id_lawan_aktif != "":

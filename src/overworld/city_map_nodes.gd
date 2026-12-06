@@ -405,6 +405,7 @@ func _perbarui_run_hud() -> void:
 
 	if _portrait_run != null:
 		var tex: Texture2D = GameState.portrait_karakter(id_kar)
+		_portrait_run.flip_h = GameState.portrait_hadap_kiri(id_kar)
 		_sheet_portrait_run = null
 		_frame_portrait_run = 0
 		_waktu_portrait_run = 0.0

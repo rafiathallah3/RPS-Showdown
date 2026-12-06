@@ -738,7 +738,7 @@ func _refresh_inspector() -> void:
 	if not item.is_map_only() and not GameState.adalah_item_reveal(item):
 		var dur_info: String = tr("Durability: %d/%d fight(s)") % [item.get_durability(), maxi(1, item.max_durability)]
 		if item.is_healing_item():
-			dur_info += "  •  " + tr("Healing (+)")
+			dur_info = tr("One-time use") + "  •  " + tr("Healing (+)")
 		desc_teks = (desc_teks + "\n\n" + dur_info) if desc_teks != "" else dur_info
 	_desc_label.text = desc_teks
 	_desc_label.add_theme_color_override("font_color", COL_TEXT_PARCHMENT)
