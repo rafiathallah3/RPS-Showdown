@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://exxsi8h7bw42"
-path="res://.godot/imported/duel_ronde_seri.wav-f8102e8bf347ef409cccaa8c4e0dac6c.sample"
+path="res://.godot/imported/duel_ronde_seri.wav-0fafaf675a45051bc2cf258f78da9e48.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/duel_ronde_seri.wav"
-dest_files=["res://.godot/imported/duel_ronde_seri.wav-f8102e8bf347ef409cccaa8c4e0dac6c.sample"]
+source_file="res://Assets/audio/sfx/duel_ronde_seri.wav"
+dest_files=["res://.godot/imported/duel_ronde_seri.wav-0fafaf675a45051bc2cf258f78da9e48.sample"]
 
 [params]
 

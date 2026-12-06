@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://djl4lxy5onodq"
-path="res://.godot/imported/subtitle_bobo_1.wav-1dc0624f9eb42eb9b6f1543938ba1b83.sample"
+path="res://.godot/imported/subtitle_bobo_1.wav-0715938a01ff83cdb0f4285bea14c131.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/subtitle_bobo_1.wav"
-dest_files=["res://.godot/imported/subtitle_bobo_1.wav-1dc0624f9eb42eb9b6f1543938ba1b83.sample"]
+source_file="res://Assets/audio/sfx/subtitle_bobo_1.wav"
+dest_files=["res://.godot/imported/subtitle_bobo_1.wav-0715938a01ff83cdb0f4285bea14c131.sample"]
 
 [params]
 

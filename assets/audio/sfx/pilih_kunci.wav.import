@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://ca5o8wd6k0ijo"
-path="res://.godot/imported/pilih_kunci.wav-c371c48f959ffc584bec35faddcc13b0.sample"
+path="res://.godot/imported/pilih_kunci.wav-a78097e2192b908f92937e67d812690f.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/pilih_kunci.wav"
-dest_files=["res://.godot/imported/pilih_kunci.wav-c371c48f959ffc584bec35faddcc13b0.sample"]
+source_file="res://Assets/audio/sfx/pilih_kunci.wav"
+dest_files=["res://.godot/imported/pilih_kunci.wav-a78097e2192b908f92937e67d812690f.sample"]
 
 [params]
 

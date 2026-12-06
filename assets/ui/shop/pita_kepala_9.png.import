@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4vl71nkqsxdx"
-path="res://.godot/imported/pita_kepala_9.png-8eabe029b195e2aa2d6491e414f06b70.ctex"
+path="res://.godot/imported/pita_kepala_9.png-22198bbdce00f13548e928888726da1a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/shop/pita_kepala_9.png"
-dest_files=["res://.godot/imported/pita_kepala_9.png-8eabe029b195e2aa2d6491e414f06b70.ctex"]
+source_file="res://Assets/ui/shop/pita_kepala_9.png"
+dest_files=["res://.godot/imported/pita_kepala_9.png-22198bbdce00f13548e928888726da1a.ctex"]
 
 [params]
 

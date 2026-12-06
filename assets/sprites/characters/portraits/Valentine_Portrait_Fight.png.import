@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8xhsknuk66yf"
-path="res://.godot/imported/Valentine_Portrait_Fight.png-afb2754a1ac3fad4c75b4fba4266ead2.ctex"
+path="res://.godot/imported/Valentine_Portrait_Fight.png-a981b12be1cced62cd0b7fda8cafd74b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/characters/portraits/Valentine_Portrait_Fight.png"
-dest_files=["res://.godot/imported/Valentine_Portrait_Fight.png-afb2754a1ac3fad4c75b4fba4266ead2.ctex"]
+source_file="res://Assets/sprites/characters/portraits/Valentine_Portrait_Fight.png"
+dest_files=["res://.godot/imported/Valentine_Portrait_Fight.png-a981b12be1cced62cd0b7fda8cafd74b.ctex"]
 
 [params]
 

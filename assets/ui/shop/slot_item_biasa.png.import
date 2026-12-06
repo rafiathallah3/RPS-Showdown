@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ckejwinwtf2m7"
-path="res://.godot/imported/slot_item_biasa.png-8c66543656fc71ae10382cc356ae02ac.ctex"
+path="res://.godot/imported/slot_item_biasa.png-2cfc4ee3697d8de331f108f17110c3be.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/shop/slot_item_biasa.png"
-dest_files=["res://.godot/imported/slot_item_biasa.png-8c66543656fc71ae10382cc356ae02ac.ctex"]
+source_file="res://Assets/ui/shop/slot_item_biasa.png"
+dest_files=["res://.godot/imported/slot_item_biasa.png-2cfc4ee3697d8de331f108f17110c3be.ctex"]
 
 [params]
 

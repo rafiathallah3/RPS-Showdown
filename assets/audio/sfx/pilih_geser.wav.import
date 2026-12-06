@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dotaov8lflpe5"
-path="res://.godot/imported/pilih_geser.wav-90d1578c7eba03588b8081ab2c2a4468.sample"
+path="res://.godot/imported/pilih_geser.wav-059f3bce4e627777e98d7612d63c9dd0.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/pilih_geser.wav"
-dest_files=["res://.godot/imported/pilih_geser.wav-90d1578c7eba03588b8081ab2c2a4468.sample"]
+source_file="res://Assets/audio/sfx/pilih_geser.wav"
+dest_files=["res://.godot/imported/pilih_geser.wav-059f3bce4e627777e98d7612d63c9dd0.sample"]
 
 [params]
 

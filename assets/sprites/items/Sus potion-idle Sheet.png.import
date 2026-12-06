@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvkxiaacoi2ku"
-path="res://.godot/imported/Sus potion-idle Sheet.png-53cbf4f8d712637e67ea76f87d7c0d1c.ctex"
+path="res://.godot/imported/Sus potion-idle Sheet.png-f581408c3e407d7d90eac49f069ab83c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/Sus potion-idle Sheet.png"
-dest_files=["res://.godot/imported/Sus potion-idle Sheet.png-53cbf4f8d712637e67ea76f87d7c0d1c.ctex"]
+source_file="res://Assets/sprites/items/Sus potion-idle Sheet.png"
+dest_files=["res://.godot/imported/Sus potion-idle Sheet.png-f581408c3e407d7d90eac49f069ab83c.ctex"]
 
 [params]
 

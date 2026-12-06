@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://c4rbchbndu4db"
-path="res://.godot/imported/Deus_Gun_Phase2sheet.aseprite-e90a78290d35b199855c095cd49a03f2.res"
+path="res://.godot/imported/Deus_Gun_Phase2sheet.aseprite-532eeb687a3f0cc1eef586cf80ee8ffa.res"
 
 [deps]
 
-source_file="res://assets/sprites/Deus_Gun_Phase2sheet.aseprite"
-dest_files=["res://.godot/imported/Deus_Gun_Phase2sheet.aseprite-e90a78290d35b199855c095cd49a03f2.res"]
+source_file="res://Assets/sprites/Deus_Gun_Phase2sheet.aseprite"
+dest_files=["res://.godot/imported/Deus_Gun_Phase2sheet.aseprite-532eeb687a3f0cc1eef586cf80ee8ffa.res"]
 
 [params]
 

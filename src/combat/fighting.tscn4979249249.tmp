@@ -1,0 +1,1223 @@
+[gd_scene format=3 uid="uid://dreu08qa2tfoi"]
+
+[ext_resource type="Script" uid="uid://bvsnjmkrusst8" path="res://src/combat/fighting.gd" id="1_script"]
+[ext_resource type="Shader" uid="uid://bjwjjt33arf73" path="res://shaders/combat_arena.gdshader" id="2_shader"]
+[ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://Assets/ui/main_menu/pixel_font_x3.fnt" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://Assets/sprites/Cataclysm_Rock.png" id="4_arm"]
+[ext_resource type="Texture2D" uid="uid://b4u2db60yk6t" path="res://Assets/ui/combat/icon_unknown.png" id="8_unknown"]
+[ext_resource type="Shader" uid="uid://bflsos5omdout" path="res://shaders/hand_outline.gdshader" id="9_outline_shader"]
+[ext_resource type="Texture2D" uid="uid://dkb1ieqtoqsdu" path="res://Assets/ui/combat/v4/bar_atas.png" id="t_bar"]
+[ext_resource type="Texture2D" uid="uid://c7373wyy6k4x4" path="res://Assets/ui/combat/v4/pembatas_dok.png" id="t_batas"]
+[ext_resource type="Texture2D" uid="uid://wo08pm06qs0x" path="res://Assets/ui/combat/v4/dok_bawah.png" id="t_dok"]
+[ext_resource type="Texture2D" uid="uid://d24oujjidd4s0" path="res://Assets/ui/combat/v4/gelembung_9.png" id="t_gel"]
+[ext_resource type="Texture2D" uid="uid://8qkl4f8f5b28" path="res://Assets/ui/combat/v4/tombol_tangan_hover.png" id="t_hand_hover"]
+[ext_resource type="Texture2D" uid="uid://jymaps8o7men" path="res://Assets/ui/combat/v4/tombol_tangan_mati.png" id="t_hand_mati"]
+[ext_resource type="Texture2D" uid="uid://khybbmsastr1" path="res://Assets/ui/combat/v4/tombol_tangan_biasa.png" id="t_hand_normal"]
+[ext_resource type="Texture2D" uid="uid://dk5x7pmdn8j3c" path="res://Assets/ui/combat/v4/tombol_tangan_pilih.png" id="t_hand_pilih"]
+[ext_resource type="Texture2D" uid="uid://b42twly1repy5" path="res://Assets/ui/combat/v4/hp_bingkai.png" id="t_hp_bg"]
+[ext_resource type="Texture2D" uid="uid://cftqudrhyjw45" path="res://Assets/ui/combat/v4/hp_isi.png" id="t_hp_isi"]
+[ext_resource type="Texture2D" uid="uid://b0parufun1jwi" path="res://Assets/ui/combat/v4/hp_jejak.png" id="t_hp_jejak"]
+[ext_resource type="Texture2D" uid="uid://df3xeb5y8a13x" path="res://Assets/ui/combat/icon_beast.png" id="t_icon_beast"]
+[ext_resource type="Texture2D" uid="uid://ci4ccxcp0hqj2" path="res://Assets/ui/combat/icon_gun.png" id="t_icon_gun"]
+[ext_resource type="Texture2D" uid="uid://bb4l85pxtmrq6" path="res://Assets/ui/combat/icon_paper.png" id="t_icon_paper"]
+[ext_resource type="Texture2D" uid="uid://caje328deem5h" path="res://Assets/ui/combat/icon_rock.png" id="t_icon_rock"]
+[ext_resource type="Texture2D" uid="uid://xl88bj06htqf" path="res://Assets/ui/combat/icon_scissors.png" id="t_icon_scissors"]
+[ext_resource type="Texture2D" uid="uid://c3kt0lruf8hun" path="res://Assets/ui/combat/v4/latar_arena.png" id="t_latar"]
+[ext_resource type="Texture2D" uid="uid://b4m7kaclrl5jm" path="res://Assets/ui/combat/v4/tombol_modal_biasa_9.png" id="t_mbtn"]
+[ext_resource type="Texture2D" uid="uid://c2igx5bjhwrpe" path="res://Assets/ui/combat/v4/tombol_modal_hover_9.png" id="t_mbtn_h"]
+[ext_resource type="Texture2D" uid="uid://hbc5i27lxmh5" path="res://Assets/ui/combat/v4/tombol_modal_tekan_9.png" id="t_mbtn_t"]
+[ext_resource type="Texture2D" uid="uid://bbe2kyweplrla" path="res://Assets/ui/combat/v4/modal_victory_9.png" id="t_modal"]
+[ext_resource type="Texture2D" uid="uid://cfuinbfiolxkp" path="res://Assets/ui/combat/v4/ikon_perisai.png" id="t_perisai"]
+[ext_resource type="Texture2D" uid="uid://bxg25jqvgdht1" path="res://Assets/ui/combat/v4/bingkai_potret.png" id="t_potret"]
+[ext_resource type="Texture2D" uid="uid://bidwxno51ymns" path="res://Assets/ui/combat/v4/kotak_ronde.png" id="t_ronde"]
+[ext_resource type="Texture2D" uid="uid://c6asvq6j7gqkl" path="res://Assets/ui/combat/v4/slot_gear_biasa.png" id="t_slot_gear"]
+[ext_resource type="Texture2D" uid="uid://cyk6td2fppsgq" path="res://Assets/ui/combat/v4/slot_pasif.png" id="t_slot_pasif"]
+[ext_resource type="Texture2D" uid="uid://cic4dm0nasxx6" path="res://Assets/ui/combat/v4/timer_bg.png" id="t_timer_bg"]
+[ext_resource type="Texture2D" uid="uid://uq3avf05ykis" path="res://Assets/ui/combat/v4/timer_isi.png" id="t_timer_isi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_arena"]
+shader = ExtResource("2_shader")
+shader_parameter/color_edge = Color(0.055, 0.043, 0.063, 1)
+shader_parameter/color_center = Color(0.145, 0.118, 0.125, 1)
+shader_parameter/color_spotlight = Color(0.24, 0.18, 0.15, 1)
+shader_parameter/color_blood = Color(0.62, 0.08, 0.1, 1)
+shader_parameter/damage_flash = 0.0
+shader_parameter/pixel_size = 3.0
+shader_parameter/grime_strength = 0.075
+
+[sub_resource type="StyleBoxTexture" id="Style_bar_bg"]
+texture = ExtResource("t_bar")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hp_bg"]
+texture = ExtResource("t_hp_bg")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxEmpty" id="Style_empty"]
+
+[sub_resource type="StyleBoxTexture" id="Style_hp_trail"]
+texture = ExtResource("t_hp_jejak")
+texture_margin_left = 6.0
+texture_margin_right = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hp_fill"]
+texture = ExtResource("t_hp_isi")
+texture_margin_left = 6.0
+texture_margin_right = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_cheatsheet_normal"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("t_mbtn")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_cheatsheet_pressed"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("t_mbtn_t")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_cheatsheet_hover"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("t_mbtn_h")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_countdown"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("t_ronde")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_enemy_active_slot"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("t_slot_gear")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_enemy_passive_slot"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("t_slot_pasif")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_player_outline"]
+shader = ExtResource("9_outline_shader")
+shader_parameter/outline_color = Color(0.95, 0.88, 0.72, 0.68)
+shader_parameter/outline_width = 2.0
+shader_parameter/fill_alpha = 0.08
+shader_parameter/pulse_speed = 3.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_enemy_outline"]
+shader = ExtResource("9_outline_shader")
+shader_parameter/outline_color = Color(0.95, 0.72, 0.24, 0.48)
+shader_parameter/outline_width = 2.0
+shader_parameter/fill_alpha = 0.06
+shader_parameter/pulse_speed = 5.0
+
+[sub_resource type="StyleBoxTexture" id="Style_portrait_frame"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("t_potret")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_speech_bubble"]
+content_margin_left = 6.0
+content_margin_top = 3.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
+texture = ExtResource("t_gel")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+modulate_color = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBoxTexture" id="Style_modal_btn"]
+texture = ExtResource("t_mbtn")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_modal_btn_tekan"]
+texture = ExtResource("t_mbtn_t")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_modal_btn_hover"]
+texture = ExtResource("t_mbtn_h")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_modal_btn_mati"]
+texture = ExtResource("t_mbtn")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+modulate_color = Color(0.52, 0.48, 0.5, 0.72)
+
+[sub_resource type="StyleBoxTexture" id="Style_dock_bg"]
+texture = ExtResource("t_dok")
+texture_margin_left = 3.0
+texture_margin_top = 9.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_normal"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_normal")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_pressed"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_pilih")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_hover"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_hover")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_disabled"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_mati")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_modal"]
+content_margin_left = 36.0
+content_margin_top = 33.0
+content_margin_right = 36.0
+content_margin_bottom = 18.0
+texture = ExtResource("t_modal")
+texture_margin_left = 36.0
+texture_margin_top = 90.0
+texture_margin_right = 36.0
+texture_margin_bottom = 24.0
+
+[node name="FightingScene" type="Control" unique_id=2142755526]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+max_hp = null
+base_damage = null
+first_round_time = null
+round_time = null
+urgent_threshold = null
+result_display_time = null
+hourglass_bonus_time = null
+item_anim_fps = null
+item_banner_duration = null
+default_opponent_id = null
+enemy_can_use_items = null
+enemy_item_chance_per_round = null
+enemy_max_items_per_match = null
+enemy_active_slots_count = null
+enemy_passive_min = null
+enemy_passive_max = null
+normal_enemy_pool = null
+normal_enemy_pool_late = null
+miniboss_enemy_pool = null
+final_boss_enemy_pool = null
+
+[node name="ArenaBackground" type="ColorRect" parent="." unique_id=466328724]
+material = SubResource("ShaderMat_arena")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.08, 0.06, 0.09, 1)
+
+[node name="ArenaSkyline" type="TextureRect" parent="." unique_id=553521911]
+modulate = Color(1, 1, 1, 0.55)
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("t_latar")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="AshParticles" type="CPUParticles2D" parent="." unique_id=478839469]
+position = Vector2(576, 260)
+amount = 28
+lifetime = 6.5
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(620, 280)
+direction = Vector2(-0.3, -1)
+spread = 35.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 6.0
+initial_velocity_max = 18.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.75, 0.68, 0.58, 0.22)
+
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=932913517]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 0
+
+[node name="TopBar" type="PanelContainer" parent="MainLayout" unique_id=2113133296]
+custom_minimum_size = Vector2(0, 118)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_bar_bg")
+
+[node name="TopMargin" type="MarginContainer" parent="MainLayout/TopBar" unique_id=403995123]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 8
+
+[node name="TopHBox" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin" unique_id=2046996647]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PlayerPanel" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=1017056867]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="PlayerHeader" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1990079472]
+layout_mode = 2
+
+[node name="PlayerNameLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader" unique_id=800562034]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+text = "YOU"
+
+[node name="ShieldIcon" type="TextureRect" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader" unique_id=939146889]
+visible = false
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("t_perisai")
+stretch_mode = 3
+
+[node name="PlayerHPValue" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHeader" unique_id=1140094829]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.22, 0.22, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+text = "100 / 100"
+horizontal_alignment = 2
+
+[node name="PlayerHPWrap" type="Control" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1836017494]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PlayerHPBG" type="Panel" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap" unique_id=268340995]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_hp_bg")
+
+[node name="PlayerHPTrail" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap" unique_id=183826539]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_empty")
+theme_override_styles/fill = SubResource("Style_hp_trail")
+value = 100.0
+show_percentage = false
+
+[node name="PlayerHPBar" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/PlayerHPWrap" unique_id=1330452748]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_empty")
+theme_override_styles/fill = SubResource("Style_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="PlayerStatusRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=891844045]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CheatSheetButtonRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1377954323]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+
+[node name="CheatSheetButton" type="Button" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/CheatSheetButtonRow" unique_id=1489481361]
+process_mode = 2
+custom_minimum_size = Vector2(118, 26)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("Style_cheatsheet_normal")
+theme_override_styles/pressed = SubResource("Style_cheatsheet_pressed")
+theme_override_styles/hover = SubResource("Style_cheatsheet_hover")
+theme_override_styles/focus = SubResource("Style_cheatsheet_hover")
+text = "MATCHUPS [M]"
+
+[node name="CountdownPanel" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=495443138]
+custom_minimum_size = Vector2(174, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_countdown")
+
+[node name="CountdownMargin" type="MarginContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel" unique_id=345524858]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 9
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="CountdownVBox" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin" unique_id=995196840]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="RoundLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=179647645]
+custom_minimum_size = Vector2(0, 21)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.58, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+text = "ROUND 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CountdownLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=549884676]
+custom_minimum_size = Vector2(0, 51)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 26
+text = "15"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="TimerBar" type="TextureProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=726441630]
+texture_filter = 1
+custom_minimum_size = Vector2(138, 9)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+value = 100.0
+texture_under = ExtResource("t_timer_bg")
+texture_progress = ExtResource("t_timer_isi")
+texture_progress_offset = Vector2(3, 3)
+
+[node name="EnemyPanel" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=1523573211]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="EnemyHeader" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=552452884]
+layout_mode = 2
+
+[node name="EnemyHPValue" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader" unique_id=1872588106]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+text = "100 / 100"
+
+[node name="EnemyShieldIcon" type="TextureRect" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader" unique_id=255257350]
+visible = false
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("t_perisai")
+stretch_mode = 3
+
+[node name="EnemyNameLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHeader" unique_id=1958294724]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+text = "ENEMY"
+horizontal_alignment = 2
+
+[node name="EnemyHPWrap" type="Control" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=1809413878]
+custom_minimum_size = Vector2(0, 27)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnemyHPBG" type="Panel" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap" unique_id=1577849512]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_hp_bg")
+
+[node name="EnemyHPTrail" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap" unique_id=883711862]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_empty")
+theme_override_styles/fill = SubResource("Style_hp_trail")
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="EnemyHPBar" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyHPWrap" unique_id=446449422]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_empty")
+theme_override_styles/fill = SubResource("Style_hp_fill")
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="EnemyStatusRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=1597618681]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="EnemyGearRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=1457776310]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="EnemyActiveRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow" unique_id=230735164]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="PreviewActive1" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyActiveRow" unique_id=1304519005]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive2" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyActiveRow" unique_id=993101849]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="GearDivider" type="ColorRect" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow" unique_id=2068258100]
+custom_minimum_size = Vector2(2, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.45, 0.36, 0.3, 0.65)
+
+[node name="EnemyPassiveRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow" unique_id=370439501]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="PreviewPassive1" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyPassiveRow" unique_id=1470499706]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="PreviewPassive2" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyPassiveRow" unique_id=1956982533]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="ArenaStage" type="Control" parent="MainLayout" unique_id=1173423044]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="PlayerArm" type="TextureRect" parent="MainLayout/ArenaStage" unique_id=1711744327]
+texture_filter = 1
+layout_mode = 0
+offset_left = -48.0
+offset_top = 80.0
+offset_right = 332.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerOutline" type="TextureRect" parent="MainLayout/ArenaStage/PlayerArm" unique_id=1065760340]
+visible = false
+texture_filter = 1
+material = SubResource("ShaderMat_player_outline")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyArm" type="TextureRect" parent="MainLayout/ArenaStage" unique_id=841154161]
+self_modulate = Color(0.48, 0.36, 0.4, 1)
+texture_filter = 1
+layout_mode = 0
+offset_left = 820.0
+offset_top = 80.0
+offset_right = 1200.0
+offset_bottom = 270.0
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="EnemyOutline" type="TextureRect" parent="MainLayout/ArenaStage/EnemyArm" unique_id=1317935504]
+visible = false
+texture_filter = 1
+material = SubResource("ShaderMat_enemy_outline")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_arm")
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="PlayerPortraitRow" type="HBoxContainer" parent="MainLayout/ArenaStage" unique_id=880579778]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 14.0
+offset_right = 340.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="PlayerPortraitFrame" type="PanelContainer" parent="MainLayout/ArenaStage/PlayerPortraitRow" unique_id=2001699578]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_portrait_frame")
+
+[node name="PlayerPortrait" type="TextureRect" parent="MainLayout/ArenaStage/PlayerPortraitRow/PlayerPortraitFrame" unique_id=1728331813]
+texture_filter = 1
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PlayerSpeechBubble" type="PanelContainer" parent="MainLayout/ArenaStage/PlayerPortraitRow" unique_id=1297797297]
+custom_minimum_size = Vector2(150, 54)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_speech_bubble")
+
+[node name="BubbleMargin" type="MarginContainer" parent="MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble" unique_id=1557752137]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="BubbleHBox" type="HBoxContainer" parent="MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble/BubbleMargin" unique_id=861181772]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble/BubbleMargin/BubbleHBox" unique_id=1471585577]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_unknown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoveLabel" type="Label" parent="MainLayout/ArenaStage/PlayerPortraitRow/PlayerSpeechBubble/BubbleMargin/BubbleHBox" unique_id=1343516475]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "..."
+horizontal_alignment = 1
+
+[node name="EnemyPortraitRow" type="HBoxContainer" parent="MainLayout/ArenaStage" unique_id=322811263]
+layout_mode = 0
+offset_left = 812.0
+offset_top = 14.0
+offset_right = 1124.0
+offset_bottom = 118.0
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 2
+
+[node name="EnemySpeechBubble" type="PanelContainer" parent="MainLayout/ArenaStage/EnemyPortraitRow" unique_id=1162328809]
+custom_minimum_size = Vector2(150, 54)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_speech_bubble")
+
+[node name="BubbleMargin" type="MarginContainer" parent="MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble" unique_id=1919043902]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="BubbleHBox" type="HBoxContainer" parent="MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble/BubbleMargin" unique_id=179036796]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble/BubbleMargin/BubbleHBox" unique_id=1704833083]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_unknown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoveLabel" type="Label" parent="MainLayout/ArenaStage/EnemyPortraitRow/EnemySpeechBubble/BubbleMargin/BubbleHBox" unique_id=367635536]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "???"
+horizontal_alignment = 1
+
+[node name="EnemyPortraitFrame" type="PanelContainer" parent="MainLayout/ArenaStage/EnemyPortraitRow" unique_id=982707969]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_portrait_frame")
+
+[node name="EnemyPortrait" type="TextureRect" parent="MainLayout/ArenaStage/EnemyPortraitRow/EnemyPortraitFrame" unique_id=1672810337]
+texture_filter = 1
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="CenterClash" type="VBoxContainer" parent="MainLayout/ArenaStage" unique_id=2024730247]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 12.0
+offset_right = 240.0
+offset_bottom = 152.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ResultBanner" type="Label" parent="MainLayout/ArenaStage/CenterClash" unique_id=1125486428]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+
+[node name="ItemStatusLabel" type="Label" parent="MainLayout/ArenaStage/CenterClash" unique_id=1370765865]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+
+[node name="PeekBadge" type="Label" parent="MainLayout/ArenaStage/CenterClash" unique_id=1405535336]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+
+[node name="LockInButton" type="Button" parent="MainLayout/ArenaStage" unique_id=1903880396]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -96.0
+offset_top = -62.0
+offset_right = 96.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+tooltip_text = "Lock in your hand (Space / Enter)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 0.78)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("Style_modal_btn")
+theme_override_styles/pressed = SubResource("Style_modal_btn_tekan")
+theme_override_styles/hover = SubResource("Style_modal_btn_hover")
+theme_override_styles/disabled = SubResource("Style_modal_btn_mati")
+disabled = true
+text = "LOCK IN"
+
+[node name="BottomDock" type="PanelContainer" parent="MainLayout" unique_id=62751786]
+custom_minimum_size = Vector2(0, 162)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_dock_bg")
+
+[node name="DockMargin" type="MarginContainer" parent="MainLayout/BottomDock" unique_id=922822415]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 10
+
+[node name="DockHBox" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin" unique_id=1159903206]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="MovesSection" type="VBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox" unique_id=1690813934]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.2
+theme_override_constants/separation = 6
+
+[node name="MovesHeader" type="Label" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection" unique_id=778659209]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.6, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+text = "CHOOSE YOUR HAND  (1 - 5)"
+
+[node name="MovesRow" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection" unique_id=641478044]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RockButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=1338624149]
+custom_minimum_size = Vector2(82, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Rock (Hotkey: 1)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
+text = "ROCK"
+icon = ExtResource("t_icon_rock")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="PaperButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=1523843980]
+custom_minimum_size = Vector2(82, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Paper (Hotkey: 2)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
+text = "PAPER"
+icon = ExtResource("t_icon_paper")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="ScissorsButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=1881414437]
+custom_minimum_size = Vector2(82, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Scissors (Hotkey: 3)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
+text = "SCISSORS"
+icon = ExtResource("t_icon_scissors")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="GunButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=802953627]
+custom_minimum_size = Vector2(82, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Gun (Hotkey: 4)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
+text = "GUN"
+icon = ExtResource("t_icon_gun")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="BeastButton" type="Button" parent="MainLayout/BottomDock/DockMargin/DockHBox/MovesSection/MovesRow" unique_id=932829524]
+custom_minimum_size = Vector2(82, 108)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Beast (Hotkey: 5)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
+text = "BEAST"
+icon = ExtResource("t_icon_beast")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="DockDivider" type="TextureRect" parent="MainLayout/BottomDock/DockMargin/DockHBox" unique_id=1328058820]
+texture_filter = 1
+custom_minimum_size = Vector2(9, 0)
+layout_mode = 2
+texture = ExtResource("t_batas")
+expand_mode = 1
+
+[node name="InventorySection" type="VBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox" unique_id=560017696]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.95
+theme_override_constants/separation = 6
+
+[node name="InventoryHeader" type="Label" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=790518994]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.6, 0.52, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+text = "SCAVENGED GEAR (1X PER MATCH)"
+
+[node name="InventoryScroll" type="ScrollContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=1963650617]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+follow_focus = true
+vertical_scroll_mode = 0
+
+[node name="InventoryRow" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryScroll" unique_id=22751701]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PreviewActive1" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryScroll/InventoryRow" unique_id=1510684329]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive2" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryScroll/InventoryRow" unique_id=1719251351]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive3" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryScroll/InventoryRow" unique_id=1471625994]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive4" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryScroll/InventoryRow" unique_id=698220127]
+custom_minimum_size = Vector2(68, 68)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PassiveStrip" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=2085782390]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PassivesLabel" type="Label" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=183051396]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 10
+text = "PASSIVES:"
+vertical_alignment = 1
+
+[node name="PreviewPassive1" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=1774240304]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="PreviewPassive2" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=964594611]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="PreviewPassive3" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=261920800]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="MatchOverOverlay" type="ColorRect" parent="." unique_id=1557227527]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.04, 0.78)
+
+[node name="CenterBox" type="CenterContainer" parent="MatchOverOverlay" unique_id=1100694704]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MatchOverPanel" type="PanelContainer" parent="MatchOverOverlay/CenterBox" unique_id=1228142392]
+custom_minimum_size = Vector2(540, 270)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_modal")
+
+[node name="ModalMargin" type="MarginContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel" unique_id=1540518442]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 0
+
+[node name="ModalVBox" type="VBoxContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin" unique_id=952147266]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="MatchOverTitle" type="Label" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=849380717]
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 28
+text = "VICTORY"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BodyMargin" type="MarginContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox" unique_id=253915592]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="BodyVBox" type="VBoxContainer" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/BodyMargin" unique_id=488999217]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="MatchOverSub" type="Label" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/BodyMargin/BodyVBox" unique_id=1589270248]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.68, 0.58, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 14
+text = "THE WASTELAND CLAIMS ANOTHER."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PrimaryActionButton" type="Button" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/BodyMargin/BodyVBox" unique_id=456269906]
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("Style_modal_btn")
+theme_override_styles/pressed = SubResource("Style_modal_btn_tekan")
+theme_override_styles/hover = SubResource("Style_modal_btn_hover")
+text = "PLAY AGAIN"
+
+[node name="SecondaryActionButton" type="Button" parent="MatchOverOverlay/CenterBox/MatchOverPanel/ModalMargin/ModalVBox/BodyMargin/BodyVBox" unique_id=686051211]
+visible = false
+custom_minimum_size = Vector2(320, 40)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.75, 0.68, 0.58, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("Style_modal_btn")
+theme_override_styles/pressed = SubResource("Style_modal_btn_tekan")
+theme_override_styles/hover = SubResource("Style_modal_btn_hover")
+text = "RETURN TO WORLD"
+
+[node name="RoundTimer" type="Timer" parent="." unique_id=1605341608]
+one_shot = true
+
+[node name="ResetTimer" type="Timer" parent="." unique_id=1764639917]
+one_shot = true

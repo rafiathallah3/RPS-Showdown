@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e2imnawwmivx"
-path="res://.godot/imported/gelembung_penjual_9.png-4309896a0b3f5a31f97a2ef36df54499.ctex"
+path="res://.godot/imported/gelembung_penjual_9.png-e98b9e7da76422b5f81ae6b200330748.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/shop/gelembung_penjual_9.png"
-dest_files=["res://.godot/imported/gelembung_penjual_9.png-4309896a0b3f5a31f97a2ef36df54499.ctex"]
+source_file="res://Assets/ui/shop/gelembung_penjual_9.png"
+dest_files=["res://.godot/imported/gelembung_penjual_9.png-e98b9e7da76422b5f81ae6b200330748.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cipj2ihg24r3h"
-path="res://.godot/imported/latar_dinding.png-263d31696569e07fcca70b254f01a9b0.ctex"
+path="res://.godot/imported/latar_dinding.png-39674e9e49fcce7cb3924e231f5c1e04.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/shop/latar_dinding.png"
-dest_files=["res://.godot/imported/latar_dinding.png-263d31696569e07fcca70b254f01a9b0.ctex"]
+source_file="res://Assets/ui/shop/latar_dinding.png"
+dest_files=["res://.godot/imported/latar_dinding.png-39674e9e49fcce7cb3924e231f5c1e04.ctex"]
 
 [params]
 

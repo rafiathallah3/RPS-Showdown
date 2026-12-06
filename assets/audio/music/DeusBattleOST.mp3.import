@@ -3,12 +3,12 @@
 importer="mp3"
 type="AudioStreamMP3"
 uid="uid://dc0imadfj5u6l"
-path="res://.godot/imported/DeusBattleOST.mp3-92d295b6f9db0ee9a4e264938b307ec3.mp3str"
+path="res://.godot/imported/DeusBattleOST.mp3-4707c8d2861d41fcef81d2d655b50414.mp3str"
 
 [deps]
 
-source_file="res://assets/audio/music/DeusBattleOST.mp3"
-dest_files=["res://.godot/imported/DeusBattleOST.mp3-92d295b6f9db0ee9a4e264938b307ec3.mp3str"]
+source_file="res://Assets/audio/music/DeusBattleOST.mp3"
+dest_files=["res://.godot/imported/DeusBattleOST.mp3-4707c8d2861d41fcef81d2d655b50414.mp3str"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dexh4dfto861o"
-path="res://.godot/imported/electric_chair_hat.png-7327e083330e9c268d35d45f766b5893.ctex"
+path="res://.godot/imported/electric_chair_hat.png-735c3eab5fa8b2d07aad4403332c5eca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/electric_chair_hat.png"
-dest_files=["res://.godot/imported/electric_chair_hat.png-7327e083330e9c268d35d45f766b5893.ctex"]
+source_file="res://Assets/sprites/items/electric_chair_hat.png"
+dest_files=["res://.godot/imported/electric_chair_hat.png-735c3eab5fa8b2d07aad4403332c5eca.ctex"]
 
 [params]
 

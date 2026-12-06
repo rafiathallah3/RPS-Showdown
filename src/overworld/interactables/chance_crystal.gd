@@ -16,6 +16,14 @@ const JUMPSCARE_DURATION: float = 1.8
 const DIALOG_DURATION: float = 1.5
 const ITEM_PICKUP_FALLBACK_DELAY: float = 6.0
 
+## Jumlah item yang dijatuhkan saat event "item" terpicu & peluang super kecil untuk legendary.
+const DROP_COUNT: int = 5
+const LEGENDARY_DROP_CHANCE: float = 0.02
+
+## Sesuaikan dengan nilai rarity di resource ItemData kamu (string atau angka enum).
+const EXCLUDED_RARITIES: Array = ["common", 0]
+const LEGENDARY_RARITIES: Array = ["legendary", 4]
+
 ## Set ke "" untuk RNG normal pakai "chance".
 ## Untuk testing/debugging satu event tertentu: isi "kick", "back_to_map", "battle", atau "item".
 const DEBUG_FORCE_EVENT_ID: String = ""
@@ -61,7 +69,7 @@ func _ambil_daftar_event() -> Array[Dictionary]:
 		},
 		{
 			"id": "item",
-			"label": "The crystal drops an item!",
+			"label": "The crystal drops items!",
 			"chance": 25.0,
 		},
 	]
@@ -316,6 +324,7 @@ func _muat_audio_ogg(path_ogg: String) -> AudioStream:
 		return AudioStreamOggVorbis.load_from_file(global_path)
 	return null
 
+
 func _tampilkan_jumpscare_lalu_ke_peta() -> void:
 	_sembunyikan_dialog()
 	var layer := CanvasLayer.new()
@@ -359,60 +368,131 @@ func _tampilkan_jumpscare_lalu_ke_peta() -> void:
 		GameState.selesai_kejadian()
 
 
-func _jatuhkan_item() -> void:
-	_set_gerakan_pemain(true)
-
-	var item := _pilih_item()
+func _is_common_item(item: ItemData) -> bool:
 	if item == null:
-		await get_tree().create_timer(0.8, false).timeout
-		if is_inside_tree():
-			_set_gerakan_pemain(true)
-			GameState.selesai_kejadian()
-		return
-
-	var item_dunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
-	item_dunia.item_data = item
-	get_parent().add_child(item_dunia)
-	var tujuan := global_position + Vector2(randf_range(-50, 50), 56)
-	item_dunia.luncurkan_dari_peti(global_position + Vector2(0, -60), tujuan, 48.0, 0.45)
-
-	var selesai_diambil: bool = false
-	var cb := func(_arg: Variant = null) -> void:
-		selesai_diambil = true
-	if not GameState.inventory_berubah.is_connected(cb):
-		GameState.inventory_berubah.connect(cb)
-
-	var waktu_tunggu: float = 0.0
-	while is_inside_tree() and not selesai_diambil and waktu_tunggu < ITEM_PICKUP_FALLBACK_DELAY:
-		_set_gerakan_pemain(true)
-		var dt: float = get_process_delta_time()
-		await get_tree().process_frame
-		waktu_tunggu += dt
-
-	if GameState.inventory_berubah.is_connected(cb):
-		GameState.inventory_berubah.disconnect(cb)
-
-	if is_inside_tree():
-		await get_tree().create_timer(0.6, false).timeout
-	_set_gerakan_pemain(true)
-	if is_inside_tree():
-		GameState.selesai_kejadian()
+		return true
+	var rarity: Variant = item.get("rarity")
+	if rarity == null:
+		return false
+	if rarity is String:
+		return rarity.to_lower() in ["common", "biasa"]
+	return rarity in EXCLUDED_RARITIES
 
 
-## Random item from data/items. The Malik necklace only comes from its own rare draw (once per run).
-func _pilih_item() -> ItemData:
-	var kalung := GameState.undi_kalung_malik()
-	if kalung != null:
-		return kalung
-	var biasa: Array[ItemData] = []
+func _is_legendary_item(item: ItemData) -> bool:
+	if item == null:
+		return false
+	var rarity: Variant = item.get("rarity")
+	if rarity == null:
+		return false
+	if rarity is String:
+		return rarity.to_lower() in ["legendary", "legendaris"]
+	return rarity in LEGENDARY_RARITIES
+
+
+func _ambil_kandidat_item() -> Dictionary:
+	var non_legendary: Array[ItemData] = []
+	var legendary: Array[ItemData] = []
+
 	for f in DirAccess.get_files_at(DIR_ITEM):
 		f = f.trim_suffix(".remap")
 		if not f.ends_with(".tres"):
 			continue
 		var r := load(DIR_ITEM + f)
 		if r is ItemData and r.id != GameState.ID_KALUNG:
-			biasa.append(r)
-	return biasa.pick_random() if not biasa.is_empty() else null
+			if _is_common_item(r):
+				continue
+			if _is_legendary_item(r):
+				legendary.append(r)
+			else:
+				non_legendary.append(r)
+
+	return {
+		"non_legendary": non_legendary,
+		"legendary": legendary,
+	}
+
+
+func _pilih_item(kandidat: Dictionary, allow_malik: bool = true) -> ItemData:
+	if allow_malik:
+		var kalung: ItemData = GameState.undi_kalung_malik()
+		if kalung != null and not _is_common_item(kalung):
+			return kalung
+
+	var legendary: Array = kandidat.get("legendary", [])
+	var non_legendary: Array = kandidat.get("non_legendary", [])
+
+	if not legendary.is_empty() and randf() < LEGENDARY_DROP_CHANCE:
+		return legendary.pick_random()
+
+	if not non_legendary.is_empty():
+		return non_legendary.pick_random()
+
+	if not legendary.is_empty():
+		return legendary.pick_random()
+
+	return null
+
+
+func _jatuhkan_item() -> void:
+	_set_gerakan_pemain(true)
+
+	var kandidat := _ambil_kandidat_item()
+	var items_terpilih: Array[ItemData] = []
+	var malik_used: bool = false
+
+	for i in DROP_COUNT:
+		var picked := _pilih_item(kandidat, not malik_used)
+		if picked != null:
+			if picked.id == GameState.ID_KALUNG:
+				malik_used = true
+			items_terpilih.append(picked)
+
+	if items_terpilih.is_empty():
+		await get_tree().create_timer(0.8, false).timeout
+		if is_inside_tree():
+			_set_gerakan_pemain(true)
+			GameState.selesai_kejadian()
+		return
+
+	var spawned_items: Array[WorldItem] = []
+	for i in items_terpilih.size():
+		if not is_inside_tree():
+			return
+		var item_dunia: WorldItem = SCENE_WORLD_ITEM.instantiate()
+		item_dunia.item_data = items_terpilih[i]
+		get_parent().add_child(item_dunia)
+		spawned_items.append(item_dunia)
+
+		var spread_x := lerpf(-75.0, 75.0, float(i) / maxf(float(items_terpilih.size() - 1), 1.0)) + randf_range(-10.0, 10.0)
+		var offset_y := randf_range(38.0, 68.0)
+		var tujuan := global_position + Vector2(spread_x, offset_y)
+		var arc_height := randf_range(44.0, 62.0)
+		item_dunia.luncurkan_dari_peti(global_position + Vector2(0, -60), tujuan, arc_height, 0.45)
+
+		if i < items_terpilih.size() - 1:
+			await get_tree().create_timer(0.08, false).timeout
+
+	var waktu_tunggu: float = 0.0
+	while is_inside_tree() and waktu_tunggu < ITEM_PICKUP_FALLBACK_DELAY:
+		_set_gerakan_pemain(true)
+		var ada_sisa_di_dunia := false
+		for w in spawned_items:
+			if is_instance_valid(w):
+				ada_sisa_di_dunia = true
+				break
+		if not ada_sisa_di_dunia:
+			break
+
+		var dt: float = get_process_delta_time()
+		await get_tree().process_frame
+		waktu_tunggu += dt
+
+	if is_inside_tree():
+		await get_tree().create_timer(0.6, false).timeout
+	_set_gerakan_pemain(true)
+	if is_inside_tree():
+		GameState.selesai_kejadian()
 
 
 func _buat_visual() -> void:

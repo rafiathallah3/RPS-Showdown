@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btuyoblvex41p"
-path="res://.godot/imported/tombol_trade_biasa_9.png-656b482cca12991a90be14e1bb3b30a1.ctex"
+path="res://.godot/imported/tombol_trade_biasa_9.png-dc5417ff90191545da82d8dd21239447.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/shop/tombol_trade_biasa_9.png"
-dest_files=["res://.godot/imported/tombol_trade_biasa_9.png-656b482cca12991a90be14e1bb3b30a1.ctex"]
+source_file="res://Assets/ui/shop/tombol_trade_biasa_9.png"
+dest_files=["res://.godot/imported/tombol_trade_biasa_9.png-dc5417ff90191545da82d8dd21239447.ctex"]
 
 [params]
 

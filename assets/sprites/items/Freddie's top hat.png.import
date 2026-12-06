@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6bg4y1n1rfiv"
-path="res://.godot/imported/Freddie's top hat.png-76c26f0c45f6ca8fedea7c12384215fd.ctex"
+path="res://.godot/imported/Freddie's top hat.png-8fddc86ecd0b230fcef89d80822e8316.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/Freddie's top hat.png"
-dest_files=["res://.godot/imported/Freddie's top hat.png-76c26f0c45f6ca8fedea7c12384215fd.ctex"]
+source_file="res://Assets/sprites/items/Freddie's top hat.png"
+dest_files=["res://.godot/imported/Freddie's top hat.png-8fddc86ecd0b230fcef89d80822e8316.ctex"]
 
 [params]
 

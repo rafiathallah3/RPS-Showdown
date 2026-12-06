@@ -3,12 +3,12 @@
 importer="mp3"
 type="AudioStreamMP3"
 uid="uid://bfyutd1n4ekyg"
-path="res://.godot/imported/Roshambo-MapOST.mp3-2993adb7f2f0e3faf92a9de2404c7528.mp3str"
+path="res://.godot/imported/Roshambo-MapOST.mp3-9ea4f6af387c1cd996d8aa6cfde3cda3.mp3str"
 
 [deps]
 
-source_file="res://assets/audio/music/Roshambo-MapOST.mp3"
-dest_files=["res://.godot/imported/Roshambo-MapOST.mp3-2993adb7f2f0e3faf92a9de2404c7528.mp3str"]
+source_file="res://Assets/audio/music/Roshambo-MapOST.mp3"
+dest_files=["res://.godot/imported/Roshambo-MapOST.mp3-9ea4f6af387c1cd996d8aa6cfde3cda3.mp3str"]
 
 [params]
 

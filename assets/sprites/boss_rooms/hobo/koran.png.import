@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvcaosiropaje"
-path="res://.godot/imported/koran.png-79c7060a60fda0239b5e6a5a4ab34dc6.ctex"
+path="res://.godot/imported/koran.png-c73a5c4ab8b928d8ad86e37c36607c71.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/boss_rooms/hobo/koran.png"
-dest_files=["res://.godot/imported/koran.png-79c7060a60fda0239b5e6a5a4ab34dc6.ctex"]
+source_file="res://Assets/sprites/boss_rooms/hobo/koran.png"
+dest_files=["res://.godot/imported/koran.png-c73a5c4ab8b928d8ad86e37c36607c71.ctex"]
 
 [params]
 

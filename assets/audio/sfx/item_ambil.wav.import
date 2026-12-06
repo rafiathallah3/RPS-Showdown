@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://6pqnj5g08cdr"
-path="res://.godot/imported/item_ambil.wav-d65fad76cf596746e77ca537aa3c5939.sample"
+path="res://.godot/imported/item_ambil.wav-be993247de050a6aa9cc33d4dd0fabcc.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/item_ambil.wav"
-dest_files=["res://.godot/imported/item_ambil.wav-d65fad76cf596746e77ca537aa3c5939.sample"]
+source_file="res://Assets/audio/sfx/item_ambil.wav"
+dest_files=["res://.godot/imported/item_ambil.wav-be993247de050a6aa9cc33d4dd0fabcc.sample"]
 
 [params]
 

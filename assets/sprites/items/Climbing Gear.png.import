@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://o28b8i3la3ki"
-path="res://.godot/imported/Climbing Gear.png-01ff661738c5932d66d5ec0e43ae483b.ctex"
+path="res://.godot/imported/Climbing Gear.png-8a6bf3aa5bb19fcd5c0859f6f29f05dc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/Climbing Gear.png"
-dest_files=["res://.godot/imported/Climbing Gear.png-01ff661738c5932d66d5ec0e43ae483b.ctex"]
+source_file="res://Assets/sprites/items/Climbing Gear.png"
+dest_files=["res://.godot/imported/Climbing Gear.png-8a6bf3aa5bb19fcd5c0859f6f29f05dc.ctex"]
 
 [params]
 

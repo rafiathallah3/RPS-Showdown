@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpobehtxbrx7b"
-path="res://.godot/imported/panel_toko_9.png-9e9371434096823e596156b59aa5b36e.ctex"
+path="res://.godot/imported/panel_toko_9.png-c761c3ba0a0a1888dec5fd8e261c95a7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/shop/panel_toko_9.png"
-dest_files=["res://.godot/imported/panel_toko_9.png-9e9371434096823e596156b59aa5b36e.ctex"]
+source_file="res://Assets/ui/shop/panel_toko_9.png"
+dest_files=["res://.godot/imported/panel_toko_9.png-c761c3ba0a0a1888dec5fd8e261c95a7.ctex"]
 
 [params]
 

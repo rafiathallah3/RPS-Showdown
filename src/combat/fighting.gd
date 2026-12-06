@@ -12,7 +12,7 @@ extends Control
 @export var item_anim_fps: float = 8.0
 @export_range(1.0, 10.0, 0.5) var item_banner_duration: float = 4.0
 @export var cheat_sheet_texture: Texture2D = null
-@export var default_opponent_id: String = "cataclysm"
+@export var default_opponent_id: String = "deus"
 
 @export_group("Enemy AI Items")
 @export var enemy_can_use_items: bool = true
@@ -706,6 +706,8 @@ func _perbarui_ui_hp(instan: bool = false) -> void:
 	else:
 		nilai_hp_pemain.text = "%d / %d" % [aturan.hp_pemain, aturan.max_hp]
 	var nama_lawan: String = GameState.nama_lawan_aktif.to_upper() if GameState.nama_lawan_aktif != "" else (default_opponent_id.to_upper() if default_opponent_id != "" else tr("ENEMY"))
+	if _deus_fase2_aktif:
+		nama_lawan = "%s [II]" % nama_lawan
 	label_nama_lawan.text = nama_lawan
 	ikon_perisai_lawan.visible = aturan.shield_lawan > 0
 	if aturan.shield_lawan > 0:
@@ -857,6 +859,8 @@ func _kumpulkan_status_pemain() -> Array[Dictionary]:
 
 func _kumpulkan_status_lawan() -> Array[Dictionary]:
 	var daftar: Array[Dictionary] = []
+	if _deus_fase2_aktif:
+		daftar.append({"teks": tr("TACTICAL AI"), "warna": WARNA_TEKS_AMBER, "tip": tr("Deus Phase 2 reads patterns, counters spammed hands, and times items tactically.")})
 	if aturan.stack_bleed_lawan > 0:
 		daftar.append({"teks": "%s x%d" % [tr("BLEED"), aturan.stack_bleed_lawan], "warna": WARNA_TEKS_DARAH, "tip": tr("Enemy takes bleed damage at round start.")})
 	if aturan.damage_ganda_lawan_aktif:
@@ -971,11 +975,17 @@ func _bangun_ui_tambahan() -> void:
 
 
 func _bangun_tombol_dan_modal_cheatsheet() -> void:
-	_tombol_cheatsheet.text = tr("MATCHUPS [M]")
-	_tombol_cheatsheet.focus_mode = Control.FOCUS_ALL
-	_tombol_cheatsheet.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
-	if not _tombol_cheatsheet.pressed.is_connected(_toggle_cheatsheet):
-		_tombol_cheatsheet.pressed.connect(_toggle_cheatsheet)
+	if is_instance_valid(_tombol_cheatsheet):
+		_tombol_cheatsheet.text = tr("MATCHUPS [M]")
+		_tombol_cheatsheet.disabled = false
+		_tombol_cheatsheet.mouse_filter = Control.MOUSE_FILTER_STOP
+		_tombol_cheatsheet.focus_mode = Control.FOCUS_ALL
+		_tombol_cheatsheet.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
+		_tombol_cheatsheet.z_index = 10
+		if _tombol_cheatsheet.get_parent() is Control:
+			(_tombol_cheatsheet.get_parent() as Control).mouse_filter = Control.MOUSE_FILTER_PASS
+		if not _tombol_cheatsheet.pressed.is_connected(_toggle_cheatsheet):
+			_tombol_cheatsheet.pressed.connect(_toggle_cheatsheet)
 
 	_overlay_cheatsheet = ColorRect.new()
 	_overlay_cheatsheet.name = "CheatSheetOverlay"
@@ -1058,6 +1068,7 @@ func _bangun_tombol_dan_modal_cheatsheet() -> void:
 	_tombol_tutup_cheatsheet.text = tr("CLOSE  (ESC / M)")
 	_tombol_tutup_cheatsheet.custom_minimum_size = Vector2(210, 38)
 	_tombol_tutup_cheatsheet.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_tombol_tutup_cheatsheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tombol_tutup_cheatsheet.focus_mode = Control.FOCUS_ALL
 	_tombol_tutup_cheatsheet.add_theme_font_override("font", PIXEL_FONT)
 	_tombol_tutup_cheatsheet.add_theme_font_size_override("font_size", 14)
@@ -1214,6 +1225,57 @@ func _adalah_item_ai_valid(item: ItemData) -> bool:
 	return true
 
 
+## Evaluates how tactically useful an item is right now (used heavily in Deus Phase 2).
+func _skor_strategi_item_lawan(item_ai: ItemData) -> float:
+	if item_ai == null or item_ai.effect == null:
+		return -1.0
+	var et: int = item_ai.effect.effect_type
+	var rasio_hp_boss: float = float(aturan.hp_lawan) / maxf(float(aturan.max_hp_lawan), 1.0)
+	var rasio_hp_pemain: float = float(aturan.hp_pemain) / maxf(float(aturan.max_hp), 1.0)
+	var skor: float = 1.0
+
+	match et:
+		ItemEffect.EffectType.HEAL_OR_SHIELD, ItemEffect.EffectType.HEAL_WITH_POISON_RISK:
+			if rasio_hp_boss <= 0.45:
+				skor = 6.5
+			elif rasio_hp_boss <= 0.70:
+				skor = 3.2
+			elif et == ItemEffect.EffectType.HEAL_OR_SHIELD and aturan.shield_lawan <= 0:
+				skor = 2.4
+			else:
+				skor = 0.35
+		ItemEffect.EffectType.FORBIDDEN_INDOMIE:
+			if rasio_hp_boss <= 0.50 and aturan.max_hp_lawan > CombatRules.MIN_MAX_HP + 15:
+				skor = 5.5
+			else:
+				skor = 0.4
+		ItemEffect.EffectType.DAMAGE_BONUS_PERCENT, ItemEffect.EffectType.CRIT_CHANCE_ROUND, ItemEffect.EffectType.CRIT_CHANCE_BATTLE, ItemEffect.EffectType.BLEED_ON_HIT_CHANCE:
+			if rasio_hp_pemain <= 0.45:
+				skor = 5.0
+			elif rasio_hp_boss >= 0.50:
+				skor = 3.6
+			else:
+				skor = 1.8
+		ItemEffect.EffectType.CAFFEINATED:
+			if rasio_hp_boss >= 0.65 and aturan.shield_lawan >= 10:
+				skor = 4.5
+			elif rasio_hp_boss <= 0.35:
+				skor = 0.25
+			else:
+				skor = 1.4
+		ItemEffect.EffectType.REDUCE_ENEMY_DAMAGE:
+			if aturan.ronde_kurang_dmg_pemain <= 0 and rasio_hp_pemain >= 0.60:
+				skor = 4.2
+			else:
+				skor = 1.1
+		ItemEffect.EffectType.UNSTABLE_DICE:
+			skor = 2.5 if rasio_hp_boss <= 0.60 else 1.5
+		_:
+			skor = 1.2
+
+	return skor
+
+
 func _proses_giliran_item_lawan() -> void:
 	if not enemy_can_use_items or _stok_item_lawan.is_empty() or enemy_max_items_per_match <= 0:
 		return
@@ -1223,13 +1285,16 @@ func _proses_giliran_item_lawan() -> void:
 		return
 	if _jumlah_item_dipakai_lawan >= enemy_max_items_per_match:
 		return
-	# Jeda minimal 1 ronde antar penggunaan item lawan agar tidak spam tiap ronde
-	if aturan.nomor_ronde - _ronde_terakhir_item_lawan < 2:
+
+	var jeda_min: int = 1 if _deus_fase2_aktif else 2
+	if aturan.nomor_ronde - _ronde_terakhir_item_lawan < jeda_min:
 		return
 
 	var peluang: float = enemy_item_chance_per_round
+	if _deus_fase2_aktif:
+		peluang = maxf(peluang, 0.55)
 	if float(aturan.hp_lawan) <= float(aturan.max_hp_lawan) * 0.45:
-		peluang = minf(0.85, peluang + 0.15)
+		peluang = minf(0.90, peluang + 0.18)
 
 	if randf() > peluang:
 		return
@@ -1243,13 +1308,33 @@ func _proses_giliran_item_lawan() -> void:
 	if indeks_tersedia.is_empty():
 		return
 
-	var idx_pilih: int = indeks_tersedia[randi() % indeks_tersedia.size()]
+	var idx_pilih: int = -1
+	if _deus_fase2_aktif:
+		var skor_terbaik: float = -999.0
+		var kandidat_terbaik: Array[int] = []
+		for i: int in indeks_tersedia:
+			var item_k: ItemData = _stok_item_lawan[i].get("item_data", null)
+			var s: float = _skor_strategi_item_lawan(item_k)
+			if s > skor_terbaik + 0.05:
+				skor_terbaik = s
+				kandidat_terbaik = [i]
+			elif absf(s - skor_terbaik) <= 0.05:
+				kandidat_terbaik.append(i)
+		if skor_terbaik < 1.2 and float(aturan.hp_lawan) > float(aturan.max_hp_lawan) * 0.30:
+			return
+		if not kandidat_terbaik.is_empty():
+			idx_pilih = kandidat_terbaik[randi() % kandidat_terbaik.size()]
+	else:
+		idx_pilih = indeks_tersedia[randi() % indeks_tersedia.size()]
+
+	if idx_pilih < 0:
+		return
+
 	var slot_ai: Dictionary = _stok_item_lawan[idx_pilih]
 	var item_ai: ItemData = slot_ai.get("item_data", null)
 	if item_ai == null or item_ai.effect == null:
 		return
 
-	# ADS/APS Trophy System pemain: mencegat & membatalkan item aktif lawan
 	if aturan.coba_intercept_item_lawan():
 		_ronde_terakhir_item_lawan = aturan.nomor_ronde
 		if item_ai.effect.adalah_reusable() and not item_ai.is_healing_item():
@@ -2271,6 +2356,7 @@ func mulai_pertandingan() -> void:
 	var hp_maks_efektif: int = GameState.ambil_max_hp_pemain(max_hp)
 	var hp_awal_efektif: int = GameState.ambil_hp_pemain_run(max_hp) if GameState.id_lawan_aktif != "" else hp_maks_efektif
 	aturan.reset_pertandingan(hp_maks_efektif, base_damage, max_hp, hp_awal_efektif)
+	aturan.fase2_bos_aktif = false
 	_siapkan_stok_item_lawan()
 
 	_fase_ayun = 0.0
@@ -2509,7 +2595,6 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 	if res_item == null or res_item.effect == null:
 		return
 
-	# Mechanical Keyboard: minigame typing / controller QTE (tidak berlaku pada boss/miniboss)
 	if res_item.get_effect_type() == ItemEffect.EffectType.TYPING_QTE_INSTAKILL:
 		if GameState.tipe_lawan_aktif in ["miniboss", "final_boss", "malik"]:
 			label_status_item.text = tr("MECHANICAL KEYBOARD DOESN'T WORK ON BOSSES!")
@@ -2603,7 +2688,6 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 			cd_badge.text = str(cd_val)
 			cd_badge.visible = true
 	else:
-		# Item aktif non-heal tanpa cooldown dengan durabilitas > 1 (mis. Fake Hand): 1x per duel
 		slot["used"] = true
 		slot["used_in_fight"] = true
 		slot["cooldown"] = 0
@@ -3085,6 +3169,7 @@ func _bisa_picu_fase2_deus() -> bool:
 func _putar_transisi_fase2_deus() -> void:
 	_sedang_transisi_fase2 = true
 	_deus_fase2_aktif = true
+	aturan.fase2_bos_aktif = true
 	timer_ronde.stop()
 	timer_reset.stop()
 	_reset_tween_lengan()
@@ -3134,6 +3219,7 @@ func _putar_transisi_fase2_deus() -> void:
 			return
 		_sedang_transisi_fase2 = false
 		_perbarui_ui_hp(true)
+		_perbarui_status_pills()
 		aturan.nomor_ronde += 1
 		_putar_transisi_reset_ronde()
 	)

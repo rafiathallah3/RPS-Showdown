@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d28ygu2b0w0ml"
-path="res://.godot/imported/dekor.png-f72244559cde6b12792085603d9e8109.ctex"
+path="res://.godot/imported/dekor.png-7910a5d13f4a9f1f221e35694f002807.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/rooms/rooftop_courtyard/dekor.png"
-dest_files=["res://.godot/imported/dekor.png-f72244559cde6b12792085603d9e8109.ctex"]
+source_file="res://Assets/sprites/rooms/rooftop_courtyard/dekor.png"
+dest_files=["res://.godot/imported/dekor.png-7910a5d13f4a9f1f221e35694f002807.ctex"]
 
 [params]
 

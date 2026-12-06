@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://csy6xhrnb53rw"
-path="res://.godot/imported/poof_back_sheet.png-4c812bfa5d2d0ba907c258e166473273.ctex"
+path="res://.godot/imported/poof_back_sheet.png-5169eafb0ef87df4cc665a6bef19d721.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/fx/poof_back_sheet.png"
-dest_files=["res://.godot/imported/poof_back_sheet.png-4c812bfa5d2d0ba907c258e166473273.ctex"]
+source_file="res://Assets/sprites/fx/poof_back_sheet.png"
+dest_files=["res://.godot/imported/poof_back_sheet.png-5169eafb0ef87df4cc665a6bef19d721.ctex"]
 
 [params]
 

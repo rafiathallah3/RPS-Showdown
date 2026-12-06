@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://calevkp1a02qn"
-path="res://.godot/imported/ordals_phones.png-fa39cd745b9f0a7aec6f42d90c443e93.ctex"
+path="res://.godot/imported/ordals_phones.png-09308118b3bc70ec14314a4dbb3f2f2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/ordals_phones.png"
-dest_files=["res://.godot/imported/ordals_phones.png-fa39cd745b9f0a7aec6f42d90c443e93.ctex"]
+source_file="res://Assets/sprites/items/ordals_phones.png"
+dest_files=["res://.godot/imported/ordals_phones.png-09308118b3bc70ec14314a4dbb3f2f2d.ctex"]
 
 [params]
 

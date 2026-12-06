@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bo6axdlphardi"
-path="res://.godot/imported/pintu_keluar.wav-0b4c10e8cc2bf79f6b4a6092b1cd633e.sample"
+path="res://.godot/imported/pintu_keluar.wav-8682ff5faca3b238317cc2ec5f7fdfd6.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/pintu_keluar.wav"
-dest_files=["res://.godot/imported/pintu_keluar.wav-0b4c10e8cc2bf79f6b4a6092b1cd633e.sample"]
+source_file="res://Assets/audio/sfx/pintu_keluar.wav"
+dest_files=["res://.godot/imported/pintu_keluar.wav-8682ff5faca3b238317cc2ec5f7fdfd6.sample"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://147o4rao23u1"
-path="res://.godot/imported/mechanical_keyboard.png-6ec5110f65f97c5805c103e576a1521d.ctex"
+path="res://.godot/imported/mechanical_keyboard.png-cb163a2041e7dd9fbdd93d1817b3396a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/items/mechanical_keyboard.png"
-dest_files=["res://.godot/imported/mechanical_keyboard.png-6ec5110f65f97c5805c103e576a1521d.ctex"]
+source_file="res://Assets/sprites/items/mechanical_keyboard.png"
+dest_files=["res://.godot/imported/mechanical_keyboard.png-cb163a2041e7dd9fbdd93d1817b3396a.ctex"]
 
 [params]
 
