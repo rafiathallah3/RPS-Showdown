@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c3kt0lruf8hun"
-path="res://.godot/imported/latar_arena.png-29f56cd3ba4ac503b870272855dd7d54.ctex"
+path="res://.godot/imported/latar_arena.png-981648ba538930c6ee4d7f70ab9f6933.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/latar_arena.png"
-dest_files=["res://.godot/imported/latar_arena.png-29f56cd3ba4ac503b870272855dd7d54.ctex"]
+source_file="res://assets/ui/combat/v4/latar_arena.png"
+dest_files=["res://.godot/imported/latar_arena.png-981648ba538930c6ee4d7f70ab9f6933.ctex"]
 
 [params]
 

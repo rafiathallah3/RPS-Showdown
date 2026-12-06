@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b51jk2428ruen"
-path="res://.godot/imported/card_malik_locked.png-7aeb718594043d43e27b73d19b957473.ctex"
+path="res://.godot/imported/card_malik_locked.png-b1512ab8365098b0d2aee9860fd563ab.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/character_select/card_malik_locked.png"
-dest_files=["res://.godot/imported/card_malik_locked.png-7aeb718594043d43e27b73d19b957473.ctex"]
+source_file="res://assets/ui/character_select/card_malik_locked.png"
+dest_files=["res://.godot/imported/card_malik_locked.png-b1512ab8365098b0d2aee9860fd563ab.ctex"]
 
 [params]
 

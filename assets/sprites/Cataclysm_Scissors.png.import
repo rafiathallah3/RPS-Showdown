@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ddwxjqbpyyysu"
-path="res://.godot/imported/Cataclysm_Scissors.png-d8bd39ca5c29df89c5599b4aee06377e.ctex"
+path="res://.godot/imported/Cataclysm_Scissors.png-bb11a31e628b7c8e6b957b2e04e88421.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Cataclysm_Scissors.png"
-dest_files=["res://.godot/imported/Cataclysm_Scissors.png-d8bd39ca5c29df89c5599b4aee06377e.ctex"]
+source_file="res://assets/sprites/Cataclysm_Scissors.png"
+dest_files=["res://.godot/imported/Cataclysm_Scissors.png-bb11a31e628b7c8e6b957b2e04e88421.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cic4dm0nasxx6"
-path="res://.godot/imported/timer_bg.png-26ded839e6d7a60ab0f863b84f91519b.ctex"
+path="res://.godot/imported/timer_bg.png-d71e80b59aa05af1ca4a736dafe63d78.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/timer_bg.png"
-dest_files=["res://.godot/imported/timer_bg.png-26ded839e6d7a60ab0f863b84f91519b.ctex"]
+source_file="res://assets/ui/combat/v4/timer_bg.png"
+dest_files=["res://.godot/imported/timer_bg.png-d71e80b59aa05af1ca4a736dafe63d78.ctex"]
 
 [params]
 

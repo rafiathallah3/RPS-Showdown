@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://dp1ypo6eqtfjn"
-path="res://.godot/imported/Deus_Ghossan.aseprite-1392b75c82590c655d68b34d33c3b8f8.res"
+path="res://.godot/imported/Deus_Ghossan.aseprite-20f727eaffd82bd5cdb89f77811aed8c.res"
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/Deus_Ghossan.aseprite"
-dest_files=["res://.godot/imported/Deus_Ghossan.aseprite-1392b75c82590c655d68b34d33c3b8f8.res"]
+source_file="res://assets/sprites/characters/portraits/Deus_Ghossan.aseprite"
+dest_files=["res://.godot/imported/Deus_Ghossan.aseprite-20f727eaffd82bd5cdb89f77811aed8c.res"]
 
 [params]
 

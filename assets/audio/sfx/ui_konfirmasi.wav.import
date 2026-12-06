@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://drs0l8kq7kisq"
-path="res://.godot/imported/ui_konfirmasi.wav-677caa2d794cff874daf9302bda78120.sample"
+path="res://.godot/imported/ui_konfirmasi.wav-6a729593d512ed7d3088dba947375c34.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/ui_konfirmasi.wav"
-dest_files=["res://.godot/imported/ui_konfirmasi.wav-677caa2d794cff874daf9302bda78120.sample"]
+source_file="res://assets/audio/sfx/ui_konfirmasi.wav"
+dest_files=["res://.godot/imported/ui_konfirmasi.wav-6a729593d512ed7d3088dba947375c34.sample"]
 
 [params]
 

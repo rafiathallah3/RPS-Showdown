@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmiip53cq575x"
-path="res://.godot/imported/broken_hourglass.png-76a4a5f14d035ac7f371fb33d102d96e.ctex"
+path="res://.godot/imported/broken_hourglass.png-15c736c6749692a2d2c35b1a102efef9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/broken_hourglass.png"
-dest_files=["res://.godot/imported/broken_hourglass.png-76a4a5f14d035ac7f371fb33d102d96e.ctex"]
+source_file="res://assets/sprites/items/broken_hourglass.png"
+dest_files=["res://.godot/imported/broken_hourglass.png-15c736c6749692a2d2c35b1a102efef9.ctex"]
 
 [params]
 

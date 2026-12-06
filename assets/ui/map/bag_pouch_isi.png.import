@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyolthsoyg6l5"
-path="res://.godot/imported/bag_pouch_isi.png-940cd805276c7a3148c7634f706bb6f9.ctex"
+path="res://.godot/imported/bag_pouch_isi.png-dc75d4f062c2ad66bac579e7f6020a14.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/map/bag_pouch_isi.png"
-dest_files=["res://.godot/imported/bag_pouch_isi.png-940cd805276c7a3148c7634f706bb6f9.ctex"]
+source_file="res://assets/ui/map/bag_pouch_isi.png"
+dest_files=["res://.godot/imported/bag_pouch_isi.png-dc75d4f062c2ad66bac579e7f6020a14.ctex"]
 
 [params]
 

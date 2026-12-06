@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://6b1jnfoqvbe"
-path="res://.godot/imported/tulang.png-bca91cc02d21087a35ca4f05ddd35112.ctex"
+path="res://.godot/imported/tulang.png-da9c124e02922c7e0e61adc35b2d79e1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/boss_rooms/cataclysm/tulang.png"
-dest_files=["res://.godot/imported/tulang.png-bca91cc02d21087a35ca4f05ddd35112.ctex"]
+source_file="res://assets/sprites/boss_rooms/cataclysm/tulang.png"
+dest_files=["res://.godot/imported/tulang.png-da9c124e02922c7e0e61adc35b2d79e1.ctex"]
 
 [params]
 
