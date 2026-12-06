@@ -12,7 +12,7 @@ extends Control
 @export var item_anim_fps: float = 8.0
 @export_range(1.0, 10.0, 0.5) var item_banner_duration: float = 4.0
 @export var cheat_sheet_texture: Texture2D = null
-@export var default_opponent_id: String = "deus"
+@export var default_opponent_id: String = ""
 
 @export_group("Enemy AI Items")
 @export var enemy_can_use_items: bool = true
@@ -99,6 +99,8 @@ const SET_LENGAN_DEUS_FASE2: Dictionary = {
 	CombatRules.Pilihan.SENJATA: DEUS_GUN_PATH,
 	CombatRules.Pilihan.BUAS: DEUS_BEAST_P2_PATH,
 }
+
+const LAWAN_NORMAL_ACAK: Array[String] = ["cataclysm", "valentine", "iman"]
 
 const ItemUseFx := preload("res://src/combat/item_use_fx.gd")
 const FloatingCombatText := preload("res://src/combat/floating_combat_text.gd")
@@ -263,6 +265,7 @@ var _atlas_lengan_lawan: AtlasTexture = AtlasTexture.new()
 var _frame_lengan_lawan: int = 0
 var _waktu_lengan_lawan: float = 0.0
 var _deus_fase2_aktif: bool = false
+var _lawan_normal_acak: String = ""
 var _sedang_transisi_fase2: bool = false
 var _tween_warna_hp_pemain: Tween = null
 var _tween_warna_hp_lawan: Tween = null
@@ -2159,10 +2162,21 @@ func _tentukan_set_lengan() -> void:
 func _id_karakter_lawan() -> String:
 	if GameState.karakter_lawan_aktif != "":
 		return GameState.karakter_lawan_aktif
-	var bos: String = GameState.bos_aktif()
-	if bos != "":
-		return bos
-	return default_opponent_id if default_opponent_id != "" else "cataclysm"
+	if GameState.tipe_lawan_aktif in ["miniboss", "final_boss"]:
+		var bos: String = GameState.bos_aktif()
+		if bos != "":
+			return bos
+	if default_opponent_id != "" and default_opponent_id != "deus":
+		return default_opponent_id
+	if _lawan_normal_acak == "":
+		var kandidat: Array[String] = []
+		for id_k: String in LAWAN_NORMAL_ACAK:
+			if id_k != GameState.karakter_aktif:
+				kandidat.append(id_k)
+		if kandidat.is_empty():
+			kandidat = LAWAN_NORMAL_ACAK.duplicate()
+		_lawan_normal_acak = kandidat[randi() % kandidat.size()]
+	return _lawan_normal_acak
 
 
 func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void:
@@ -2323,6 +2337,7 @@ func _pasang_tekstur_lengan(pilihan: int, adalah_pemain: bool) -> void:
 func mulai_pertandingan() -> void:
 	_generasi_match += 1
 	_deus_fase2_aktif = false
+	_lawan_normal_acak = ""
 	_sedang_transisi_fase2 = false
 	_durabilitas_sudah_dikonsumsi = false
 	_sheet_lengan_pemain = null
@@ -2446,7 +2461,6 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 	if bool(info_awal.get("ordal_lawan_peek", false)):
 		_kilat_pasif_lawan("ordal")
 
-	_proses_giliran_item_lawan()
 	_perbarui_status_pills()
 
 	var durasi_ronde: int = _durasi_ronde_aktif()
@@ -2533,6 +2547,10 @@ func _saat_kunci_ditekan() -> void:
 
 
 func _mulai_hitung_mundur_ronde() -> void:
+	if aturan.fase == CombatRules.Fase.SELESAI:
+		return
+	_proses_giliran_item_lawan()
+	_perbarui_status_pills()
 	if aturan.fase == CombatRules.Fase.SELESAI:
 		return
 	aturan.fase = CombatRules.Fase.MEMILIH

@@ -167,7 +167,6 @@ func _ready() -> void:
 	set_process(false)
 	_inv.reset()
 	tambah_item(buat_item_placeholder_reveal())
-	tambah_item(load("res://data/items/mechanical_keyboard.tres") as ItemData);
 	lensa_awal_diberikan = true    # peta tidak perlu menambah lensa lagi
 	_karakter.muat()
 	get_tree().node_added.connect(_saat_node_ditambahkan)
@@ -714,6 +713,8 @@ func mulai_pertarungan_dari_peta(node_id: int) -> void:
 		tipe_lawan_aktif = "miniboss" if bool(DATA_BOS[bos].get("mini", false)) else "final_boss"
 		if DATA_KARAKTER.has(bos):
 			karakter_lawan_aktif = bos   # hanya info lawan; karakter TIDAK terbuka karena dikalahkan
+	else:
+		node_bos_aktif = -1
 	Transisi.pindah_ke_file(SCENE_BERTARUNG)
 
 

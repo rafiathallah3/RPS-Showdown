@@ -18,10 +18,12 @@ const COL_TEKS := Color(0.91, 0.85, 0.71, 1.0)
 const COL_REDUP := Color(0.55, 0.50, 0.46, 1.0)
 const COL_DARAH := Color(0.92, 0.22, 0.22, 1.0)
 
-## [path node yang disorot, judul, isi]. Teks = key terjemahan (localization/teks.csv).
+## [path node yang disorot, judul, isi, (opsional) aksi_interaktif]. Teks = key terjemahan (localization/teks.csv).
 const LANGKAH_DUEL: Array = [
 	["MainLayout/BottomDock/DockMargin/DockHBox/MovesSection", "CHOOSE YOUR HAND",
 		"Press 1-5 for ROCK, PAPER, SCISSORS, GUN, or BEAST.\nEach move beats two others—pick wisely to deal 15 DMG."],
+	["MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/CheatSheetButtonRow/CheatSheetButton", "CHECK MATCHUPS",
+		"Press M or click MATCHUPS to see what beats what.\nOpen it now to check the matchup chart!", "cheatsheet"],
 	["MainLayout/TopBar", "BEAT THE CLOCK",
 		"Pick before the timer runs out, or you lose 15 HP.\nEmpty the enemy's HP bar to win the duel."],
 	["MainLayout/BottomDock/DockMargin/DockHBox/InventorySection", "SCAVENGED GEAR",
@@ -58,6 +60,7 @@ var _daftar_langkah: Array = []
 var _langkah: int = 0
 var _rect := Rect2()
 var _waktu: float = 0.0
+var _menunggu_cheatsheet: bool = false
 
 
 func _ready() -> void:
@@ -167,7 +170,11 @@ func _buat_overlay() -> void:
 	_sorot.draw.connect(_gambar_sorot)
 	_sorot.gui_input.connect(func(e: InputEvent) -> void:
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-			_lanjut())
+			if _adalah_langkah_cheatsheet():
+				if _rect.has_point(e.position):
+					_buka_cheatsheet_tutorial()
+			else:
+				_lanjut())
 	_lapisan.add_child(_sorot)
 	set_process(true)
 
@@ -325,7 +332,9 @@ func _tampilkan(i: int) -> void:
 	_isi.text = data[2]
 	_nomor.text = "%d/%d" % [i + 1, _daftar_langkah.size()]
 	var akhir := i == _daftar_langkah.size() - 1
-	if akhir:
+	if _adalah_langkah_cheatsheet():
+		_petunjuk.text = "M / CLICK MATCHUPS      ESC  SKIP"
+	elif akhir:
 		_petunjuk.text = "SPACE / CLICK  FIGHT!" if _mode_aktif == "duel" else "SPACE / CLICK  GOT IT!"
 	else:
 		_petunjuk.text = "SPACE / CLICK  NEXT      ESC  SKIP"
@@ -373,7 +382,39 @@ func _gambar_sorot() -> void:
 		_sorot.draw_rect(Rect2(sudut.x - 3.0, y0, 6, 22), COL_DARAH)
 
 
+func _adalah_langkah_cheatsheet() -> bool:
+	if _langkah < 0 or _langkah >= _daftar_langkah.size():
+		return false
+	var data: Array = _daftar_langkah[_langkah]
+	return data.size() >= 4 and str(data[3]) == "cheatsheet"
+
+
+func _buka_cheatsheet_tutorial() -> void:
+	if not is_instance_valid(_scene_target) or not _scene_target.has_method("_buka_cheatsheet"):
+		_lanjut()
+		return
+	_scene_target.call("_buka_cheatsheet")
+	var ov: CanvasItem = _scene_target.get("_overlay_cheatsheet") as CanvasItem
+	if ov == null or not ov.visible:
+		_lanjut()
+		return
+	_menunggu_cheatsheet = true
+	if _lapisan != null:
+		_lapisan.visible = false
+
+
 func _process(delta: float) -> void:
+	if _menunggu_cheatsheet:
+		if not is_instance_valid(_scene_target):
+			_selesai()
+			return
+		var ov: CanvasItem = _scene_target.get("_overlay_cheatsheet") as CanvasItem
+		if ov == null or not ov.visible:
+			_menunggu_cheatsheet = false
+			if _lapisan != null:
+				_lapisan.visible = true
+			_lanjut()
+		return
 	if _sorot:
 		_waktu += delta
 		_sorot.queue_redraw()
@@ -384,11 +425,23 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if _lapisan == null or not event.is_pressed() or event.is_echo():
 		return
+	if _menunggu_cheatsheet:
+		if event is InputEventKey and event.keycode in [KEY_M, KEY_ESCAPE]:
+			if is_instance_valid(_scene_target) and _scene_target.has_method("_tutup_cheatsheet"):
+				_scene_target.call("_tutup_cheatsheet")
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventKey:
-		if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
-			_lanjut()
-		elif event.keycode == KEY_ESCAPE:
-			_selesai()
+		if _adalah_langkah_cheatsheet():
+			if event.keycode == KEY_M:
+				_buka_cheatsheet_tutorial()
+			elif event.keycode == KEY_ESCAPE:
+				_selesai()
+		else:
+			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_E]:
+				_lanjut()
+			elif event.keycode == KEY_ESCAPE:
+				_selesai()
 		get_viewport().set_input_as_handled()
 
 
@@ -424,5 +477,6 @@ func _selesai() -> void:
 	_label_cek = null
 	_scene_target = null
 	_mode_aktif = ""
+	_menunggu_cheatsheet = false
 	set_process(false)
 	get_tree().paused = false
