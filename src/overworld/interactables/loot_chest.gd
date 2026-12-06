@@ -28,6 +28,7 @@ const SHEET_BUKA: Texture2D = preload("res://assets/sprites/chest/chest_open_she
 const UKURAN_FRAME_PETI := Vector2(26, 28)
 const DURASI_IDLE: Array[float] = [0.26, 0.22, 0.22, 0.22, 0.08, 0.08, 0.09, 0.22, 0.11, 0.11, 0.4]
 const DURASI_BUKA: Array[float] = [0.07, 0.12, 0.1]
+static var _cache_frames: SpriteFrames = null
 
 @onready var _badan: Node2D = $Body
 @onready var _sprite: AnimatedSprite2D = $Body/Sprite
@@ -49,6 +50,9 @@ func _ready() -> void:
 
 
 func _tambah_lampu_peti() -> void:
+	var ruang := get_tree().current_scene
+	if ruang == null or not bool(ruang.get("is_dark_room")):
+		return
 	_lampu_peti = PointLight2D.new()
 	_lampu_peti.name = "ChestGlint"
 	_lampu_peti.texture = OverworldUtil.buat_tekstur_cahaya_radial(112)
@@ -60,6 +64,8 @@ func _tambah_lampu_peti() -> void:
 
 
 func _buat_frames() -> SpriteFrames:
+	if _cache_frames != null:
+		return _cache_frames
 	var sf := SpriteFrames.new()
 	sf.remove_animation("default")
 	for data in [["idle", SHEET_IDLE, DURASI_IDLE, true], ["open", SHEET_BUKA, DURASI_BUKA, false]]:
@@ -73,6 +79,7 @@ func _buat_frames() -> SpriteFrames:
 			atlas.atlas = data[1]
 			atlas.region = Rect2(Vector2(i * UKURAN_FRAME_PETI.x, 0), UKURAN_FRAME_PETI)
 			sf.add_frame(nama, atlas, durasi[i] * 10.0)
+	_cache_frames = sf
 	return sf
 
 

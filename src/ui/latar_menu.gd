@@ -13,9 +13,11 @@ const SCENE_MENU: String = "res://src/ui/main_menu.tscn"
 const SCENE_INTRO: String = "res://src/ui/intro.tscn"
 const BG_KOTA: Texture2D = preload("res://assets/ui/main_menu/bg.png")
 
+static var _cache_topeng: Dictionary = {}
+
 
 func _ready() -> void:
-	get_tree().node_added.connect(_cek_node)
+	get_tree().scene_changed.connect(_cek_scene_sekarang)
 	# scene pertama (intro) bisa sudah dimuat sebelum autoload ini siap -> cek juga scene yang sedang terbuka
 	_cek_scene_sekarang.call_deferred()
 
@@ -71,27 +73,43 @@ func _pasang_intro(intro: Node) -> void:
 
 ## Pixel yang berbeda dari bg.png di salah satu frame idle = judul / tulisan -> jangan ditimpa.
 func _topeng_judul(sheet: Texture2D, latar: Texture2D, jumlah_frame: int = 0) -> PackedByteArray:
+	var kunci := "%s|%d" % [sheet.resource_path, jumlah_frame]
+	if _cache_topeng.has(kunci):
+		return _cache_topeng[kunci]
 	var img := sheet.get_image()
 	var bg := latar.get_image()
 	if img.is_compressed(): img.decompress()
 	if bg.is_compressed(): bg.decompress()
+	if img.get_format() != Image.FORMAT_RGBA8: img.convert(Image.FORMAT_RGBA8)
+	if bg.get_format() != Image.FORMAT_RGBA8: bg.convert(Image.FORMAT_RGBA8)
 	var w := bg.get_width()
 	var h := bg.get_height()
+	var img_w := img.get_width()
+	var img_data := img.get_data()
+	var bg_data := bg.get_data()
 	var hasil := PackedByteArray()
 	hasil.resize(w * h)
-	var kolom: int = floori(float(img.get_width()) / w)
+	var kolom: int = floori(float(img_w) / w)
 	var maks: int = kolom * floori(float(img.get_height()) / h)
 	if jumlah_frame <= 0 or jumlah_frame > maks:
 		jumlah_frame = maks
 	for i in jumlah_frame:                  # slot kosong di sheet (transparan) tidak ikut dihitung
-		var fx: int = i % kolom
-		var fy: int = floori(float(i) / kolom)
-		if img.get_pixel(fx * w, fy * h).a < 0.5:
+		var fx: int = (i % kolom) * w
+		var fy: int = floori(float(i) / kolom) * h
+		if img_data[(fy * img_w + fx) * 4 + 3] < 128:
 			continue
 		for y in h:
+			var row_bg := y * w
+			var row_img := (fy + y) * img_w + fx
 			for x in w:
-				if hasil[y * w + x] == 0 and not img.get_pixel(fx * w + x, fy * h + y).is_equal_approx(bg.get_pixel(x, y)):
-					hasil[y * w + x] = 1
+				var idx := row_bg + x
+				if hasil[idx] != 0:
+					continue
+				var bi := idx * 4
+				var ii := (row_img + x) * 4
+				if absi(img_data[ii] - bg_data[bi]) > 1 or absi(img_data[ii + 1] - bg_data[bi + 1]) > 1 or absi(img_data[ii + 2] - bg_data[bi + 2]) > 1 or absi(img_data[ii + 3] - bg_data[bi + 3]) > 1:
+					hasil[idx] = 1
+	_cache_topeng[kunci] = hasil
 	return hasil
 
 
@@ -133,7 +151,12 @@ class LapisanLatar extends TextureRect:
 	var _h: int
 	var _gambar: Image
 	var _tekstur: ImageTexture
+	static var _cache_langit: PackedByteArray = PackedByteArray()
 	var _langit: PackedByteArray        # 1 = pixel langit / latar jauh (asap & api boleh tampil)
+	var _buf: PackedByteArray           # buffer RGBA8 reusable (hindari set_pixel per piksel)
+	var _buf_kosong: PackedByteArray
+	var _padat: PackedFloat32Array      # density buffer reusable (hindari Dictionary per tick)
+	var _touched: Array[int] = []
 	var _rng := RandomNumberGenerator.new()
 	var _waktu: float = 0.0
 	var _tik: int = 0
@@ -162,14 +185,26 @@ class LapisanLatar extends TextureRect:
 			src.decompress()
 		_w = src.get_width()
 		_h = src.get_height()
-		_langit.resize(_w * _h)
-		var c1 := Color8(36, 31, 28)
-		var c2 := Color8(42, 36, 32)
-		for y in _h:
-			for x in _w:
-				var c := src.get_pixel(x, y)
-				_langit[y * _w + x] = 1 if (c.is_equal_approx(c1) or c.is_equal_approx(c2)) else 0
+		if _cache_langit.size() == _w * _h:
+			_langit = _cache_langit
+		else:
+			if src.get_format() != Image.FORMAT_RGBA8:
+				src.convert(Image.FORMAT_RGBA8)
+			var src_data := src.get_data()
+			_langit.resize(_w * _h)
+			for idx in _w * _h:
+				var bi := idx * 4
+				var r := src_data[bi]
+				var g := src_data[bi + 1]
+				var b := src_data[bi + 2]
+				_langit[idx] = 1 if ((r == 36 and g == 31 and b == 28) or (r == 42 and g == 36 and b == 32)) else 0
+			_cache_langit = _langit
 
+		_buf_kosong.resize(_w * _h * 4)
+		_buf_kosong.fill(0)
+		_buf = _buf_kosong.duplicate()
+		_padat.resize(_w * _h)
+		_padat.fill(0.0)
 		_gambar = Image.create_empty(_w, _h, false, Image.FORMAT_RGBA8)
 		_tekstur = ImageTexture.create_from_image(_gambar)
 		texture = _tekstur
@@ -230,16 +265,22 @@ class LapisanLatar extends TextureRect:
 			if _rng.randf() < 0.35:
 				var q: Vector2 = SUMBER_ASAP[s] + Vector2(_rng.randf_range(-3, 3), -2)
 				_bara.append({"pos": q, "umur": 0, "hidup": _rng.randi_range(14, 30), "vx": _rng.randf_range(-0.2, 0.35)})
-		for g in _asap:
+		for i in range(_asap.size() - 1, -1, -1):
+			var g: Dictionary = _asap[i]
 			g["umur"] += 1
+			if g["umur"] >= g["hidup"]:
+				_asap.remove_at(i)
+				continue
 			var t: float = float(g["umur"]) / g["hidup"]
 			g["pos"] += Vector2(g["vx"] + 0.06 * sin(g["umur"] * 0.05), -0.42 * (1.0 - t * 0.55))
-			g["r"] = min(g["r"] + 0.045, 14.0)
-		_asap = _asap.filter(func(g: Dictionary) -> bool: return g["umur"] < g["hidup"])
-		for e in _bara:
+			g["r"] = minf(g["r"] + 0.045, 14.0)
+		for i in range(_bara.size() - 1, -1, -1):
+			var e: Dictionary = _bara[i]
 			e["umur"] += 1
+			if e["umur"] >= e["hidup"]:
+				_bara.remove_at(i)
+				continue
 			e["pos"] += Vector2(e["vx"] + _rng.randf_range(-0.3, 0.3), -0.55)
-		_bara = _bara.filter(func(e: Dictionary) -> bool: return e["umur"] < e["hidup"])
 
 		# debu melayang
 		for d in _debu:
@@ -272,11 +313,14 @@ class LapisanLatar extends TextureRect:
 				_percik.append({"pos": Vector2(u), "v": Vector2(_rng.randf_range(-0.8, 0.8), _rng.randf_range(-1.0, 0.1)),
 					"umur": 0, "hidup": _rng.randi_range(6, 12)})
 			_tungguPercik = _rng.randi_range(70, 200) if _rng.randf() < 0.8 else 4   # kadang dua kali beruntun
-		for p in _percik:
+		for i in range(_percik.size() - 1, -1, -1):
+			var p: Dictionary = _percik[i]
 			p["umur"] += 1
+			if p["umur"] >= p["hidup"]:
+				_percik.remove_at(i)
+				continue
 			p["v"].y += 0.15
 			p["pos"] += p["v"]
-		_percik = _percik.filter(func(p: Dictionary) -> bool: return p["umur"] < p["hidup"])
 
 		# gagak
 		_tungguGagak -= 1
@@ -287,10 +331,12 @@ class LapisanLatar extends TextureRect:
 				_gagak.append({"pos": Vector2(-8 - i * 9 if dariKiri else _w + 8 + i * 9, y0 + _rng.randf_range(-5, 5)),
 					"vx": (0.9 if dariKiri else -0.9) * _rng.randf_range(0.85, 1.15), "fase": _rng.randi() % 4})
 			_tungguGagak = _rng.randi_range(240, 480)
-		for k in _gagak:
+		for i in range(_gagak.size() - 1, -1, -1):
+			var k: Dictionary = _gagak[i]
 			k["pos"].x += k["vx"]
 			k["pos"].y += 0.15 * sin((_tik + k["fase"] * 5) * 0.2)
-		_gagak = _gagak.filter(func(k: Dictionary) -> bool: return k["pos"].x > -40 and k["pos"].x < _w + 40)
+			if k["pos"].x <= -40.0 or k["pos"].x >= _w + 40.0:
+				_gagak.remove_at(i)
 
 		_kabutGeser += 0.18
 
@@ -305,9 +351,14 @@ class LapisanLatar extends TextureRect:
 	# ------------------------------------------------------------------ gambar
 	func _px(x: int, y: int, c: Color) -> void:
 		if x >= 0 and y >= 0 and x < _w and y < _h:
-			if not _tutup.is_empty() and _tutup[y * _w + x] == 1:
+			var idx := y * _w + x
+			if not _tutup.is_empty() and _tutup[idx] == 1:
 				return
-			_gambar.set_pixel(x, y, c)
+			var bi := idx * 4
+			_buf[bi] = c.r8
+			_buf[bi + 1] = c.g8
+			_buf[bi + 2] = c.b8
+			_buf[bi + 3] = c.a8
 
 
 	func _bayer(x: int, y: int) -> float:
@@ -315,7 +366,7 @@ class LapisanLatar extends TextureRect:
 
 
 	func _gambarUlang() -> void:
-		_gambar.fill(Color(0, 0, 0, 0))
+		_buf = _buf_kosong.duplicate()
 
 		# api kecil di dasar asap (hanya terlihat di celah antar gedung)
 		for s in SUMBER_ASAP:
@@ -326,31 +377,42 @@ class LapisanLatar extends TextureRect:
 					_px(x, y, C_API[mini(int(s.y) - y, 2)])
 
 		# asap: kepadatan dihitung per pixel lalu di-dither, hanya di atas langit (di balik gedung)
-		var padat := {}
+		_touched.clear()
 		for g in _asap:
 			var t: float = float(g["umur"]) / g["hidup"]
-			var pudar: float = clamp(t * 8.0, 0.0, 1.0) * (1.0 - t * t)
+			var pudar: float = clampf(t * 8.0, 0.0, 1.0) * (1.0 - t * t)
 			var r: float = g["r"]
+			var r2: float = r * r
+			var inv_r: float = 1.0 / maxf(r, 0.001)
 			var cx: float = g["pos"].x
 			var cy: float = g["pos"].y
-			for y in range(int(cy - r), int(cy + r) + 1):
-				if y < 0 or y >= _h:
+			var y0: int = maxi(0, int(cy - r))
+			var y1: int = mini(_h - 1, int(cy + r))
+			var x0: int = maxi(0, int(cx - r))
+			var x1: int = mini(_w - 1, int(cx + r))
+			for y in range(y0, y1 + 1):
+				var dy: float = (y - cy) * 1.2
+				var dy2: float = dy * dy
+				if dy2 >= r2:
 					continue
-				for x in range(int(cx - r), int(cx + r) + 1):
-					if x < 0 or x >= _w:
+				var row_off: int = y * _w
+				for x in range(x0, x1 + 1):
+					var k: int = row_off + x
+					if _langit[k] == 0:
 						continue
-					var dd := Vector2(x - cx, (y - cy) * 1.2).length() / r
-					if dd >= 1.0:
+					var dx: float = x - cx
+					var d2: float = dx * dx + dy2
+					if d2 >= r2:
 						continue
-					var k := y * _w + x
-					padat[k] = padat.get(k, 0.0) + (1.0 - dd) * pudar
-		for k in padat:
+					if _padat[k] == 0.0:
+						_touched.append(k)
+					_padat[k] += (1.0 - sqrt(d2) * inv_r) * pudar
+		for k in _touched:
+			var d: float = _padat[k] * 1.5
+			_padat[k] = 0.0
 			var x: int = k % _w
 			var y: int = k / _w
-			if x < 0 or y < 0 or y >= _h or _langit[k] == 0:
-				continue
 			# 3 tingkat seperti asap yang digambar tangan: inti terang, badan, tepi dither 50%
-			var d: float = padat[k] * 1.5
 			if d > 0.95:
 				_px(x, y, C_ASAP_TERANG)
 			elif d > 0.45:
@@ -418,4 +480,5 @@ class LapisanLatar extends TextureRect:
 			var terang: bool = d["terang"] and sin(_tik * 0.3 + d["fase"]) > -0.3
 			_px(int(d["pos"].x), int(d["pos"].y), C_DEBU if terang else C_DEBU_REDUP)
 
+		_gambar.set_data(_w, _h, false, Image.FORMAT_RGBA8, _buf)
 		_tekstur.update(_gambar)

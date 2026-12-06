@@ -11,7 +11,8 @@ extends Control
 @export var hourglass_bonus_time: int = 3
 @export var item_anim_fps: float = 8.0
 @export_range(1.0, 10.0, 0.5) var item_banner_duration: float = 4.0
-@export var cheat_sheet_texture: Texture2D = preload("res://Assets/ui/STAROFDAVID.jpg")
+@export var cheat_sheet_texture: Texture2D = null
+@export var default_opponent_id: String = "cataclysm"
 
 @export_group("Enemy AI Items")
 @export var enemy_can_use_items: bool = true
@@ -38,28 +39,51 @@ const TINTA_BANNER_MENANG := Color(0.20, 0.14, 0.12, 1.0)
 const TINTA_BANNER_KENA := Color(0.50, 0.08, 0.09, 1.0)
 const TINTA_BANNER_SERI := Color(0.27, 0.24, 0.22, 1.0)
 
+const DEUS_ROCK_P2_PATH: String = "res://assets/sprites/Deus_Rock_Phase2-Sheet.png"
+const DEUS_PAPER_P2_PATH: String = "res://assets/sprites/Deus_Paper_Phase2-Sheet.png"
+const DEUS_SCISSORS_P2_PATH: String = "res://assets/sprites/Deus_Scissors_Phase2sheet.png"
+const DEUS_BEAST_P2_PATH: String = "res://assets/sprites/Deus_Beast_Phase2-Sheet.png"
+const DEUS_GUN_PATH: String = "res://assets/sprites/Deus_Gun.png"
+const LENGAN_FRAME_W: float = 256.0
+const LENGAN_ANIM_FPS: float = 7.0
+
 const SET_LENGAN: Dictionary = {
 	"iman": {
-		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Iman_Rock.png"),
-		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Iman_Paper.png"),
-		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Iman_Scissor.png"),
-		CombatRules.Pilihan.SENJATA: preload("res://assets/sprites/Iman_Shoot.png"),
-		CombatRules.Pilihan.BUAS: preload("res://assets/sprites/Iman_Beast.png"),
+		CombatRules.Pilihan.BATU: "res://assets/sprites/Iman_Rock.png",
+		CombatRules.Pilihan.KERTAS: "res://assets/sprites/Iman_Paper.png",
+		CombatRules.Pilihan.GUNTING: "res://assets/sprites/Iman_Scissor.png",
+		CombatRules.Pilihan.SENJATA: "res://assets/sprites/Iman_Shoot.png",
+		CombatRules.Pilihan.BUAS: "res://assets/sprites/Iman_Beast.png",
 	},
 	"valentine": {
-		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Valentine_Rock.png"),
-		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Valentine_Paper.png"),
-		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Valentine_Scissor.png"),
-		CombatRules.Pilihan.SENJATA: preload("res://assets/sprites/Valentine_Shoot.png"),
-		CombatRules.Pilihan.BUAS: preload("res://assets/sprites/Valentine_Beast.png"),
+		CombatRules.Pilihan.BATU: "res://assets/sprites/Valentine_Rock.png",
+		CombatRules.Pilihan.KERTAS: "res://assets/sprites/Valentine_Paper.png",
+		CombatRules.Pilihan.GUNTING: "res://assets/sprites/Valentine_Scissor.png",
+		CombatRules.Pilihan.SENJATA: "res://assets/sprites/Valentine_Shoot.png",
+		CombatRules.Pilihan.BUAS: "res://assets/sprites/Valentine_Beast.png",
 	},
 	"cataclysm": {
-		CombatRules.Pilihan.BATU: preload("res://assets/sprites/Cataclysm_Rock.png"),
-		CombatRules.Pilihan.KERTAS: preload("res://assets/sprites/Cataclysm_Paper.png"),
-		CombatRules.Pilihan.GUNTING: preload("res://assets/sprites/Cataclysm_Scissors.png"),
-		CombatRules.Pilihan.SENJATA: preload("res://assets/sprites/Cataclysm_Shoot.png"),
-		CombatRules.Pilihan.BUAS: preload("res://assets/sprites/Cataclysm_Beast.png"),
+		CombatRules.Pilihan.BATU: "res://assets/sprites/Cataclysm_Rock.png",
+		CombatRules.Pilihan.KERTAS: "res://assets/sprites/Cataclysm_Paper.png",
+		CombatRules.Pilihan.GUNTING: "res://assets/sprites/Cataclysm_Scissors.png",
+		CombatRules.Pilihan.SENJATA: "res://assets/sprites/Cataclysm_Shoot.png",
+		CombatRules.Pilihan.BUAS: "res://assets/sprites/Cataclysm_Beast.png",
 	},
+	"deus": {
+		CombatRules.Pilihan.BATU: "res://assets/sprites/Deus_Rock.png",
+		CombatRules.Pilihan.KERTAS: "res://assets/sprites/Deus_Hands.png",
+		CombatRules.Pilihan.GUNTING: DEUS_SCISSORS_P2_PATH,
+		CombatRules.Pilihan.SENJATA: DEUS_GUN_PATH,
+		CombatRules.Pilihan.BUAS: DEUS_BEAST_P2_PATH,
+	},
+}
+
+const SET_LENGAN_DEUS_FASE2: Dictionary = {
+	CombatRules.Pilihan.BATU: DEUS_ROCK_P2_PATH,
+	CombatRules.Pilihan.KERTAS: DEUS_PAPER_P2_PATH,
+	CombatRules.Pilihan.GUNTING: DEUS_SCISSORS_P2_PATH,
+	CombatRules.Pilihan.SENJATA: DEUS_GUN_PATH,
+	CombatRules.Pilihan.BUAS: DEUS_BEAST_P2_PATH,
 }
 
 const ItemUseFx := preload("res://src/combat/item_use_fx.gd")
@@ -216,6 +240,16 @@ var _lengan_siap: bool = false
 var _tombol_pilihan: Array[Button] = []
 var _set_lengan_pemain: Dictionary = SET_LENGAN["iman"]
 var _set_lengan_lawan: Dictionary = SET_LENGAN["cataclysm"]
+var _sheet_lengan_pemain: Texture2D = null
+var _atlas_lengan_pemain: AtlasTexture = AtlasTexture.new()
+var _frame_lengan_pemain: int = 0
+var _waktu_lengan_pemain: float = 0.0
+var _sheet_lengan_lawan: Texture2D = null
+var _atlas_lengan_lawan: AtlasTexture = AtlasTexture.new()
+var _frame_lengan_lawan: int = 0
+var _waktu_lengan_lawan: float = 0.0
+var _deus_fase2_aktif: bool = false
+var _sedang_transisi_fase2: bool = false
 var _tween_warna_hp_pemain: Tween = null
 var _tween_warna_hp_lawan: Tween = null
 
@@ -243,6 +277,13 @@ var _sb_ronde_genting: StyleBoxTexture
 var _sb_potret_normal: StyleBox
 var _sb_potret_kena: StyleBoxTexture
 var _sb_banner: Dictionary = {}
+var _sb_empty: StyleBoxEmpty = StyleBoxEmpty.new()
+var _cache_tex_v4: Dictionary = {}
+var _cache_lengan: Dictionary = {}
+var _cache_sb_pill: Dictionary = {}
+var _sig_status_pemain: String = ""
+var _sig_status_lawan: String = ""
+var _hp_pemain_tercatat: int = -1
 var _tex_timer_isi: Texture2D
 var _tex_timer_genting: Texture2D
 var _tutup_angka: Array[TextureRect] = []
@@ -454,10 +495,13 @@ func _process(delta: float) -> void:
 		bar_waktu.value = clampf(sisa / maxf(_durasi_ronde_sekarang, 0.1), 0.0, 1.0) * 100.0
 		if sisa <= urgent_threshold:
 			var denyut: float = 0.5 + 0.5 * sin(_waktu_berjalan * 22.0)
-			label_hitung_mundur.add_theme_color_override("font_color", WARNA_TEKS_DARAH.lerp(WARNA_TEKS_TULANG, denyut * 0.35))
+			label_hitung_mundur.self_modulate = WARNA_TEKS_DARAH.lerp(WARNA_TEKS_TULANG, denyut * 0.35)
+		elif label_hitung_mundur.self_modulate != Color.WHITE:
+			label_hitung_mundur.self_modulate = Color.WHITE
 
 	_perbarui_animasi_item(delta)
 	_perbarui_animasi_portrait(delta)
+	_perbarui_animasi_lengan(delta)
 
 	if _lengan_siap:
 		var target_kecepatan: float = 2.4
@@ -501,7 +545,11 @@ func _process(delta: float) -> void:
 
 func _gaya_v4(nama: String, kiri: float, atas: float, kanan: float, bawah: float, isi: Vector4 = Vector4(-1, -1, -1, -1), warna: Color = Color.WHITE) -> StyleBoxTexture:
 	var sb := StyleBoxTexture.new()
-	sb.texture = load(UI_V4 + nama + ".png")
+	var tex: Texture2D = _cache_tex_v4.get(nama, null)
+	if tex == null:
+		tex = load(UI_V4 + nama + ".png") as Texture2D
+		_cache_tex_v4[nama] = tex
+	sb.texture = tex
 	sb.texture_margin_left = kiri
 	sb.texture_margin_top = atas
 	sb.texture_margin_right = kanan
@@ -516,7 +564,7 @@ func _gaya_v4(nama: String, kiri: float, atas: float, kanan: float, bawah: float
 
 func _atur_banner_hasil(jenis: String) -> void:
 	if jenis == "" or not _sb_banner.has(jenis):
-		banner_hasil.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		banner_hasil.add_theme_stylebox_override("normal", _sb_empty)
 		return
 	banner_hasil.add_theme_stylebox_override("normal", _sb_banner[jenis])
 	var tinta: Color = TINTA_BANNER_KENA if jenis == "kena" else (TINTA_BANNER_SERI if jenis == "seri" else TINTA_BANNER_MENANG)
@@ -588,19 +636,7 @@ func _bangun_bar_hp() -> void:
 
 
 func _buat_tekstur_hp_grayscale() -> ImageTexture:
-	var tex_asal: Texture2D = load(UI_V4 + "hp_isi.png")
-	if tex_asal == null:
-		return null
-	var img: Image = tex_asal.get_image().duplicate()
-	img.convert(Image.FORMAT_RGBA8)
-	var maks_r: float = 194.0 / 255.0
-	for y in range(img.get_height()):
-		for x in range(img.get_width()):
-			var c: Color = img.get_pixel(x, y)
-			if c.a > 0.0:
-				var v: float = clampf(c.r / maks_r, 0.0, 1.0)
-				img.set_pixel(x, y, Color(v, v, v, c.a))
-	return ImageTexture.create_from_image(img)
+	return OverworldUtil.ambil_tekstur_hp_grayscale()
 
 
 func _warna_bar_hp(rasio: float) -> Color:
@@ -641,13 +677,16 @@ func _reset_tween_hp() -> void:
 
 
 func _perbarui_ui_hp(instan: bool = false) -> void:
+	if _hp_pemain_tercatat >= 0 and aturan.hp_pemain < _hp_pemain_tercatat:
+		GameState.catat_pemain_kena_damage()
+	_hp_pemain_tercatat = aturan.hp_pemain
 	label_nama_pemain.text = tr("YOU")
 	ikon_perisai_pemain.visible = aturan.shield_pemain > 0
 	if aturan.shield_pemain > 0:
 		nilai_hp_pemain.text = "%d / %d  [+%d %s]" % [aturan.hp_pemain, aturan.max_hp, aturan.shield_pemain, tr("SHD")]
 	else:
 		nilai_hp_pemain.text = "%d / %d" % [aturan.hp_pemain, aturan.max_hp]
-	var nama_lawan: String = GameState.nama_lawan_aktif.to_upper() if GameState.nama_lawan_aktif != "" else tr("ENEMY")
+	var nama_lawan: String = GameState.nama_lawan_aktif.to_upper() if GameState.nama_lawan_aktif != "" else (default_opponent_id.to_upper() if default_opponent_id != "" else tr("ENEMY"))
 	label_nama_lawan.text = nama_lawan
 	ikon_perisai_lawan.visible = aturan.shield_lawan > 0
 	if aturan.shield_lawan > 0:
@@ -752,8 +791,23 @@ func _spawn_teks_tempur(sisi_pemain: bool, teks: String, warna: Color, ukuran_fo
 
 
 func _perbarui_status_pills() -> void:
-	_isi_baris_status(baris_status_pemain, _kumpulkan_status_pemain())
-	_isi_baris_status(baris_status_lawan, _kumpulkan_status_lawan())
+	var d_pemain := _kumpulkan_status_pemain()
+	var sig_p := _signature_status(d_pemain)
+	if sig_p != _sig_status_pemain:
+		_sig_status_pemain = sig_p
+		_isi_baris_status(baris_status_pemain, d_pemain)
+	var d_lawan := _kumpulkan_status_lawan()
+	var sig_l := _signature_status(d_lawan)
+	if sig_l != _sig_status_lawan:
+		_sig_status_lawan = sig_l
+		_isi_baris_status(baris_status_lawan, d_lawan)
+
+
+func _signature_status(daftar: Array[Dictionary]) -> String:
+	var parts: PackedStringArray = []
+	for info: Dictionary in daftar:
+		parts.append(str(info["teks"]))
+	return "|".join(parts)
 
 
 func _kumpulkan_status_pemain() -> Array[Dictionary]:
@@ -813,16 +867,20 @@ func _isi_baris_status(wadah: HBoxContainer, daftar: Array[Dictionary]) -> void:
 		var pill := PanelContainer.new()
 		pill.tooltip_text = str(info.get("tip", ""))
 		pill.mouse_filter = Control.MOUSE_FILTER_STOP
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.095, 0.082, 0.105, 0.94)
-		sb.border_color = warna
-		sb.set_border_width_all(1)
-		sb.border_width_top = 2
-		sb.set_corner_radius_all(0)
-		sb.content_margin_left = 5
-		sb.content_margin_right = 5
-		sb.content_margin_top = 1
-		sb.content_margin_bottom = 1
+		var k_pill := warna.to_html(true)
+		var sb: StyleBoxFlat = _cache_sb_pill.get(k_pill, null)
+		if sb == null:
+			sb = StyleBoxFlat.new()
+			sb.bg_color = Color(0.095, 0.082, 0.105, 0.94)
+			sb.border_color = warna
+			sb.set_border_width_all(1)
+			sb.border_width_top = 2
+			sb.set_corner_radius_all(0)
+			sb.content_margin_left = 5
+			sb.content_margin_right = 5
+			sb.content_margin_top = 1
+			sb.content_margin_bottom = 1
+			_cache_sb_pill[k_pill] = sb
 		pill.add_theme_stylebox_override("panel", sb)
 
 		var lbl := Label.new()
@@ -1006,7 +1064,7 @@ func _buka_cheatsheet() -> void:
 	if _overlay_cheatsheet == null or _overlay_cheatsheet.visible:
 		return
 	if cheat_sheet_texture == null:
-		for kandidat in ["res://Assets/ui/STAROFDAVID.jpg", "res://assets/ui/STAROFDAVID.png"]:
+		for kandidat in ["res://assets/ui/STAROFDAVID.jpg", "res://assets/ui/STAROFDAVID.png"]:
 			if ResourceLoader.exists(kandidat):
 				cheat_sheet_texture = load(kandidat)
 				break
@@ -1958,7 +2016,7 @@ func _id_karakter_lawan() -> String:
 	var bos: String = GameState.bos_aktif()
 	if bos != "":
 		return bos
-	return "cataclysm"
+	return default_opponent_id if default_opponent_id != "" else "cataclysm"
 
 
 func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void:
@@ -2015,8 +2073,55 @@ func _perbarui_animasi_portrait(delta: float) -> void:
 			_atlas_portrait_lawan.region = Rect2(_frame_portrait_lawan * hl_h, 0.0, hl_h, hl_h)
 
 
+func _perbarui_animasi_lengan(delta: float) -> void:
+	var durasi_frame: float = 1.0 / LENGAN_ANIM_FPS
+	if _sheet_lengan_pemain != null:
+		_waktu_lengan_pemain += delta
+		var jumlah_p: int = floori(float(_sheet_lengan_pemain.get_width()) / LENGAN_FRAME_W)
+		if _waktu_lengan_pemain >= durasi_frame and jumlah_p > 1:
+			_waktu_lengan_pemain -= durasi_frame
+			_frame_lengan_pemain = (_frame_lengan_pemain + 1) % jumlah_p
+			_atlas_lengan_pemain.region = Rect2(_frame_lengan_pemain * LENGAN_FRAME_W, 0.0, LENGAN_FRAME_W, float(_sheet_lengan_pemain.get_height()))
+	if _sheet_lengan_lawan != null:
+		_waktu_lengan_lawan += delta
+		var jumlah_l: int = floori(float(_sheet_lengan_lawan.get_width()) / LENGAN_FRAME_W)
+		if _waktu_lengan_lawan >= durasi_frame and jumlah_l > 1:
+			_waktu_lengan_lawan -= durasi_frame
+			_frame_lengan_lawan = (_frame_lengan_lawan + 1) % jumlah_l
+			_atlas_lengan_lawan.region = Rect2(_frame_lengan_lawan * LENGAN_FRAME_W, 0.0, LENGAN_FRAME_W, float(_sheet_lengan_lawan.get_height()))
+
+
+func _pasang_tekstur_lengan(pilihan: int, adalah_pemain: bool) -> void:
+	var tex: Texture2D = _pilihan_ke_tekstur_lengan(pilihan, adalah_pemain)
+	var target_lengan: TextureRect = lengan_pemain if adalah_pemain else lengan_lawan
+	var target_outline: TextureRect = outline_pemain if adalah_pemain else outline_lawan
+	var adalah_sheet: bool = tex != null and tex.get_width() > int(LENGAN_FRAME_W)
+	var boleh_anim: bool = (not adalah_pemain) and _deus_fase2_aktif and adalah_sheet
+	if adalah_pemain:
+		_sheet_lengan_pemain = tex if boleh_anim else null
+		_frame_lengan_pemain = 0
+		_waktu_lengan_pemain = 0.0
+	else:
+		_sheet_lengan_lawan = tex if boleh_anim else null
+		_frame_lengan_lawan = 0
+		_waktu_lengan_lawan = 0.0
+	if adalah_sheet:
+		var atlas: AtlasTexture = _atlas_lengan_pemain if adalah_pemain else _atlas_lengan_lawan
+		atlas.atlas = tex
+		atlas.region = Rect2(0.0, 0.0, LENGAN_FRAME_W, float(tex.get_height()))
+		target_lengan.texture = atlas
+		target_outline.texture = atlas
+	else:
+		target_lengan.texture = tex
+		target_outline.texture = tex
+
+
 func mulai_pertandingan() -> void:
 	_generasi_match += 1
+	_deus_fase2_aktif = false
+	_sedang_transisi_fase2 = false
+	_sheet_lengan_pemain = null
+	_sheet_lengan_lawan = null
 	timer_ronde.stop()
 	timer_reset.stop()
 	_reset_tween_lengan()
@@ -2035,6 +2140,9 @@ func mulai_pertandingan() -> void:
 		if fx_lama != null:
 			fx_lama.queue_free()
 
+	_hp_pemain_tercatat = -1
+	_sig_status_pemain = ""
+	_sig_status_lawan = ""
 	_tentukan_set_lengan()
 	var hp_maks_efektif: int = GameState.ambil_max_hp_pemain(max_hp)
 	var hp_awal_efektif: int = GameState.ambil_hp_pemain_run(max_hp) if GameState.id_lawan_aktif != "" else hp_maks_efektif
@@ -2147,10 +2255,8 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 
 
 func _reset_hud_ronde() -> void:
-	lengan_pemain.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, true)
-	lengan_lawan.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, false)
-	outline_pemain.texture = lengan_pemain.texture
-	outline_lawan.texture = lengan_lawan.texture
+	_pasang_tekstur_lengan(CombatRules.Pilihan.BATU, true)
+	_pasang_tekstur_lengan(CombatRules.Pilihan.BATU, false)
 	lengan_pemain.self_modulate = Color.WHITE
 	lengan_lawan.self_modulate = WARNA_LENGAN_LAWAN
 	outline_pemain.visible = false
@@ -2834,7 +2940,69 @@ func _selesaikan_hasil_ronde() -> void:
 		timer_reset.start()
 
 
+func _bisa_picu_fase2_deus() -> bool:
+	return _id_karakter_lawan() == "deus" and not _deus_fase2_aktif and not _sedang_transisi_fase2
+
+
+func _putar_transisi_fase2_deus() -> void:
+	_sedang_transisi_fase2 = true
+	_deus_fase2_aktif = true
+	timer_ronde.stop()
+	timer_reset.stop()
+	_reset_tween_lengan()
+	aturan.fase = CombatRules.Fase.RESET
+	var gen_ini: int = _generasi_match
+
+	_intensitas_guncang = 18.0
+	_kilat_damage = 1.0
+	banner_hasil.text = tr("DEUS — PHASE 2")
+	banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	banner_hasil.modulate.a = 1.0
+	_atur_banner_hasil("kertas")
+	_pop_kontrol(banner_hasil)
+	Sfx.mainkan("duel_reveal")
+
+	_tween_lengan = create_tween()
+	_tween_lengan.tween_property(self, "_rotasi_lengan_lawan", 28.0, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2(36.0, -18.0), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(lengan_lawan, "self_modulate", Color(1.8, 1.25, 0.45, 1.0), 0.25)
+
+	_tween_lengan.tween_callback(func() -> void:
+		if not is_inside_tree() or gen_ini != _generasi_match:
+			return
+		_set_lengan_lawan = SET_LENGAN_DEUS_FASE2
+		_pasang_tekstur_lengan(CombatRules.Pilihan.BATU, false)
+		aturan.hp_lawan = aturan.max_hp_lawan
+		_intensitas_guncang = 14.0
+		_spawn_teks_tempur(false, tr("PHASE 2!"), WARNA_TEKS_AMBER, 26, true)
+	)
+
+	_tween_lengan.tween_property(self, "_rotasi_lengan_lawan", 0.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(self, "_offset_lengan_lawan", Vector2.ZERO, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween_lengan.parallel().tween_property(lengan_lawan, "self_modulate", WARNA_LENGAN_LAWAN, 0.45)
+	_tween_lengan.parallel().tween_method(func(val: float) -> void:
+		if not is_inside_tree() or gen_ini != _generasi_match:
+			return
+		bar_hp_lawan.value = val
+		bar_hp_jejak_lawan.value = val
+		nilai_hp_lawan.text = "%d / %d" % [roundi(val), aturan.max_hp_lawan]
+	, 0.0, float(aturan.max_hp_lawan), 0.85).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+	_tween_lengan.tween_interval(0.5)
+	_tween_lengan.tween_callback(func() -> void:
+		if not is_inside_tree() or gen_ini != _generasi_match:
+			return
+		_sedang_transisi_fase2 = false
+		_perbarui_ui_hp(true)
+		aturan.nomor_ronde += 1
+		_putar_transisi_reset_ronde()
+	)
+
+
 func _akhiri_pertandingan(menang: bool) -> void:
+	if menang and _bisa_picu_fase2_deus():
+		_putar_transisi_fase2_deus()
+		return
 	_tutup_cheatsheet()
 	aturan.fase = CombatRules.Fase.SELESAI
 	aturan.pemain_menang = menang
@@ -2946,7 +3114,7 @@ func _putar_lempar_dan_selesaikan() -> void:
 	Sfx.mainkan("duel_shoot")
 	var pemain_memilih: bool = (aturan.pilihan_pemain != -1)
 	if not pemain_memilih:
-		lengan_pemain.texture = _pilihan_ke_tekstur_lengan(CombatRules.Pilihan.BATU, true)
+		_pasang_tekstur_lengan(CombatRules.Pilihan.BATU, true)
 		lengan_pemain.self_modulate = Color(0.55, 0.5, 0.5, 0.85)
 
 	_tween_lengan = create_tween()
@@ -2962,8 +3130,8 @@ func _putar_lempar_dan_selesaikan() -> void:
 
 	_tween_lengan.tween_callback(func() -> void:
 		if pemain_memilih:
-			lengan_pemain.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_pemain, true)
-		lengan_lawan.texture = _pilihan_ke_tekstur_lengan(aturan.pilihan_lawan, false)
+			_pasang_tekstur_lengan(aturan.pilihan_pemain, true)
+		_pasang_tekstur_lengan(aturan.pilihan_lawan, false)
 		ikon_gelembung_lawan.texture = _pilihan_ke_ikon(aturan.pilihan_lawan)
 		label_gelembung_lawan.text = tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan))
 		label_gelembung_lawan.add_theme_color_override("font_color", WARNA_TEKS_TULANG)
@@ -3032,4 +3200,9 @@ func _pilihan_ke_ikon(pilihan: int) -> Texture2D:
 
 func _pilihan_ke_tekstur_lengan(pilihan: int, adalah_pemain: bool = true) -> Texture2D:
 	var set_lengan: Dictionary = _set_lengan_pemain if adalah_pemain else _set_lengan_lawan
-	return set_lengan.get(pilihan, set_lengan[CombatRules.Pilihan.BATU])
+	var path: String = str(set_lengan.get(pilihan, set_lengan[CombatRules.Pilihan.BATU]))
+	var tex: Texture2D = _cache_lengan.get(path, null)
+	if tex == null and path != "":
+		tex = load(path) as Texture2D
+		_cache_lengan[path] = tex
+	return tex

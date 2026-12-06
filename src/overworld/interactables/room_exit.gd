@@ -33,6 +33,9 @@ func _pasang_gambar_pintu() -> void:
 
 
 func _tambah_lampu_pintu() -> void:
+	var ruang := get_tree().current_scene
+	if ruang == null or not bool(ruang.get("is_dark_room")):
+		return
 	var lampu := PointLight2D.new()
 	lampu.name = "ExitBeacon"
 	lampu.texture = OverworldUtil.buat_tekstur_cahaya_radial(128)

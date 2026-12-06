@@ -45,19 +45,34 @@ var _hover_idx: int = -1
 var _waktu_anim: float = 0.0
 var _menutup: bool = false
 var _tween_goyang: Tween = null
+var _cache_bingkai: Dictionary = {}
+var _last_kolom: Array[int] = []
 
 
 func _ready() -> void:
 	layer = 95
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_buat_menu()
+	set_process(false)
 	if Bahasa.has_signal("bahasa_berganti") and not Bahasa.bahasa_berganti.is_connected(_saat_bahasa_berganti):
 		Bahasa.bahasa_berganti.connect(_saat_bahasa_berganti)
+	get_tree().scene_changed.connect(_saat_scene_berganti)
 
 
 func _exit_tree() -> void:
 	if Bahasa.has_signal("bahasa_berganti") and Bahasa.bahasa_berganti.is_connected(_saat_bahasa_berganti):
 		Bahasa.bahasa_berganti.disconnect(_saat_bahasa_berganti)
+	var tree := get_tree()
+	if tree != null and tree.scene_changed.is_connected(_saat_scene_berganti):
+		tree.scene_changed.disconnect(_saat_scene_berganti)
+
+
+func _saat_scene_berganti() -> void:
+	cek_buka_jika_perlu()
+
+
+func cek_buka_jika_perlu() -> void:
+	if not sedang_terbuka() and _perlu_pilih_karakter():
+		buka_menu()
 
 
 func sedang_terbuka() -> bool:
@@ -76,15 +91,15 @@ func _perlu_pilih_karakter() -> bool:
 
 
 func _process(delta: float) -> void:
-	if not _menu.visible and _perlu_pilih_karakter():
-		buka_menu()
-	if _menu.visible:
-		_waktu_anim += delta
-		_animasi_kartu()
+	if _menu == null or not _menu.visible:
+		set_process(false)
+		return
+	_waktu_anim += delta
+	_animasi_kartu()
 
 
 func _input(event: InputEvent) -> void:
-	if not _menu.visible:
+	if _menu == null or not _menu.visible:
 		return
 	# Menu ini khusus klik mouse: tahan semua input keyboard agar tidak bocor ke peta/pause di belakang.
 	if event is InputEventKey:
@@ -337,9 +352,13 @@ func _saat_input_kartu(event: InputEvent, idx: int) -> void:
 
 
 func buka_menu() -> void:
+	if _menu == null:
+		_buat_menu()
 	_menutup = false
 	_waktu_anim = 0.0
 	_hover_idx = -1
+	_last_kolom.resize(_kartu.size())
+	_last_kolom.fill(-1)
 	get_tree().paused = true
 	if _judul != null:
 		_judul.text = tr("CHOOSE YOUR FIGHTER")
@@ -348,6 +367,7 @@ func buka_menu() -> void:
 	_perbarui_kartu()
 	_pilih(maxi(0, GameState.DATA_KARAKTER.keys().find(GameState.karakter_aktif)))
 	_menu.visible = true
+	set_process(true)
 	if Transisi.sedang_transisi:
 		_menu.modulate.a = 1.0    # sudah tertutup kotak transisi, tidak perlu fade
 	else:
@@ -368,6 +388,7 @@ func tutup_menu() -> void:
 	t.tween_callback(func() -> void:
 		_menu.visible = false
 		_menutup = false
+		set_process(false)
 		get_tree().paused = false)
 
 
@@ -393,7 +414,12 @@ func _perbarui_bingkai() -> void:
 			keadaan = "locked"
 		elif terpilih:
 			keadaan = "selected"
-		kartu["bingkai"].texture = load(DIR_KARTU + "card_%s_%s.png" % [kartu["id"], keadaan])
+		var path_bingkai := DIR_KARTU + "card_%s_%s.png" % [kartu["id"], keadaan]
+		var tex_bingkai: Texture2D = _cache_bingkai.get(path_bingkai, null)
+		if tex_bingkai == null:
+			tex_bingkai = load(path_bingkai) as Texture2D
+			_cache_bingkai[path_bingkai] = tex_bingkai
+		kartu["bingkai"].texture = tex_bingkai
 		var target_y: float = NAIK_TERPILIH if terpilih else (NAIK_HOVER if dihover else 0.0)
 		kartu["isi"].position = Vector2(0.0, target_y)
 		kartu["bingkai"].modulate = Color(1.12, 1.10, 1.06, 1.0) if (dihover and not terpilih) else Color.WHITE
@@ -446,10 +472,13 @@ func _pilih(i: int) -> void:
 
 func _animasi_kartu() -> void:
 	for j in _kartu.size():
-		var atlas: AtlasTexture = _kartu[j]["atlas"]
 		var kolom: int = 0
 		if (j == _pilihan or j == _hover_idx) and GameState.apakah_karakter_terbuka(_kartu[j]["id"]):
 			kolom = 4 + int(_waktu_anim / 0.13) % 4
+		if _last_kolom[j] == kolom:
+			continue
+		_last_kolom[j] = kolom
+		var atlas: AtlasTexture = _kartu[j]["atlas"]
 		atlas.region = Rect2(Vector2(kolom * UKURAN_FRAME.x, 0), UKURAN_FRAME)
 
 
@@ -480,6 +509,7 @@ func _konfirmasi() -> void:
 	t.tween_callback(func() -> void:
 		_menu.visible = false
 		_menutup = false
+		set_process(false)
 		get_tree().paused = false)
 
 

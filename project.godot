@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Roshambo: Duels!"
 run/main_scene="res://src/ui/intro.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -25,6 +25,7 @@ KarakterMenu="*res://src/ui/karakter_menu.gd"
 Tutorial="*res://src/ui/tutorial_duel.gd"
 LatarMenu="*res://src/ui/latar_menu.gd"
 Sfx="*res://src/autoloads/sfx.gd"
+PerfOverlay="*res://src/ui/perf_overlay.gd"
 
 [display]
 
@@ -74,6 +75,8 @@ locale/translations=PackedStringArray("res://localization/teks.en.translation", 
 
 [rendering]
 
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/canvas_textures/default_texture_filter=0
 rendering_device/driver.windows="d3d12"
 2d/snap/snap_2d_transforms_to_pixel=true

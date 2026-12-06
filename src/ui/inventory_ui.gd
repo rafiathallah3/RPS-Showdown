@@ -72,6 +72,8 @@ var _desc_label: Label
 var _hints_label: Label
 
 var _cursor_icon: TextureRect
+var _slot_heals: Dictionary = {}
+var _slot_pips: Dictionary = {}
 
 
 func _ready() -> void:
@@ -434,7 +436,11 @@ func _create_slot_button(section: String, index: int) -> Button:
 	btn.mouse_exited.connect(_on_slot_unhovered)
 	btn.focus_entered.connect(_on_slot_hovered.bind(section, index))
 
-	_slot_buttons["%s:%d" % [section, index]] = btn
+	var key := "%s:%d" % [section, index]
+	_slot_buttons[key] = btn
+	_slot_icons[key] = icon_rect
+	_slot_heals[key] = heal_badge
+	_slot_pips[key] = dur_pips
 	return btn
 
 
@@ -628,14 +634,12 @@ func _refresh_section(section: String, count: int, base_bg: Color, highlight_tar
 		else:
 			icon_rect.texture = null
 
-		var heal_badge: Label = btn.get_node_or_null("HealBadge")
+		var heal_badge: Label = _slot_heals.get(key, null)
 		if heal_badge != null:
 			heal_badge.visible = (item != null and item.is_healing_item())
 
-		var dur_pips: HBoxContainer = btn.get_node_or_null("DurabilityPips")
+		var dur_pips: HBoxContainer = _slot_pips.get(key, null)
 		if dur_pips != null:
-			for child in dur_pips.get_children():
-				child.queue_free()
 			var tampil_dur: bool = item != null and not item.is_map_only() and not GameState.adalah_item_reveal(item)
 			dur_pips.visible = tampil_dur
 			if tampil_dur:
@@ -643,13 +647,19 @@ func _refresh_section(section: String, count: int, base_bg: Color, highlight_tar
 				var sisa: int = item.get_durability()
 				var warna_isi: Color = Color("#5ed47a") if sisa >= 3 else (Color("#e8b84b") if sisa == 2 else Color("#e05252"))
 				var warna_kosong := Color(0.16, 0.14, 0.14, 0.78)
-				for p in range(maks):
+				while dur_pips.get_child_count() < maks:
 					var pip := ColorRect.new()
 					pip.custom_minimum_size = Vector2(8.0, 4.0)
 					pip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					pip.color = warna_isi if p < sisa else warna_kosong
 					pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 					dur_pips.add_child(pip)
+				for p in range(dur_pips.get_child_count()):
+					var pip := dur_pips.get_child(p) as ColorRect
+					if p < maks:
+						pip.visible = true
+						pip.color = warna_isi if p < sisa else warna_kosong
+					else:
+						pip.visible = false
 
 		btn.modulate = Color(1, 1, 1, 0.45) if dim_incompatible else Color.WHITE
 

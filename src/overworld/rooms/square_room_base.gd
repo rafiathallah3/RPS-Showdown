@@ -189,6 +189,7 @@ func _terapkan_warna_tema() -> void:
 			var mat := (_lantai_rect.material as ShaderMaterial).duplicate() as ShaderMaterial
 			mat.set_shader_parameter("base_color", floor_color)
 			_lantai_rect.material = mat
+			_pasang_atau_bake_lantai(mat)
 	if _visual_dinding != null:
 		for nama in ["NorthWall", "SouthWall", "WestWall", "EastWall"]:
 			var dinding := _visual_dinding.get_node_or_null(nama)
@@ -203,6 +204,63 @@ func _terapkan_warna_tema() -> void:
 	var strip_aksen := get_node_or_null("HUD/TopBar/AccentStripe")
 	if strip_aksen is ColorRect:
 		strip_aksen.color = accent_color
+
+
+func _pasang_atau_bake_lantai(mat: ShaderMaterial) -> void:
+	var kunci := "%s|%.2f|%.3f|%.3f" % [
+		floor_color.to_html(true),
+		float(mat.get_shader_parameter("tile_count")),
+		float(mat.get_shader_parameter("grime_strength")),
+		float(mat.get_shader_parameter("crack_strength")),
+	]
+	var tex_cache := OverworldUtil.ambil_lantai_baked(kunci)
+	if tex_cache != null:
+		_terapkan_tekstur_lantai_baked(tex_cache)
+		return
+	_bake_lantai_async.call_deferred(kunci, mat)
+
+
+func _bake_lantai_async(kunci: String, mat: ShaderMaterial) -> void:
+	if not is_inside_tree() or not is_instance_valid(_lantai_rect):
+		return
+	var vp := SubViewport.new()
+	vp.size = Vector2i(240, 240)
+	vp.disable_3d = true
+	vp.transparent_bg = false
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var rect := ColorRect.new()
+	rect.size = Vector2(240, 240)
+	rect.color = floor_color
+	rect.material = mat
+	vp.add_child(rect)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		vp.queue_free()
+		return
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img != null and not img.is_empty():
+		var tex := ImageTexture.create_from_image(img)
+		OverworldUtil.simpan_lantai_baked(kunci, tex)
+		_terapkan_tekstur_lantai_baked(tex)
+
+
+func _terapkan_tekstur_lantai_baked(tex: ImageTexture) -> void:
+	if not is_instance_valid(_lantai_rect):
+		return
+	var sprite_lantai := get_node_or_null("BakedFloor") as Sprite2D
+	if sprite_lantai == null:
+		sprite_lantai = Sprite2D.new()
+		sprite_lantai.name = "BakedFloor"
+		sprite_lantai.centered = false
+		sprite_lantai.scale = Vector2(UKURAN_RUANG / float(tex.get_width()), UKURAN_RUANG / float(tex.get_height()))
+		sprite_lantai.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		add_child(sprite_lantai)
+		move_child(sprite_lantai, _lantai_rect.get_index())
+	sprite_lantai.texture = tex
+	_lantai_rect.material = null
+	_lantai_rect.visible = false
 
 
 func _pasang_seni_ruang() -> void:

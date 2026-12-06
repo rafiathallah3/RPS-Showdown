@@ -39,6 +39,7 @@ var _frame_jatuh := -1                # frame terakhir item dibuang ke lantai (b
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_physics_process(false)
 	for i in JUMLAH_PEMUTAR:
 		var p := AudioStreamPlayer.new()
 		p.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -80,18 +81,23 @@ func mainkan(nama: String, tunda: float = 0.0, geser_nada: float = 0.0) -> void:
 
 func _saat_node_ditambah(n: Node) -> void:
 	if n is BaseButton:
+		if n.has_meta("_sfx_bound"):
+			return
+		n.set_meta("_sfx_bound", true)
 		var b := n as BaseButton
 		b.mouse_entered.connect(_saat_tombol_dihover.bind(b))
 		b.pressed.connect(_saat_tombol_ditekan.bind(b))
 		return
-	var skrip: Script = n.get_script()
-	if skrip == null:
-		return
-	var jalur := skrip.resource_path
-	if jalur.ends_with("overworld/player.gd") and n is CharacterBody2D:
-		_pemain = n
-		_jarak_jalan = JARAK_LANGKAH * 0.6
-	elif jalur.ends_with("ui/inventory_ui.gd") and n is CanvasItem:
+	if n is CharacterBody2D:
+		var skrip: Script = n.get_script()
+		if skrip != null and skrip.resource_path.ends_with("overworld/player.gd"):
+			_pemain = n
+			_jarak_jalan = JARAK_LANGKAH * 0.6
+			set_physics_process(true)
+	elif n is InventoryUI:
+		if n.has_meta("_sfx_inv_bound"):
+			return
+		n.set_meta("_sfx_inv_bound", true)
 		n.set_meta("sfx_terbuka", false)
 		(n as CanvasItem).visibility_changed.connect(_saat_tas_tampil_berubah.bind(n))
 		if n.has_signal("item_dropped"):
@@ -150,6 +156,7 @@ func _saat_item_dijatuhkan(_item: Variant) -> void:
 func _physics_process(delta: float) -> void:
 	if _pemain == null or not is_instance_valid(_pemain) or not _pemain.is_inside_tree():
 		_pemain = null
+		set_physics_process(false)
 		return
 	var laju := _pemain.velocity.length()
 	if laju < 1.0 or get_tree().paused:

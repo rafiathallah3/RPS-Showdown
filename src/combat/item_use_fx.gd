@@ -33,10 +33,17 @@ static func nama_node_sisi(is_pemain: bool) -> String:
 	return "%s_%s" % [NAMA_NODE, "Player" if is_pemain else "Enemy"]
 
 
+static var _cache_sheet: Dictionary = {}
+
+
 static func cari_sheet(nama_item: String) -> Texture2D:
 	var id: String = nama_item.to_lower().replace("'", "").replace("’", "").replace(" ", "_")
+	if _cache_sheet.has(id):
+		return _cache_sheet[id]
 	var path: String = FOLDER + str(ALIAS.get(id, id)) + "_use_sheet.png"
-	return load(path) if ResourceLoader.exists(path) else null
+	var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_cache_sheet[id] = tex
+	return tex
 
 
 ## pusat = titik tengah animasi di dalam induk.

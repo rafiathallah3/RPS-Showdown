@@ -45,10 +45,13 @@ func _potong(sheet: Texture2D, jumlah: int) -> Array[Texture2D]:
 	var hasil: Array[Texture2D] = []
 	if sheet == null:
 		return hasil
+	var kolom: int = maxi(1, floori(float(sheet.get_width()) / UKURAN_LAYAR.x))
 	for i in jumlah:
 		var potongan := AtlasTexture.new()
 		potongan.atlas = sheet
-		potongan.region = Rect2(i * UKURAN_LAYAR.x, 0, UKURAN_LAYAR.x, UKURAN_LAYAR.y)
+		var cx: int = i % kolom
+		var cy: int = floori(float(i) / kolom)
+		potongan.region = Rect2(cx * UKURAN_LAYAR.x, cy * UKURAN_LAYAR.y, UKURAN_LAYAR.x, UKURAN_LAYAR.y)
 		hasil.append(potongan)
 	return hasil
 

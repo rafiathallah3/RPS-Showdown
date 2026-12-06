@@ -11,6 +11,35 @@ const BATAS_LANTAI_MAX: float = 436.0
 
 static var _cache_cahaya: Dictionary = {}
 static var _cache_frames: Dictionary = {}
+static var _cache_lantai: Dictionary = {}
+static var _cache_hp_grayscale: ImageTexture = null
+
+
+static func ambil_tekstur_hp_grayscale() -> ImageTexture:
+	if _cache_hp_grayscale != null:
+		return _cache_hp_grayscale
+	var tex_asal: Texture2D = load("res://assets/ui/combat/v4/hp_isi.png")
+	if tex_asal == null:
+		return null
+	var img: Image = tex_asal.get_image().duplicate()
+	img.convert(Image.FORMAT_RGBA8)
+	var maks_r: float = 194.0 / 255.0
+	for y in range(img.get_height()):
+		for x in range(img.get_width()):
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.0:
+				var v: float = clampf(c.r / maks_r, 0.0, 1.0)
+				img.set_pixel(x, y, Color(v, v, v, c.a))
+	_cache_hp_grayscale = ImageTexture.create_from_image(img)
+	return _cache_hp_grayscale
+
+
+static func ambil_lantai_baked(kunci: String) -> ImageTexture:
+	return _cache_lantai.get(kunci, null)
+
+
+static func simpan_lantai_baked(kunci: String, tex: ImageTexture) -> void:
+	_cache_lantai[kunci] = tex
 
 
 static func buat_tekstur_cahaya_radial(ukuran: int = 160) -> GradientTexture2D:

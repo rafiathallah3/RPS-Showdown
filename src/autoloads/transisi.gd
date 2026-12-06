@@ -46,8 +46,10 @@ func pindah_ke_file(path_scene: String) -> void:
 	if sedang_transisi:
 		_tunda(pindah_ke_file.bind(path_scene))
 		return
+	ResourceLoader.load_threaded_request(path_scene)
 	await _jalankan_transisi(func() -> void:
-		var err := get_tree().change_scene_to_file(path_scene)
+		var packed := ResourceLoader.load_threaded_get(path_scene) as PackedScene
+		var err := get_tree().change_scene_to_packed(packed) if packed != null else get_tree().change_scene_to_file(path_scene)
 		if err != OK:
 			push_error("Transisi: gagal membuka scene '%s' (%d)" % [path_scene, err])
 	)

@@ -9,21 +9,18 @@ void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE * outline_width;
 	float center_a = texture(TEXTURE, UV).a;
 
-	float max_a = 0.0;
-	max_a = max(max_a, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);
-	max_a = max(max_a, texture(TEXTURE, UV + vec2(-px.x, 0.0)).a);
-	max_a = max(max_a, texture(TEXTURE, UV + vec2(0.0, px.y)).a);
-	max_a = max(max_a, texture(TEXTURE, UV + vec2(0.0, -px.y)).a);
+	float a_r = texture(TEXTURE, UV + vec2(px.x, 0.0)).a;
+	float a_l = texture(TEXTURE, UV + vec2(-px.x, 0.0)).a;
+	float a_d = texture(TEXTURE, UV + vec2(0.0, px.y)).a;
+	float a_u = texture(TEXTURE, UV + vec2(0.0, -px.y)).a;
+
+	float max_a = max(max(a_r, a_l), max(a_d, a_u));
 	max_a = max(max_a, texture(TEXTURE, UV + vec2(px.x, px.y)).a);
 	max_a = max(max_a, texture(TEXTURE, UV + vec2(-px.x, px.y)).a);
 	max_a = max(max_a, texture(TEXTURE, UV + vec2(px.x, -px.y)).a);
 	max_a = max(max_a, texture(TEXTURE, UV + vec2(-px.x, -px.y)).a);
 
-	float min_a = 1.0;
-	min_a = min(min_a, texture(TEXTURE, UV + vec2(px.x, 0.0)).a);
-	min_a = min(min_a, texture(TEXTURE, UV + vec2(-px.x, 0.0)).a);
-	min_a = min(min_a, texture(TEXTURE, UV + vec2(0.0, px.y)).a);
-	min_a = min(min_a, texture(TEXTURE, UV + vec2(0.0, -px.y)).a);
+	float min_a = min(min(a_r, a_l), min(a_d, a_u));
 
 	float outer_edge = step(0.1, max_a) * (1.0 - step(0.1, center_a));
 	float inner_edge = step(0.1, center_a) * (1.0 - step(0.1, min_a));

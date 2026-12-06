@@ -123,6 +123,16 @@ var _id_pesan_status: int = 0
 var bagian_siap: String = ""
 var indeks_siap: int = -1
 var sedang_pilih_node_tersembunyi: bool = false
+var _cache_tex_peta: Dictionary = {}
+var _sb_empty: StyleBoxEmpty = StyleBoxEmpty.new()
+
+
+func _muat_tex_peta(nama_file: String) -> Texture2D:
+	if _cache_tex_peta.has(nama_file):
+		return _cache_tex_peta[nama_file]
+	var tex := load(FOLDER_PETA + nama_file) as Texture2D
+	_cache_tex_peta[nama_file] = tex
+	return tex
 
 
 func _ready() -> void:
@@ -152,6 +162,7 @@ func _ready() -> void:
 	_perbarui_label_tombol_inventory()
 	_tampilkan_panduan_default()
 	set_process(true)
+	KarakterMenu.cek_buka_jika_perlu.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -365,19 +376,7 @@ func _siapkan_run_hud() -> void:
 
 
 func _buat_tekstur_hp_grayscale() -> ImageTexture:
-	var tex_asal: Texture2D = load("res://assets/ui/combat/v4/hp_isi.png")
-	if tex_asal == null:
-		return null
-	var img: Image = tex_asal.get_image().duplicate()
-	img.convert(Image.FORMAT_RGBA8)
-	var maks_r: float = 194.0 / 255.0
-	for y in range(img.get_height()):
-		for x in range(img.get_width()):
-			var c: Color = img.get_pixel(x, y)
-			if c.a > 0.0:
-				var v: float = clampf(c.r / maks_r, 0.0, 1.0)
-				img.set_pixel(x, y, Color(v, v, v, c.a))
-	return ImageTexture.create_from_image(img)
+	return OverworldUtil.ambil_tekstur_hp_grayscale()
 
 
 func _warna_bar_hp_run(rasio: float) -> Color:
@@ -742,7 +741,7 @@ func _tampilkan_inspeksi_node(data_node: MapNodeData, dari_hover: bool = true) -
 					desk = tr("Tough rival guarding rarer wasteland loot.")
 
 	if _ikon_inspeksi != null:
-		_ikon_inspeksi.texture = load(FOLDER_PETA + "node_%s.png" % nama_ikon)
+		_ikon_inspeksi.texture = _muat_tex_peta("node_%s.png" % nama_ikon)
 	if _label_tipe_inspeksi != null:
 		_label_tipe_inspeksi.text = judul.to_upper()
 	if _label_desk_inspeksi != null:
@@ -1311,7 +1310,7 @@ func _pasang_latar_peta() -> void:
 
 func _tekstur_peta(nama: String) -> TextureRect:
 	var t := TextureRect.new()
-	t.texture = load(FOLDER_PETA + nama + ".png")
+	t.texture = _muat_tex_peta(nama + ".png")
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_SCALE
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1382,7 +1381,7 @@ func hitung_skala_peta(reset_geser: bool = false) -> void:
 	for data_node in GameState.peta_node:
 		kotak = kotak.expand(data_node.position)
 
-	var contoh_tex: Texture2D = load(FOLDER_PETA + "node_hidden.png")
+	var contoh_tex: Texture2D = _muat_tex_peta("node_hidden.png")
 	var ukuran_tile: Vector2 = contoh_tex.get_size() * SKALA_TILE if contoh_tex != null else Vector2(46, 40)
 	# Margin aman agar tile, penanda atas, label bos, dan bilah geser bawah tidak pernah saling tumpuk.
 	var margin_atas: float = ukuran_tile.y * 0.5 + 28.0
@@ -1479,7 +1478,7 @@ func gambar_garis_koneksi(pos_asal: Vector2, pos_tujuan: Vector2, jenis: String 
 	var garis := Line2D.new()
 	garis.add_point(pos_asal)
 	garis.add_point(pos_tujuan)
-	garis.texture = load(FOLDER_PETA + jenis + ".png")
+	garis.texture = _muat_tex_peta(jenis + ".png")
 	garis.texture_mode = Line2D.LINE_TEXTURE_TILE
 	garis.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	garis.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1494,7 +1493,7 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 	tombol.flat = true
 	tombol.focus_mode = Control.FOCUS_NONE
 	for gaya in ["normal", "hover", "pressed", "disabled", "focus"]:
-		tombol.add_theme_stylebox_override(gaya, StyleBoxEmpty.new())
+		tombol.add_theme_stylebox_override(gaya, _sb_empty)
 	var tile := _tekstur_peta("node_hidden")
 	var ukuran_node: Vector2 = tile.texture.get_size() * SKALA_TILE
 	tombol.position = posisi_layar_dasar(data_node.position) - (ukuran_node * 0.5).floor()
@@ -1511,7 +1510,7 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 	var ada_bos: bool = GameState.DATA_BOS.has(data_node.bos)
 
 	if data_node.revealed:
-		tile.texture = load(FOLDER_PETA + "node_%s.png" % _gambar_untuk_node(data_node))
+		tile.texture = _muat_tex_peta("node_%s.png" % _gambar_untuk_node(data_node))
 	tile.size = ukuran_node
 	tombol.add_child(tile)
 	if data_node.revealed and ada_bos:
@@ -1548,11 +1547,11 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 		tombol.add_child(cincin)
 		tombol.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		var sorot_masuk := func() -> void:
-			cincin.texture = load(FOLDER_PETA + "ring_hover.png")
+			cincin.texture = _muat_tex_peta("ring_hover.png")
 			tile.modulate = Color(1.32, 1.28, 1.18)
 		var sorot_keluar := func() -> void:
 			if not tombol.has_focus():
-				cincin.texture = load(FOLDER_PETA + "ring_open.png")
+				cincin.texture = _muat_tex_peta("ring_open.png")
 				tile.modulate = warna_tile_aktif
 		tombol.mouse_entered.connect(sorot_masuk)
 		tombol.mouse_exited.connect(sorot_keluar)
@@ -1561,7 +1560,7 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 			_tampilkan_inspeksi_node(data_node, false)
 			_pastikan_node_terlihat(data_node))
 		tombol.focus_exited.connect(func() -> void:
-			cincin.texture = load(FOLDER_PETA + "ring_open.png")
+			cincin.texture = _muat_tex_peta("ring_open.png")
 			tile.modulate = warna_tile_aktif
 			_tutup_inspeksi_node(data_node))
 		var kedip := cincin.create_tween().set_loops()
@@ -1708,7 +1707,7 @@ func _animasi_pindah_ke_node(node_id: int) -> void:
 	var garis_gerak := Line2D.new()
 	garis_gerak.add_point(pos_asal)
 	garis_gerak.add_point(pos_asal)
-	garis_gerak.texture = load(FOLDER_PETA + "path_walked.png")
+	garis_gerak.texture = _muat_tex_peta("path_walked.png")
 	garis_gerak.texture_mode = Line2D.LINE_TEXTURE_TILE
 	garis_gerak.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	garis_gerak.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1721,7 +1720,7 @@ func _animasi_pindah_ke_node(node_id: int) -> void:
 	penanda.size = penanda.texture.get_size() * SKALA_TILE * 2
 	penanda.pivot_offset = penanda.size * 0.5
 	penanda.z_index = 20
-	var contoh_tile: Texture2D = load(FOLDER_PETA + "node_hidden.png")
+	var contoh_tile: Texture2D = _muat_tex_peta("node_hidden.png")
 	var setengah_tinggi_tile: float = (contoh_tile.get_size().y * SKALA_TILE * 0.5) if contoh_tile != null else 20.0
 	var offset_pin := Vector2(-penanda.size.x * 0.5, -setengah_tinggi_tile - penanda.size.y - 4.0)
 	var mulai_pin: Vector2 = pos_asal + offset_pin

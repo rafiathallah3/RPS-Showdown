@@ -196,7 +196,9 @@ func _pasangPanel(p: Array) -> void:
 	_panel = p
 	var sheet: Texture2D = load(DIR + p[0] + "_sheet.png")
 	if p[1].is_empty():   # durasi seragam untuk sheet panjang (Deus berjalan pergi)
-		var n: int = floori(float(sheet.get_width()) / UKURAN_GAMBAR.x)
+		var kolom: int = maxi(1, floori(float(sheet.get_width()) / UKURAN_GAMBAR.x))
+		var baris: int = maxi(1, floori(float(sheet.get_height()) / UKURAN_GAMBAR.y))
+		var n: int = 47 if p[0] == "deus_4" else (kolom * baris)
 		var d: Array = []
 		d.resize(n)
 		d.fill(0.11)   # sama dengan durasi frame di deus_4.aseprite
@@ -221,7 +223,10 @@ func _pasangPanel(p: Array) -> void:
 
 
 func _aturFrame() -> void:
-	_atlas.region = Rect2(Vector2(_frame * UKURAN_GAMBAR.x, 0), UKURAN_GAMBAR)
+	var kolom: int = maxi(1, floori(float(_atlas.atlas.get_width()) / UKURAN_GAMBAR.x)) if _atlas.atlas != null else 1
+	var cx: int = _frame % kolom
+	var cy: int = floori(float(_frame) / kolom)
+	_atlas.region = Rect2(Vector2(cx * UKURAN_GAMBAR.x, cy * UKURAN_GAMBAR.y), UKURAN_GAMBAR)
 
 
 func _mulaiKetik() -> void:

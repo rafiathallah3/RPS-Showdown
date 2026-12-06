@@ -3,6 +3,8 @@ extends Interactable
 ## Item yang jatuh di dunia/ruangan dan bisa diambil pemain ke inventory GameState.
 
 const SHADER_HALO: Shader = preload("res://shaders/rarity_halo.gdshader")
+static var _cache_halo_mat: Dictionary = {}
+static var _cache_grad: Dictionary = {}
 
 @export var item_data: ItemData
 @export var persistence_key: String = ""
@@ -135,12 +137,16 @@ func _terapkan_halo_rarity() -> void:
 	_cahaya_rarity.offset_right = 22.0
 	_cahaya_rarity.offset_bottom = 22.0
 	_cahaya_rarity.color = Color.WHITE
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER_HALO
-	mat.set_shader_parameter("halo_color", _warna_tier)
-	mat.set_shader_parameter("base_alpha", _alpha_aura_dasar)
-	mat.set_shader_parameter("pulse_amp", _amplitudo_denyut_aura)
-	mat.set_shader_parameter("pulse_speed", _kecepatan_denyut_aura)
+	var kunci := "%s|%.2f|%.2f|%.2f" % [_warna_tier.to_html(true), _alpha_aura_dasar, _amplitudo_denyut_aura, _kecepatan_denyut_aura]
+	var mat: ShaderMaterial = _cache_halo_mat.get(kunci, null)
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = SHADER_HALO
+		mat.set_shader_parameter("halo_color", _warna_tier)
+		mat.set_shader_parameter("base_alpha", _alpha_aura_dasar)
+		mat.set_shader_parameter("pulse_amp", _amplitudo_denyut_aura)
+		mat.set_shader_parameter("pulse_speed", _kecepatan_denyut_aura)
+		_cache_halo_mat[kunci] = mat
 	_cahaya_rarity.material = mat
 
 
@@ -161,14 +167,18 @@ func _terapkan_partikel_rarity(jumlah: int) -> void:
 	_partikel_rarity.initial_velocity_max = 22.0
 	_partikel_rarity.scale_amount_min = 1.5
 	_partikel_rarity.scale_amount_max = 2.5
-	var grad := Gradient.new()
-	var terang := _warna_tier.lightened(0.35)
-	grad.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
-	grad.colors = PackedColorArray([
-		Color(terang.r, terang.g, terang.b, 0.0),
-		Color(terang.r, terang.g, terang.b, 0.95),
-		Color(_warna_tier.r, _warna_tier.g, _warna_tier.b, 0.0),
-	])
+	var kunci_grad := _warna_tier.to_html(true)
+	var grad: Gradient = _cache_grad.get(kunci_grad, null)
+	if grad == null:
+		grad = Gradient.new()
+		var terang := _warna_tier.lightened(0.35)
+		grad.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+		grad.colors = PackedColorArray([
+			Color(terang.r, terang.g, terang.b, 0.0),
+			Color(terang.r, terang.g, terang.b, 0.95),
+			Color(_warna_tier.r, _warna_tier.g, _warna_tier.b, 0.0),
+		])
+		_cache_grad[kunci_grad] = grad
 	_partikel_rarity.color_ramp = grad
 	_visual.add_child(_partikel_rarity)
 
@@ -176,6 +186,10 @@ func _terapkan_partikel_rarity(jumlah: int) -> void:
 func _terapkan_lampu_rarity(skala: float) -> void:
 	if _lampu_rarity != null and is_instance_valid(_lampu_rarity):
 		_lampu_rarity.queue_free()
+		_lampu_rarity = null
+	var ruang := get_tree().current_scene
+	if ruang == null or not bool(ruang.get("is_dark_room")):
+		return
 	_lampu_rarity = PointLight2D.new()
 	_lampu_rarity.name = "RarityLight"
 	_lampu_rarity.texture = OverworldUtil.buat_tekstur_cahaya_radial(128)

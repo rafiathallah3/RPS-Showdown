@@ -16,6 +16,9 @@ const DIR_I18N: String = "res://assets/ui/i18n/"
 const PROP_TEKSTUR: Array[String] = ["texture", "texture_normal", "normal_texture", "hover_sheet", "pressed_sheet"]
 
 var kode: String = "en"
+var _cache_path: Dictionary = {}
+var _cache_tex: Dictionary = {}
+var _dir_i18n_ada: Dictionary = {}
 
 
 func _ready() -> void:
@@ -62,28 +65,57 @@ func _tukar_semua(node: Node) -> void:
 
 
 func _tukar_tekstur(node: Node) -> void:
-	if not (node is CanvasItem):
+	var props: Array[String]
+	if node is AnimatedMenuButton:
+		props = ["texture_normal", "normal_texture", "hover_sheet", "pressed_sheet"]
+	elif node is TextureRect or node is Sprite2D or node is NinePatchRect:
+		props = ["texture"]
+	elif node is TextureButton:
+		props = ["texture_normal"]
+	else:
 		return
+
 	var berubah := false
-	for prop in PROP_TEKSTUR:
+	for prop in props:
 		var tekstur: Variant = node.get(prop)
 		if not tekstur is Texture2D or not tekstur.resource_path.begins_with(DIR_UI):
 			continue
 		var path_baru := _path_untuk(tekstur.resource_path)
 		if path_baru != tekstur.resource_path:
-			node.set(prop, load(path_baru))
-			berubah = true
+			var tex_baru: Texture2D = _cache_tex.get(path_baru, null)
+			if tex_baru == null:
+				tex_baru = load(path_baru) as Texture2D
+				if tex_baru != null:
+					_cache_tex[path_baru] = tex_baru
+			if tex_baru != null:
+				node.set(prop, tex_baru)
+				berubah = true
 	if berubah and node.has_method("muat_ulang_sheet"):
 		node.call("muat_ulang_sheet")
 
 
+func _ada_dir_i18n(kode_bahasa: String) -> bool:
+	if _dir_i18n_ada.has(kode_bahasa):
+		return bool(_dir_i18n_ada[kode_bahasa])
+	var ada: bool = DirAccess.dir_exists_absolute(DIR_I18N + kode_bahasa)
+	_dir_i18n_ada[kode_bahasa] = ada
+	return ada
+
+
 func _path_untuk(path: String) -> String:
+	var kunci := kode + "|" + path
+	if _cache_path.has(kunci):
+		return _cache_path[kunci]
 	var rel := path.trim_prefix(DIR_UI)
-	if rel.begins_with("i18n/"):
+	var dari_i18n := rel.begins_with("i18n/")
+	if dari_i18n:
 		var idx_slash := rel.find("/", 5)
 		if idx_slash != -1:
 			rel = rel.substr(idx_slash + 1)  # buang "i18n/<kode>/"
-	var kandidat := DIR_I18N + kode + "/" + rel
-	if ResourceLoader.exists(kandidat):
-		return kandidat
-	return DIR_UI + rel
+	var hasil := DIR_UI + rel
+	if _ada_dir_i18n(kode):
+		var kandidat := DIR_I18N + kode + "/" + rel
+		if ResourceLoader.exists(kandidat):
+			hasil = kandidat
+	_cache_path[kunci] = hasil
+	return hasil

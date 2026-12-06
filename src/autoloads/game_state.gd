@@ -29,6 +29,9 @@ const DATA_BOS: Dictionary = {
 	"deus": {"nama": "Deus", "mini": false, "sheet": "res://assets/sprites/characters/overworld/deus_sheet.png"},
 }
 const DIR_PORTRAIT: String = "res://assets/sprites/characters/portraits/"
+const PORTRAIT_KHUSUS: Dictionary = {
+	"cataclysm": DIR_PORTRAIT + "Cataclysm_Portrait-Sheet.png",
+}
 
 ## Urutan = urutan di menu pilih karakter. Hobo & Valentine terbuka dari awal.
 ## "syarat" = petunjuk cara membuka (tampil di kartu terkunci).
@@ -93,8 +96,9 @@ var kalung_malik_muncul: bool = false
 var peluang_kalung: float = 0.04   ## 4% per peti / event item kristal, maks sekali per run
 ## Tahap layar akhir run: "deus" (cutscene Deus kalah), "hasil" (notif + kembali ke menu).
 var tahap_akhir: String = ""
-var _duel_dipantau: Node = null
-var _hp_terakhir: int = -1
+var _cache_portrait: Dictionary = {}
+var _cache_kalung: ItemData = null
+var _cache_world_item_scene: PackedScene = null
 
 var _inv := InventoryState.new()
 var _karakter := SimpananKarakter.new(KARAKTER_AWAL, DATA_KARAKTER, KARAKTER_TERBUKA_AWAL)
@@ -146,11 +150,25 @@ class SimpananKarakter extends CharacterSave:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
 	_inv.reset()
 	tambah_item(buat_item_placeholder_reveal())
 	lensa_awal_diberikan = true    # peta tidak perlu menambah lensa lagi
 	_karakter.muat()
-	get_tree().node_added.connect(_cek_node_duel)
+	get_tree().node_added.connect(_saat_node_ditambahkan)
+	_terapkan_mode_tombol_rekursif(get_tree().root)
+
+
+func _saat_node_ditambahkan(node: Node) -> void:
+	if node is BaseButton:
+		(node as BaseButton).action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+
+
+func _terapkan_mode_tombol_rekursif(node: Node) -> void:
+	if node is BaseButton:
+		(node as BaseButton).action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+	for child in node.get_children():
+		_terapkan_mode_tombol_rekursif(child)
 
 
 # ---------- Karakter playable ----------
@@ -180,26 +198,10 @@ func ganti_karakter(id_karakter: String) -> void:
 		karakter_berganti.emit(id_karakter)
 
 
-# ---------- Pantau HP pemain di duel (tanpa mengubah fighting.gd) ----------
-func _cek_node_duel(node: Node) -> void:
-	if node.scene_file_path == SCENE_BERTARUNG:
-		_duel_dipantau = node
-		_hp_terakhir = -1
-
-
-func _process(_delta: float) -> void:
-	if _duel_dipantau == null:
-		return
-	if not is_instance_valid(_duel_dipantau):
-		_duel_dipantau = null
-		return
-	var aturan_duel: Variant = _duel_dipantau.get("aturan")
-	if not aturan_duel is CombatRules:
-		return
-	var hp: int = aturan_duel.hp_pemain
-	if _hp_terakhir >= 0 and hp < _hp_terakhir and id_lawan_aktif != ID_DUEL_MALIK:
+# ---------- Catat HP pemain kena damage di duel (dipanggil langsung dari fighting.gd) ----------
+func catat_pemain_kena_damage() -> void:
+	if id_lawan_aktif != ID_DUEL_MALIK:
 		run_tanpa_luka = false
-	_hp_terakhir = hp
 
 
 func buka_karakter(id_karakter: String) -> bool:
@@ -531,10 +533,11 @@ func buka_satu_node(node_id: int) -> bool:
 func undi_kalung_malik() -> ItemData:
 	if kalung_malik_muncul or randf() >= peluang_kalung:
 		return null
-	var kalung: ItemData = load(PATH_KALUNG)
-	if kalung != null:
+	if _cache_kalung == null:
+		_cache_kalung = load(PATH_KALUNG) as ItemData
+	if _cache_kalung != null:
 		kalung_malik_muncul = true
-	return kalung
+	return _cache_kalung
 
 
 ## Status peti & item disimpan PER NODE peta. Ruangan Safe yang sama (mis. Abandoned Shop) bisa muncul
@@ -569,7 +572,9 @@ func _kalung_dari_peti(kunci_peti: String) -> void:
 	var kalung := undi_kalung_malik()
 	if kalung == null:
 		return
-	var item_dunia: WorldItem = load("res://src/overworld/interactables/world_item.tscn").instantiate()
+	if _cache_world_item_scene == null:
+		_cache_world_item_scene = load("res://src/overworld/interactables/world_item.tscn") as PackedScene
+	var item_dunia: WorldItem = _cache_world_item_scene.instantiate()
 	item_dunia.item_data = kalung
 	item_dunia.persistence_key = kunci_peti + ":kalung"
 	peti.get_parent().add_child(item_dunia)
@@ -696,9 +701,19 @@ func bos_aktif() -> String:
 
 
 func portrait_karakter(id_karakter: String) -> Texture2D:
-	for path in [DIR_PORTRAIT + id_karakter + "_idle_sheet.png", DIR_PORTRAIT + id_karakter + ".png"]:
+	if _cache_portrait.has(id_karakter):
+		return _cache_portrait[id_karakter]
+	var kandidat: Array[String] = []
+	if PORTRAIT_KHUSUS.has(id_karakter):
+		kandidat.append(str(PORTRAIT_KHUSUS[id_karakter]))
+	kandidat.append(DIR_PORTRAIT + id_karakter + "_idle_sheet.png")
+	kandidat.append(DIR_PORTRAIT + id_karakter + ".png")
+	for path in kandidat:
 		if ResourceLoader.exists(path):
-			return load(path)
+			var tex: Texture2D = load(path)
+			_cache_portrait[id_karakter] = tex
+			return tex
+	_cache_portrait[id_karakter] = null
 	return null
 
 
