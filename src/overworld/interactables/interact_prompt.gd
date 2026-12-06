@@ -99,12 +99,22 @@ func _process(delta: float) -> void:
 	_ikuti()
 
 
+## Batas lantai untuk gelembung prompt. Ruangan yang ukurannya bukan 480x480 (mis. Store Room)
+## bisa menyediakan variabel `lantai_prompt: Rect2` sendiri.
+func _lantai() -> Rect2:
+	var ruang := get_tree().current_scene if is_inside_tree() else null
+	if ruang != null and "lantai_prompt" in ruang:
+		return ruang.get("lantai_prompt")
+	return LANTAI
+
+
 func _ikuti() -> void:
+	var lantai := _lantai()
 	var dasar: Vector2 = target.global_position if is_instance_valid(target) else global_position
 	var naik: float = 1.0 if fmod(_waktu, 1.0) < 0.5 else 0.0
 	var tinggi: float = 20.0 * SKALA
 	# kalau tidak muat di atas objek (dekat dinding atas), tampilkan di bawahnya
-	var di_bawah: bool = dasar.y - JARAK - tinggi < LANTAI.position.y
+	var di_bawah: bool = dasar.y - JARAK - tinggi < lantai.position.y
 	var pos := Vector2(dasar.x, dasar.y + JARAK + naik * SKALA) if di_bawah else Vector2(dasar.x, dasar.y - JARAK - naik * SKALA)
 	_gelembung.position.y = 3.0 if di_bawah else -20.0
 	_kunci.position.y = _gelembung.position.y + 2.0
@@ -115,10 +125,10 @@ func _ikuti() -> void:
 	var kiri: float = pos.x + (-floorf(_lebar / 2.0)) * SKALA
 	var kanan: float = kiri + _lebar * SKALA
 	var geser: float = 0.0
-	if kiri < LANTAI.position.x:
-		geser = LANTAI.position.x - kiri
-	elif kanan > LANTAI.end.x:
-		geser = LANTAI.end.x - kanan
+	if kiri < lantai.position.x:
+		geser = lantai.position.x - kiri
+	elif kanan > lantai.end.x:
+		geser = lantai.end.x - kanan
 	_gelembung.position.x = -floorf(_lebar / 2.0) + roundf(geser / SKALA)
 	_kunci.position.x = _gelembung.position.x + 2.0
 	_label.position.x = _gelembung.position.x + 18.0

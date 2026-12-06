@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bvsnjmkrusst8" path="res://src/combat/fighting.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://bjwjjt33arf73" path="res://shaders/combat_arena.gdshader" id="2_shader"]
 [ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="3_font"]
+[ext_resource type="Texture2D" path="res://assets/ui/combat/cheatsheet_matchup.png" id="cheatsheet_matchup"]
 [ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://assets/sprites/Cataclysm_Rock.png" id="4_arm"]
 [ext_resource type="Texture2D" uid="uid://b4u2db60yk6t" path="res://assets/ui/combat/icon_unknown.png" id="8_unknown"]
 [ext_resource type="Shader" uid="uid://bflsos5omdout" path="res://shaders/hand_outline.gdshader" id="9_outline_shader"]
@@ -274,6 +275,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
+cheat_sheet_texture = ExtResource("cheatsheet_matchup")
 
 [node name="ArenaBackground" type="ColorRect" parent="." unique_id=466328724]
 material = SubResource("ShaderMat_arena")

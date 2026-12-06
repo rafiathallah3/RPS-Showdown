@@ -224,11 +224,7 @@ func _offer_for_item(shop_item: ItemData) -> ShopOffer:
 	var matching_owned: Array[ItemData] = []
 	var seen_owned_ids: Dictionary = {}
 	for owned in inventory:
-<<<<<<< Updated upstream
 		if _is_tradeable_item(owned) and shop_item.tier != null:
-=======
-		if owned != null and owned.tier != null and shop_item.tier != null:
->>>>>>> Stashed changes
 			if seen_owned_ids.has(owned.id):
 				continue
 			var is_same_tier := (owned.tier.id == shop_item.tier.id and owned.id != shop_item.id)

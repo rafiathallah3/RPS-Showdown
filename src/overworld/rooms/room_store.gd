@@ -4,6 +4,8 @@ extends SquareRoomBase
 
 const LEBAR_TOKO: float = 756.0   # 378 px * 2.0
 const TINGGI_TOKO: float = 468.0  # 234 px * 2.0
+## Batas lantai untuk prompt [E] (ruangan ini lebih lebar dari ruangan biasa 480x480)
+var lantai_prompt: Rect2 = Rect2(16.0, 16.0, LEBAR_TOKO - 32.0, TINGGI_TOKO - 32.0)
 
 var _station_terbuka: bool = false
 var _station_wrapper_aktif: Control = null

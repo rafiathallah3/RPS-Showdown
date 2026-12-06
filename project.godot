@@ -25,6 +25,7 @@ KarakterMenu="*res://src/ui/karakter_menu.gd"
 Tutorial="*res://src/ui/tutorial_duel.gd"
 LatarMenu="*res://src/ui/latar_menu.gd"
 Sfx="*res://src/autoloads/sfx.gd"
+Musik="*res://src/autoloads/musik.gd"
 PerfOverlay="*res://src/ui/perf_overlay.gd"
 
 [display]
