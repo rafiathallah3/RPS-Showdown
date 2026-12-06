@@ -5,13 +5,11 @@ const FONT_KECIL: FontFile = preload("res://assets/ui/interact/font_5x7.fnt")
 const FOLDER_PETA: String = "res://assets/ui/map/"
 
 @onready var wadah_node: Control = $nodeContainer
-@onready var wadah_garis: Node2D = $lineContainer
+@onready var wadah_garis: Node2D = get_node_or_null("LineClipArea/lineContainer")
 @onready var tombol_keluar: AnimatedMenuButton = $quit
 
 @onready var lapisan_ui: Control = get_node_or_null("uiLayer")
-@onready var tombol_inventory: Button = get_node_or_null("uiLayer/inventoryButton")
-@onready var panel_inventory_lama: Control = get_node_or_null("uiLayer/inventoryPanel")
-@onready var label_status: Label = get_node_or_null("uiLayer/statusLabel")
+@onready var label_status: Label = get_node_or_null("uiLayer/MapGuidePanel/GuideVBox/StatusBox/StatusLabel")
 
 ## Ruang kosong di tepi layar agar node tidak menempel ke pinggir.
 const MARGIN_PETA: Vector2 = Vector2(30, 30)
@@ -103,9 +101,6 @@ var sedang_pilih_node_tersembunyi: bool = false
 
 func _ready() -> void:
 	tombol_keluar.activated.connect(_saat_tombol_keluar_ditekan)
-
-	if panel_inventory_lama != null:
-		panel_inventory_lama.visible = false
 
 	_siapkan_inventory_ui()
 	_atur_tombol_inventory()
@@ -251,28 +246,30 @@ func _sinkronkan_offset_geser() -> void:
 
 func _siapkan_wadah_terpotong() -> void:
 	# Garis selalu di belakang node, keduanya terpotong rapi di dalam _area_peta.
-	if wadah_garis != null:
-		if wadah_garis.get_parent() != null:
-			wadah_garis.get_parent().remove_child(wadah_garis)
+	_clip_garis = get_node_or_null("LineClipArea")
+	if _clip_garis == null:
 		_clip_garis = Control.new()
 		_clip_garis.name = "LineClipArea"
 		_clip_garis.clip_contents = true
 		_clip_garis.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_clip_garis)
+	if wadah_garis == null:
+		wadah_garis = get_node_or_null("lineContainer")
+	if wadah_garis != null and wadah_garis.get_parent() != _clip_garis:
+		if wadah_garis.get_parent() != null:
+			wadah_garis.get_parent().remove_child(wadah_garis)
 		wadah_garis.position = Vector2.ZERO
 		_clip_garis.add_child(wadah_garis)
 
 	if wadah_node != null:
 		wadah_node.clip_contents = true
 		wadah_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if wadah_node.get_parent() != self:
-			if wadah_node.get_parent() != null:
-				wadah_node.get_parent().remove_child(wadah_node)
-			add_child(wadah_node)
-		_konten_node = Control.new()
-		_konten_node.name = "NodeScrollContent"
-		_konten_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		wadah_node.add_child(_konten_node)
+		_konten_node = wadah_node.get_node_or_null("NodeScrollContent")
+		if _konten_node == null:
+			_konten_node = Control.new()
+			_konten_node.name = "NodeScrollContent"
+			_konten_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			wadah_node.add_child(_konten_node)
 
 	_sinkronkan_wadah_ke_area_peta()
 
@@ -334,6 +331,31 @@ func _siapkan_panel_panduan() -> void:
 		Color(0.14, 0.11, 0.09, 0.98),
 		Color(0.95, 0.78, 0.28, 1.0)
 	)
+
+	var panel_ada := lapisan_ui.get_node_or_null("MapGuidePanel") as PanelContainer
+	if panel_ada != null:
+		_panel_panduan = panel_ada
+		_panel_panduan.add_theme_stylebox_override("panel", _gaya_panduan_default)
+		_label_judul_panduan = _panel_panduan.get_node_or_null("GuideVBox/GuideTitle") as Label
+		_garis_judul_panduan = _panel_panduan.get_node_or_null("GuideVBox/GuideDivider") as ColorRect
+		_wadah_panduan_default = _panel_panduan.get_node_or_null("GuideVBox/DefaultGuideBox") as VBoxContainer
+		_wadah_status_aktif = _panel_panduan.get_node_or_null("GuideVBox/StatusBox") as VBoxContainer
+		label_status = _panel_panduan.get_node_or_null("GuideVBox/StatusBox/StatusLabel") as Label
+		_baris_panduan.clear()
+		var peta_baris: Array = [
+			["RowDrag", "DRAG / A-D", "Scroll the map"],
+			["RowClick", "CLICK", "Travel to glowing node"],
+			["RowBag", "TAB / I", "Open bag pouch"],
+		]
+		for info in peta_baris:
+			var r := _wadah_panduan_default.get_node_or_null(info[0]) if _wadah_panduan_default != null else null
+			if r != null:
+				var lbl_t := r.get_node_or_null("KeyBadge/KeyLabel") as Label
+				var lbl_a := r.get_node_or_null("ActionLabel") as Label
+				if lbl_t != null and lbl_a != null:
+					_baris_panduan.append({"kunci_tombol": info[1], "kunci_aksi": info[2], "lbl_tombol": lbl_t, "lbl_aksi": lbl_a})
+		_perbarui_teks_panduan()
+		return
 
 	_panel_panduan = PanelContainer.new()
 	_panel_panduan.name = "MapGuidePanel"
@@ -485,9 +507,14 @@ func _saat_bahasa_berganti(_kode: String) -> void:
 
 
 func _atur_tombol_inventory() -> void:
-	if tombol_inventory != null:
-		tombol_inventory.visible = false
 	if lapisan_ui == null:
+		return
+	var tas_ada := lapisan_ui.get_node_or_null("BagPouchButton") as BagPouchButton
+	if tas_ada != null:
+		_tombol_tas = tas_ada
+		_tombol_tas.skala_piksel = SKALA_TAS
+		if not _tombol_tas.pressed.is_connected(_saat_toggle_inventory_ditekan):
+			_tombol_tas.pressed.connect(_saat_toggle_inventory_ditekan)
 		return
 	_tombol_tas = BagPouchButton.new()
 	_tombol_tas.name = "BagPouchButton"
@@ -864,21 +891,27 @@ func _saat_pakai_item_diminta(bagian: String, indeks: int, item: ItemData) -> vo
 
 ## Kertas peta (map_bg) di tengah layar dengan skala bulat supaya pikselnya tajam.
 func _pasang_latar_peta() -> void:
-	var wombat := get_node_or_null("Wombat")
-	if wombat != null:
-		wombat.visible = false
-	var meja := ColorRect.new()
-	meja.color = Color(0.098, 0.086, 0.078)
-	meja.set_anchors_preset(Control.PRESET_FULL_RECT)
-	meja.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(meja)
-	move_child(meja, 0)
-	_latar = _tekstur_peta("map_bg")
-	add_child(_latar)
-	move_child(_latar, 1)
-	_legenda = _tekstur_peta("map_legend")
-	add_child(_legenda)
-	move_child(_legenda, 2)
+	var meja := get_node_or_null("TableBackdrop") as ColorRect
+	if meja == null:
+		meja = ColorRect.new()
+		meja.name = "TableBackdrop"
+		meja.color = Color(0.098, 0.086, 0.078)
+		meja.set_anchors_preset(Control.PRESET_FULL_RECT)
+		meja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(meja)
+		move_child(meja, 0)
+	_latar = get_node_or_null("MapPaper") as TextureRect
+	if _latar == null:
+		_latar = _tekstur_peta("map_bg")
+		_latar.name = "MapPaper"
+		add_child(_latar)
+		move_child(_latar, 1)
+	_legenda = get_node_or_null("MapLegend") as TextureRect
+	if _legenda == null:
+		_legenda = _tekstur_peta("map_legend")
+		_legenda.name = "MapLegend"
+		add_child(_legenda)
+		move_child(_legenda, 2)
 	if not get_viewport().size_changed.is_connected(_atur_latar_peta):
 		get_viewport().size_changed.connect(_atur_latar_peta)
 	_atur_latar_peta(false)

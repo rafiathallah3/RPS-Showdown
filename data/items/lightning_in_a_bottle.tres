@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/upgrader/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/lightning_in_a_bottle.png" id="2_icon"]
+[ext_resource type="Resource" path="res://data/tiers/epic.tres" id="3_tier"]
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("4_effect")
+effect_type = 28
+short_label = "1ST HIT!"
+duration_rounds = -1
+
+[resource]
+script = ExtResource("1_item")
+id = "E07"
+display_name = "Lightning in a Bottle"
+description = "Your first attack ALWAYS lands, resets every fight."
+icon = ExtResource("2_icon")
+tier = ExtResource("3_tier")
+item_type = 1
+effect = SubResource("ItemEffect_1")
+max_durability = 2

@@ -4,13 +4,23 @@
 [ext_resource type="Texture2D" uid="uid://cbgx38k07ptvq" path="res://assets/sprites/items/Sus potion.png" id="1_lv4sx"]
 [ext_resource type="Texture2D" uid="uid://dvkxiaacoi2ku" path="res://assets/sprites/items/Sus potion-idle Sheet.png" id="2_orvi0"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="4_ifk4h"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 24
+short_label = "50/50 HP"
+value = 0.5
+chance = 0.5
 
 [resource]
 script = ExtResource("1_cf7gn")
 id = "C11"
 display_name = "Suspicious Potion"
-description = " Gives a 50/50 chance of healing 50% of your HP and taking 50% of your HP"
+description = "Gives a 50/50 chance of healing 50% of your HP and taking 50% of your HP"
 icon = ExtResource("1_lv4sx")
 idle_sheet = ExtResource("2_orvi0")
 tier = ExtResource("4_ifk4h")
+effect = SubResource("ItemEffect_1")
+is_healing = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

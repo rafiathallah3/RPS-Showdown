@@ -21,4 +21,5 @@ description = " In the next round, you choose two hands, and the game then autom
 icon = ExtResource("1_034sm")
 tier = ExtResource("3_hitdd")
 effect = SubResource("ItemEffect_1")
+enemy_blacklisted = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

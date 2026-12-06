@@ -57,6 +57,7 @@ func _bangun_tampilan() -> void:
 	for gaya in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		add_theme_stylebox_override(gaya, kosong)
 	text = ""
+	icon = null
 	flat = true
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

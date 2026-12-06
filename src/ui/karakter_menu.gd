@@ -66,8 +66,11 @@ func _input(event: InputEvent) -> void:
 				return
 			for i in _kartu.size():
 				if _kartu[i]["panel"].get_global_rect().has_point(event.position):
-					_pilih(i)
-					_konfirmasi()
+					if i == _pilihan:
+						_konfirmasi()
+					else:
+						_pilih(i)
+						Sfx.mainkan("ui_hover")
 					return
 		return
 	var k: Key = event.keycode
@@ -180,7 +183,7 @@ func _buat_menu() -> void:
 		plat.add_child(status)
 		_kartu.append({"id": id_karakter, "panel": panel, "isi": isi, "bingkai": bingkai, "gembok": gembok, "gambar": gambar, "atlas": atlas, "nama": nama, "status": status})
 
-	kolom.add_child(_label("A / D  SELECT     E  CONFIRM", 12, W_REDUP))
+	kolom.add_child(_label("CLICK / A-D  SELECT     CLICK AGAIN / E  CONFIRM", 12, W_REDUP))
 	kolom.add_child(_label("Your choice is locked until the run ends.", 12, W_TULANG))
 
 
@@ -228,13 +231,18 @@ func _perbarui_kartu() -> void:
 func _perbarui_bingkai() -> void:
 	for j in _kartu.size():
 		var kartu: Dictionary = _kartu[j]
+		var terbuka: bool = GameState.apakah_karakter_terbuka(kartu["id"])
 		var keadaan: String = "normal"
-		if not GameState.apakah_karakter_terbuka(kartu["id"]):
+		if not terbuka:
 			keadaan = "locked"
 		elif j == _pilihan:
 			keadaan = "selected"
 		kartu["bingkai"].texture = load(DIR_KARTU + "card_%s_%s.png" % [kartu["id"], keadaan])
 		kartu["isi"].position = Vector2(0, NAIK_TERPILIH if j == _pilihan else 0.0)
+		if terbuka:
+			var terpilih: bool = (j == _pilihan)
+			kartu["status"].text = tr("CLICK AGAIN TO PLAY") if terpilih else tr("READY")
+			kartu["status"].add_theme_color_override("font_color", Color(0.95, 0.78, 0.28, 1.0) if terpilih else W_TULANG)
 
 
 func _pilih(i: int) -> void:

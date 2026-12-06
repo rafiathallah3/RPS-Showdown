@@ -45,6 +45,8 @@ const DIALOG: Dictionary = {
 ## Baris tambahan kalau pemain memakai karakter yang sama dengan boss.
 const DIALOG_CERMIN: String = "...A copy of me? How flattering. Let's see which one is real."
 
+const SCENE_LOOT_CHEST: PackedScene = preload("res://src/overworld/interactables/loot_chest.tscn")
+const LOOT_MINIBOSS: ItemPoolConfig = preload("res://data/config/chest_loot_miniboss.tres")
 const DIR_DEKOR: String = "res://assets/sprites/boss_rooms/"
 const SKALA: float = 2.0
 const POS_PANGGUNG := Vector2(160, 132)  # panggung 80x44 px -> 160x88 unit, boss berdiri di atasnya
@@ -67,10 +69,24 @@ func _ready() -> void:
 	accent_color = tema["aksen"]
 	super._ready()
 
+	_buat_dekorasi(tema)
+
+	if GameState.bos_ruang_sudah_kalah:
+		# Mini-boss baru dikalahkan: boss hilang, pintu keluar tetap aktif, spawn 1 peti hadiah acak
+		var peti: LootChest = SCENE_LOOT_CHEST.instantiate()
+		peti.name = "BossRewardChest"
+		peti.chest_id = "boss_reward_%s" % _id_bos
+		peti.use_random_rarity_loot = true
+		peti.randomize_position = true
+		peti.loot_table = LOOT_MINIBOSS
+		$Interactables.add_child(peti)
+		_acak_posisi_semua_peti()
+		tampilkan_toast(tr("VICTORY! LOOT THE CHEST AND REACH THE EXIT."))
+		return
+
 	var keluar := get_node_or_null("Interactables/RoomExit")
 	if keluar:
 		keluar.queue_free()
-	_buat_dekorasi(tema)
 
 	_npc = BossNpc.new()
 	_npc.id_bos = _id_bos
@@ -79,6 +95,13 @@ func _ready() -> void:
 
 	_dialog = KotakDialog.new()
 	add_child(_dialog)
+
+
+func ambil_area_terlarang_peti() -> Array[Rect2]:
+	var daftar: Array[Rect2] = super.ambil_area_terlarang_peti()
+	# Hindari panggung boss & area obor/kandil di sekitarnya
+	daftar.append(Rect2(104.0, 96.0, 272.0, 132.0))
+	return daftar
 
 
 func boleh_buka_inventory() -> bool:

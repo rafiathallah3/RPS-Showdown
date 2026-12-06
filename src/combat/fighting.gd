@@ -10,6 +10,7 @@ extends Control
 @export var result_display_time: float = 2.0
 @export var hourglass_bonus_time: int = 3
 @export var item_anim_fps: float = 8.0
+@export_range(1.0, 10.0, 0.5) var item_banner_duration: float = 4.0
 @export var cheat_sheet_texture: Texture2D = preload("res://Assets/ui/STAROFDAVID.jpg")
 
 @export_group("Enemy AI Items")
@@ -19,6 +20,10 @@ extends Control
 @export var enemy_active_slots_count: int = 4
 @export_range(1, 3, 1) var enemy_passive_min: int = 1
 @export_range(1, 3, 1) var enemy_passive_max: int = 3
+@export var normal_enemy_pool: ItemPoolConfig = preload("res://data/config/enemy_pool_normal.tres")
+@export var normal_enemy_pool_late: ItemPoolConfig = preload("res://data/config/enemy_pool_normal_late.tres")
+@export var miniboss_enemy_pool: ItemPoolConfig = preload("res://data/config/enemy_pool_miniboss.tres")
+@export var final_boss_enemy_pool: ItemPoolConfig = preload("res://data/config/enemy_pool_final_boss.tres")
 
 const IKON_BATU: Texture2D = preload("res://assets/ui/combat/icon_rock.png")
 const IKON_KERTAS: Texture2D = preload("res://assets/ui/combat/icon_paper.png")
@@ -137,10 +142,10 @@ var slot_item: Array[Dictionary] = []
 var slot_pasif: Array[Dictionary] = []
 var item_beranimasi: Array[Dictionary] = []
 var _tooltip_item: ItemHoverTooltip = null
-var _baris_pasif: HBoxContainer = null
+@onready var _baris_pasif: HBoxContainer = $MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip
 var _banner_item_pemain: ItemUseBanner = null
 var _banner_item_lawan: ItemUseBanner = null
-var _tombol_cheatsheet: Button = null
+@onready var _tombol_cheatsheet: Button = $MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/CheatSheetButtonRow/CheatSheetButton
 var _overlay_cheatsheet: ColorRect = null
 var _gambar_cheatsheet: TextureRect = null
 var _label_kosong_cheatsheet: Label = null
@@ -149,8 +154,27 @@ var _pause_sebelum_cheatsheet: bool = false
 # State item roguelite AI lawan (4 slot aktif + 1-3 pasif + cooldown per item)
 var _stok_item_lawan: Array[Dictionary] = []
 var _pasif_lawan: Array[ItemData] = []
+var _slot_pasif_lawan: Array[Dictionary] = []
+@onready var _panel_item_lawan: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow
+@onready var _baris_aktif_lawan: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyActiveRow
+@onready var _pemisah_item_lawan: ColorRect = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/GearDivider
+@onready var _baris_pasif_lawan: HBoxContainer = $MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyPassiveRow
 var _jumlah_item_dipakai_lawan: int = 0
 var _ronde_terakhir_item_lawan: int = -99
+
+# Mechanical Keyboard QTE minigame state
+var _qte_aktif: bool = false
+var _qte_overlay: Control = null
+var _qte_label_prompt: RichTextLabel = null
+var _qte_bar_waktu: ProgressBar = null
+var _qte_label_hint: Label = null
+var _qte_sisa_waktu: float = 0.0
+var _qte_durasi_maks: float = 1.0
+var _qte_mode_controller: bool = false
+var _qte_urutan: Array[String] = []
+var _qte_indeks: int = 0
+const _QTE_KATA_KEYBOARD: Array[String] = ["FAST", "TYPE", "PLAY", "BOOM", "SNAP", "HACK", "RUSH", "KICK", "WIN", "ZAP"]
+const _QTE_ARAH_CONTROLLER: Array[String] = ["UP", "DOWN", "LEFT", "RIGHT"]
 
 var _waktu_berjalan: float = 0.0
 var _intensitas_guncang: float = 0.0
@@ -221,7 +245,7 @@ func _ready() -> void:
 	_sb_gelembung_aktif = _gaya_v4("gelembung_9", 9, 9, 9, 9, Vector4(6, 3, 6, 3))
 	_sb_gelembung_intip = _gaya_v4("gelembung_9", 9, 9, 9, 9, Vector4(6, 3, 6, 3), Color(1.25, 1.05, 0.7, 1.0))
 	_sb_ronde_normal = panel_hitung_mundur.get_theme_stylebox("panel")
-	_sb_ronde_genting = _gaya_v4("kotak_ronde_genting", 9, 9, 9, 9, Vector4(6, 3, 6, 3))
+	_sb_ronde_genting = _gaya_v4("kotak_ronde_genting", 9, 9, 9, 9, Vector4.ZERO)
 	_sb_potret_normal = bingkai_potret_pemain.get_theme_stylebox("panel")
 	_sb_potret_kena = _gaya_v4("bingkai_potret_kena", 6, 6, 6, 6, Vector4(3, 3, 3, 3))
 	for k: String in ["kertas", "kena", "seri"]:
@@ -304,6 +328,10 @@ func _simpan_posisi_lengan() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _qte_aktif:
+		_proses_input_qte(event)
+		get_viewport().set_input_as_handled()
+		return
 	if _overlay_cheatsheet != null and _overlay_cheatsheet.visible:
 		if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 			_tutup_cheatsheet()
@@ -336,6 +364,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_waktu_berjalan += delta
+
+	if _qte_aktif:
+		_qte_sisa_waktu -= delta
+		if is_instance_valid(_qte_bar_waktu):
+			_qte_bar_waktu.value = maxf(0.0, _qte_sisa_waktu)
+		if _qte_sisa_waktu <= 0.0:
+			_selesaikan_qte_keyboard(false)
+		return
 
 	if aturan.fase == CombatRules.Fase.MEMILIH and not timer_ronde.is_stopped():
 		var sisa: float = timer_ronde.time_left
@@ -557,49 +593,26 @@ func _bangun_ui_tambahan() -> void:
 
 	_banner_item_pemain = ItemUseBanner.new()
 	_banner_item_pemain.name = "PlayerItemUseBanner"
+	_banner_item_pemain.durasi_tahan = item_banner_duration
 	_banner_item_pemain.atur_sisi(true)
 	panggung_arena.add_child(_banner_item_pemain)
 
 	_banner_item_lawan = ItemUseBanner.new()
 	_banner_item_lawan.name = "EnemyItemUseBanner"
+	_banner_item_lawan.durasi_tahan = item_banner_duration
 	_banner_item_lawan.atur_sisi(false)
 	panggung_arena.add_child(_banner_item_lawan)
 
-	_baris_pasif = HBoxContainer.new()
-	_baris_pasif.name = "PassiveStrip"
-	_baris_pasif.add_theme_constant_override("separation", 6)
-	_baris_pasif.alignment = BoxContainer.ALIGNMENT_BEGIN
 	_baris_pasif.visible = false
-	seksi_inventory.add_child(_baris_pasif)
 
 	_bangun_tombol_dan_modal_cheatsheet()
 
 
 func _bangun_tombol_dan_modal_cheatsheet() -> void:
-	var baris_bawah_hp := HBoxContainer.new()
-	baris_bawah_hp.name = "CheatSheetButtonRow"
-	baris_bawah_hp.alignment = BoxContainer.ALIGNMENT_BEGIN
-	panel_pemain.add_child(baris_bawah_hp)
-
-	var gaya_btn_normal := _gaya_v4("tombol_modal_biasa_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
-	var gaya_btn_hover := _gaya_v4("tombol_modal_hover_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
-	var gaya_btn_tekan := _gaya_v4("tombol_modal_tekan_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
-
-	_tombol_cheatsheet = Button.new()
-	_tombol_cheatsheet.name = "CheatSheetButton"
 	_tombol_cheatsheet.text = tr("MATCHUPS")
-	_tombol_cheatsheet.custom_minimum_size = Vector2(96, 22)
-	_tombol_cheatsheet.focus_mode = Control.FOCUS_NONE
 	_tombol_cheatsheet.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
-	_tombol_cheatsheet.add_theme_font_override("font", PIXEL_FONT)
-	_tombol_cheatsheet.add_theme_font_size_override("font_size", 10)
-	_tombol_cheatsheet.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
-	_tombol_cheatsheet.add_theme_color_override("font_hover_color", Color.WHITE)
-	_tombol_cheatsheet.add_theme_stylebox_override("normal", gaya_btn_normal)
-	_tombol_cheatsheet.add_theme_stylebox_override("hover", gaya_btn_hover)
-	_tombol_cheatsheet.add_theme_stylebox_override("pressed", gaya_btn_tekan)
-	_tombol_cheatsheet.pressed.connect(_toggle_cheatsheet)
-	baris_bawah_hp.add_child(_tombol_cheatsheet)
+	if not _tombol_cheatsheet.pressed.is_connected(_toggle_cheatsheet):
+		_tombol_cheatsheet.pressed.connect(_toggle_cheatsheet)
 
 	_overlay_cheatsheet = ColorRect.new()
 	_overlay_cheatsheet.name = "CheatSheetOverlay"
@@ -650,6 +663,10 @@ func _bangun_tombol_dan_modal_cheatsheet() -> void:
 	_label_kosong_cheatsheet.add_theme_font_size_override("font_size", 14)
 	_label_kosong_cheatsheet.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 	_overlay_cheatsheet.add_child(_label_kosong_cheatsheet)
+
+	var gaya_btn_normal := _gaya_v4("tombol_modal_biasa_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
+	var gaya_btn_hover := _gaya_v4("tombol_modal_hover_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
+	var gaya_btn_tekan := _gaya_v4("tombol_modal_tekan_9", 9, 9, 9, 9, Vector4(8, 2, 8, 2))
 
 	var tombol_tutup := Button.new()
 	tombol_tutup.text = tr("CLOSE  (ESC)")
@@ -708,9 +725,21 @@ func _tutup_cheatsheet() -> void:
 # Roguelite Enemy AI Item System (4 Active Slots + 1-3 Passives + Cooldowns)
 # ==============================================================================
 
+func _ambil_pool_item_lawan() -> ItemPoolConfig:
+	match GameState.tipe_lawan_aktif:
+		"final_boss", "malik":
+			return final_boss_enemy_pool
+		"miniboss":
+			return miniboss_enemy_pool
+	if GameState.sudah_kalahkan_miniboss() and normal_enemy_pool_late != null:
+		return normal_enemy_pool_late
+	return normal_enemy_pool
+
+
 func _siapkan_stok_item_lawan() -> void:
 	_stok_item_lawan.clear()
 	_pasif_lawan.clear()
+	_slot_pasif_lawan.clear()
 	_jumlah_item_dipakai_lawan = 0
 	_ronde_terakhir_item_lawan = -99
 	aturan.pasang_daftar_pasif_lawan([])
@@ -718,53 +747,58 @@ func _siapkan_stok_item_lawan() -> void:
 	if not enemy_can_use_items:
 		return
 
-	var kandidat_aktif: Array[ItemData] = []
-	var kandidat_pasif: Array[ItemData] = []
-	var id_aktif_terdaftar: Dictionary = {}
-	var id_pasif_terdaftar: Dictionary = {}
+	var semua_item: Array[ItemData] = GameState.ambil_semua_item()
+	var pool_cfg: ItemPoolConfig = _ambil_pool_item_lawan()
+	var filter_aktif := func(item: ItemData) -> bool:
+		return _adalah_item_ai_valid(item)
+	var filter_pasif := func(item: ItemData) -> bool:
+		return item != null and item.effect != null and item.is_passive() and not item.enemy_blacklisted and item.id != GameState.ID_KALUNG
 
-	for item: ItemData in GameState.ambil_semua_item():
-		if item == null or item.effect == null:
-			continue
-		if item.is_passive() and not id_pasif_terdaftar.has(item.id):
-			id_pasif_terdaftar[item.id] = true
-			kandidat_pasif.append(item)
-		elif _adalah_item_ai_valid(item) and not id_aktif_terdaftar.has(item.id):
-			id_aktif_terdaftar[item.id] = true
-			kandidat_aktif.append(item)
+	var terpilih_aktif: Array[ItemData] = []
+	if enemy_active_slots_count > 0:
+		if pool_cfg != null:
+			terpilih_aktif = pool_cfg.roll_items(semua_item, enemy_active_slots_count, filter_aktif)
+		else:
+			var kandidat_aktif: Array[ItemData] = []
+			for item: ItemData in semua_item:
+				if filter_aktif.call(item):
+					kandidat_aktif.append(item)
+			kandidat_aktif.shuffle()
+			terpilih_aktif = kandidat_aktif.slice(0, mini(enemy_active_slots_count, kandidat_aktif.size()))
 
-	if kandidat_aktif.is_empty():
-		for path: String in CombatItemCatalog.PATH_STANDALONE_ACTIVE:
-			if ResourceLoader.exists(path):
-				var res: Resource = load(path)
-				if res is ItemData and _adalah_item_ai_valid(res as ItemData):
-					kandidat_aktif.append(res as ItemData)
+	for item_terpilih: ItemData in terpilih_aktif:
+		_stok_item_lawan.append({
+			"item_data": item_terpilih,
+			"used": false,
+			"cooldown": 0,
+			"button": null,
+			"cd_badge": null,
+			"used_badge": null,
+		})
 
-	# Preload 4 slot item aktif sebelum duel dimulai
-	if not kandidat_aktif.is_empty() and enemy_active_slots_count > 0:
-		kandidat_aktif.shuffle()
-		var jumlah_slot: int = mini(enemy_active_slots_count, kandidat_aktif.size())
-		for i in range(jumlah_slot):
-			var item_terpilih: ItemData = kandidat_aktif[i]
-			_stok_item_lawan.append({
-				"item_data": item_terpilih,
-				"used": false,
-				"cooldown": 0,
-			})
-
-	# Preload 1 sampai 3 item pasif sebelum duel dimulai
-	if not kandidat_pasif.is_empty():
-		kandidat_pasif.shuffle()
-		var batas_bawah: int = mini(enemy_passive_min, kandidat_pasif.size())
-		var batas_atas: int = mini(maxi(enemy_passive_min, enemy_passive_max), kandidat_pasif.size())
-		var jumlah_pasif: int = randi_range(batas_bawah, batas_atas)
-		for j in range(jumlah_pasif):
-			_pasif_lawan.append(kandidat_pasif[j])
+	var batas_bawah: int = maxi(0, enemy_passive_min)
+	var batas_atas: int = maxi(batas_bawah, enemy_passive_max)
+	var jumlah_pasif: int = randi_range(batas_bawah, batas_atas)
+	if jumlah_pasif > 0:
+		var terpilih_pasif: Array[ItemData] = []
+		if pool_cfg != null:
+			terpilih_pasif = pool_cfg.roll_items(semua_item, jumlah_pasif, filter_pasif)
+		else:
+			var kandidat_pasif: Array[ItemData] = []
+			for item: ItemData in semua_item:
+				if filter_pasif.call(item):
+					kandidat_pasif.append(item)
+			kandidat_pasif.shuffle()
+			terpilih_pasif = kandidat_pasif.slice(0, mini(jumlah_pasif, kandidat_pasif.size()))
+		for item_p: ItemData in terpilih_pasif:
+			_pasif_lawan.append(item_p)
 		aturan.pasang_daftar_pasif_lawan(_pasif_lawan)
 
 
 func _adalah_item_ai_valid(item: ItemData) -> bool:
 	if item == null or item.effect == null or not item.effect.apakah_efek_aktif():
+		return false
+	if item.enemy_blacklisted:
 		return false
 	if item.is_passive() or item.is_map_only():
 		return false
@@ -780,6 +814,10 @@ func _adalah_item_ai_valid(item: ItemData) -> bool:
 
 func _proses_giliran_item_lawan() -> void:
 	if not enemy_can_use_items or _stok_item_lawan.is_empty() or enemy_max_items_per_match <= 0:
+		return
+	if aturan.ronde_lawan_item_nonaktif > 0:
+		label_status_item.text = tr("PARADOXICAL EXISTENCE! ENEMY ITEM DISABLED THIS ROUND")
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 		return
 	if _jumlah_item_dipakai_lawan >= enemy_max_items_per_match:
 		return
@@ -809,6 +847,22 @@ func _proses_giliran_item_lawan() -> void:
 	if item_ai == null or item_ai.effect == null:
 		return
 
+	# ADS/APS Trophy System pemain: mencegat & membatalkan item aktif lawan
+	if aturan.coba_intercept_item_lawan():
+		_ronde_terakhir_item_lawan = aturan.nomor_ronde
+		if item_ai.effect.adalah_reusable():
+			slot_ai["cooldown"] = maxi(1, item_ai.effect.cooldown_rounds)
+		else:
+			slot_ai["used"] = true
+		_perbarui_ui_item_lawan()
+		_sorot_slot_aktif_lawan(idx_pilih)
+		_kilat_pasif("ads_trophy")
+		_perbarui_badge_pasif()
+		var pesan_ads: String = tr("ADS TROPHY SYSTEM! INTERCEPTED ENEMY %s!") % item_ai.display_name.to_upper()
+		label_status_item.text = pesan_ads
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+		return
+
 	var hasil: Dictionary = aturan.terapkan_efek_aktif_lawan(item_ai.effect)
 	if not bool(hasil.get("ok", false)):
 		return
@@ -834,14 +888,291 @@ func _proses_giliran_item_lawan() -> void:
 		_perbarui_ui_hp()
 		_pop_kontrol(bar_hp_lawan)
 
+	_perbarui_ui_item_lawan()
+	_sorot_slot_aktif_lawan(idx_pilih)
 	tampilkan_penggunaan_item(item_ai, false, false, status_teks)
+
+	if bool(hasil.get("self_hit", false)):
+		_picu_efek_hit(false, 10.0)
+		if str(hasil.get("enemy_revived_by", "")) != "":
+			_kilat_pasif_lawan(str(hasil["enemy_revived_by"]))
+			_perbarui_badge_pasif_lawan()
+		elif aturan.hp_lawan <= 0:
+			_akhiri_pertandingan(true)
+			return
 
 
 func _kilat_pasif_lawan(kunci_proc: String) -> void:
+	for s: Dictionary in _slot_pasif_lawan:
+		if str(s.get("proc_key", "")) != kunci_proc:
+			continue
+		var btn: Button = s.get("button", null)
+		if is_instance_valid(btn):
+			_pop_kontrol(btn)
+			var tw := create_tween()
+			tw.tween_property(btn, "modulate", Color(1.5, 1.35, 0.85, 1.0), 0.08)
+			tw.tween_property(btn, "modulate", Color.WHITE, 0.25)
+		var item_res: ItemData = s.get("item_data", null)
+		if item_res != null:
+			tampilkan_penggunaan_item(item_res, false, true)
+		return
 	for item_res: ItemData in _pasif_lawan:
 		if item_res != null and _kunci_proc_pasif(item_res) == kunci_proc:
 			tampilkan_penggunaan_item(item_res, false, true)
 			return
+
+
+func _bangun_ui_item_lawan() -> void:
+	if _baris_aktif_lawan == null or _baris_pasif_lawan == null:
+		return
+	for anak in _baris_aktif_lawan.get_children():
+		anak.queue_free()
+	for anak in _baris_pasif_lawan.get_children():
+		anak.queue_free()
+	_slot_pasif_lawan.clear()
+
+	if _panel_item_lawan != null:
+		_panel_item_lawan.visible = not _stok_item_lawan.is_empty() or not _pasif_lawan.is_empty()
+	if _pemisah_item_lawan != null:
+		_pemisah_item_lawan.visible = not _stok_item_lawan.is_empty() and not _pasif_lawan.is_empty()
+
+	_baris_aktif_lawan.visible = not _stok_item_lawan.is_empty()
+	if not _stok_item_lawan.is_empty():
+		for idx in range(_stok_item_lawan.size()):
+			var entri: Dictionary = _stok_item_lawan[idx]
+			var item: ItemData = entri.get("item_data", null)
+			if item == null:
+				continue
+			var warna_tier: Color = Color.WHITE.lerp(item.tier.color, 0.35) if item.tier != null else Color.WHITE
+			var normal_sb := _gaya_v4("slot_gear_biasa", 9, 9, 9, 9, Vector4(4, 4, 4, 4), warna_tier)
+			var hover_sb := _gaya_v4("slot_gear_hover", 9, 9, 9, 9, Vector4(4, 4, 4, 4))
+
+			var btn := Button.new()
+			btn.custom_minimum_size = Vector2(34, 34)
+			btn.focus_mode = Control.FOCUS_NONE
+			btn.icon = item.icon
+			btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			btn.expand_icon = true
+			btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			btn.add_theme_stylebox_override("normal", normal_sb)
+			btn.add_theme_stylebox_override("hover", hover_sb)
+			btn.add_theme_stylebox_override("pressed", normal_sb)
+			btn.add_theme_stylebox_override("disabled", normal_sb)
+			btn.mouse_entered.connect(_tampilkan_tooltip_slot_aktif_lawan.bind(idx))
+			btn.mouse_exited.connect(_sembunyikan_tooltip_item)
+
+			var cd_badge := Label.new()
+			cd_badge.name = "CooldownBadge"
+			cd_badge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			cd_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			cd_badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			cd_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cd_badge.add_theme_font_override("font", PIXEL_FONT)
+			cd_badge.add_theme_font_size_override("font_size", 12)
+			cd_badge.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+			cd_badge.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.06, 1.0))
+			cd_badge.add_theme_constant_override("outline_size", 4)
+			cd_badge.visible = false
+			btn.add_child(cd_badge)
+
+			var used_badge := Label.new()
+			used_badge.name = "UsedBadge"
+			used_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+			used_badge.offset_top = -12.0
+			used_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			used_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			used_badge.add_theme_font_override("font", PIXEL_FONT)
+			used_badge.add_theme_font_size_override("font_size", 7)
+			used_badge.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+			used_badge.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.06, 1.0))
+			used_badge.add_theme_constant_override("outline_size", 3)
+			used_badge.text = tr("USED")
+			used_badge.visible = false
+			btn.add_child(used_badge)
+
+			_baris_aktif_lawan.add_child(btn)
+			if item.idle_sheet != null and item.idle_frames > 1:
+				_pasang_animasi_item(btn, item.idle_sheet, item.idle_frames)
+
+			entri["button"] = btn
+			entri["cd_badge"] = cd_badge
+			entri["used_badge"] = used_badge
+
+	_baris_pasif_lawan.visible = not _pasif_lawan.is_empty()
+	if not _pasif_lawan.is_empty():
+		for idx in range(_pasif_lawan.size()):
+			var item: ItemData = _pasif_lawan[idx]
+			if item == null:
+				continue
+			var warna_tier: Color = Color.WHITE.lerp(item.tier.color, 0.3) if item.tier != null else Color.WHITE
+			var normal_sb := _gaya_v4("slot_pasif", 6, 6, 6, 6, Vector4(3, 3, 3, 3), warna_tier)
+			var hover_sb := _gaya_v4("slot_pasif_aktif", 6, 6, 6, 6, Vector4(3, 3, 3, 3))
+
+			var btn := Button.new()
+			btn.custom_minimum_size = Vector2(32, 32)
+			btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			btn.focus_mode = Control.FOCUS_NONE
+			btn.icon = item.icon
+			btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			btn.expand_icon = true
+			btn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			btn.add_theme_stylebox_override("normal", normal_sb)
+			btn.add_theme_stylebox_override("hover", hover_sb)
+			btn.add_theme_stylebox_override("pressed", normal_sb)
+			btn.mouse_entered.connect(_tampilkan_tooltip_slot_pasif_lawan.bind(idx))
+			btn.mouse_exited.connect(_sembunyikan_tooltip_item)
+
+			var badge := Label.new()
+			badge.name = "StackBadge"
+			badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+			badge.offset_left = -24.0
+			badge.offset_top = -13.0
+			badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			badge.add_theme_font_override("font", PIXEL_FONT)
+			badge.add_theme_font_size_override("font_size", 8)
+			badge.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+			btn.add_child(badge)
+
+			_baris_pasif_lawan.add_child(btn)
+			if item.idle_sheet != null and item.idle_frames > 1:
+				_pasang_animasi_item(btn, item.idle_sheet, item.idle_frames)
+
+			_slot_pasif_lawan.append({
+				"item_data": item,
+				"button": btn,
+				"badge": badge,
+				"proc_key": _kunci_proc_pasif(item),
+			})
+
+	_perbarui_ui_item_lawan()
+	_perbarui_badge_pasif_lawan()
+
+
+func _perbarui_ui_item_lawan() -> void:
+	for entri: Dictionary in _stok_item_lawan:
+		var btn: Button = entri.get("button", null)
+		var cd_badge: Label = entri.get("cd_badge", null)
+		var used_badge: Label = entri.get("used_badge", null)
+		if not is_instance_valid(btn):
+			continue
+		var terpakai: bool = bool(entri.get("used", false))
+		var cd: int = int(entri.get("cooldown", 0))
+		if terpakai:
+			btn.modulate = Color(0.45, 0.42, 0.42, 0.78)
+			if is_instance_valid(cd_badge):
+				cd_badge.visible = false
+			if is_instance_valid(used_badge):
+				used_badge.visible = true
+		elif cd > 0:
+			btn.modulate = Color(0.62, 0.58, 0.54, 0.92)
+			if is_instance_valid(cd_badge):
+				cd_badge.text = "CD %d" % cd
+				cd_badge.visible = true
+			if is_instance_valid(used_badge):
+				used_badge.visible = false
+		else:
+			btn.modulate = Color.WHITE
+			if is_instance_valid(cd_badge):
+				cd_badge.visible = false
+			if is_instance_valid(used_badge):
+				used_badge.visible = false
+
+
+func _sorot_slot_aktif_lawan(idx: int) -> void:
+	if idx < 0 or idx >= _stok_item_lawan.size():
+		return
+	var btn: Button = _stok_item_lawan[idx].get("button", null)
+	if not is_instance_valid(btn):
+		return
+	_pop_kontrol(btn)
+	var warna_akhir: Color = btn.modulate
+	var tw := create_tween()
+	tw.tween_property(btn, "modulate", Color(1.6, 1.35, 0.85, 1.0), 0.12)
+	tw.tween_property(btn, "modulate", warna_akhir, 0.35)
+
+
+func _perbarui_badge_pasif_lawan() -> void:
+	for s: Dictionary in _slot_pasif_lawan:
+		var badge: Label = s.get("badge", null)
+		var btn: Button = s.get("button", null)
+		var item: ItemData = s.get("item_data", null)
+		if not is_instance_valid(badge) or not is_instance_valid(btn) or item == null:
+			continue
+		var teks: String = ""
+		var terpakai: bool = false
+		match item.get_effect_type():
+			ItemEffect.EffectType.WIN_STREAK_CROWN:
+				if aturan.crown_streak_lawan > 0:
+					teks = "+%d" % (aturan.crown_streak_lawan * aturan.crown_bonus_per_win_lawan)
+			ItemEffect.EffectType.FAIL_STACK_DAMAGE:
+				if aturan.geo_dash_stacks_lawan > 0:
+					teks = "x%d" % aturan.geo_dash_stacks_lawan
+			ItemEffect.EffectType.FIRST_DEFEAT_DRAW:
+				terpakai = not aturan.pasif_malik_lawan_siap
+				teks = "USED" if terpakai else "1X"
+			ItemEffect.EffectType.REVIVE_HALF_HP:
+				terpakai = not aturan.pasif_grandma_lawan_siap
+				teks = "USED" if terpakai else "1X"
+			ItemEffect.EffectType.TIME_MACHINE_REVIVE:
+				terpakai = not aturan.pasif_time_machine_lawan_siap
+				teks = "USED" if terpakai else "1X"
+			ItemEffect.EffectType.CONSECUTIVE_HIT_BONUS:
+				if aturan.bloodstained_stacks_lawan > 0:
+					teks = "+%d%%" % int(round(float(aturan.bloodstained_stacks_lawan) * aturan.bloodstained_bonus_lawan * 100.0))
+			ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE:
+				terpakai = not aturan.pasif_electric_chair_lawan_siap and not aturan.electric_chair_lawan_aktif
+				teks = "+50%" if aturan.electric_chair_lawan_aktif else "1X"
+			ItemEffect.EffectType.BURST_RESIST_VINYL:
+				if aturan.tpab_resist_accum_lawan > 0.0:
+					teks = "-%d%%" % int(round(aturan.tpab_resist_accum_lawan * 100.0))
+			ItemEffect.EffectType.FIRST_HIT_GUARANTEED:
+				terpakai = not aturan.pasif_lightning_bottle_lawan_siap
+				teks = "USED" if terpakai else "1ST"
+		badge.text = teks
+		btn.modulate = Color(0.45, 0.42, 0.42, 0.72) if terpakai else Color.WHITE
+
+
+func _tampilkan_tooltip_slot_aktif_lawan(idx: int) -> void:
+	if _tooltip_item == null or idx < 0 or idx >= _stok_item_lawan.size():
+		return
+	var entri: Dictionary = _stok_item_lawan[idx]
+	var item: ItemData = entri.get("item_data", null)
+	var btn: Button = entri.get("button", null)
+	if item == null or not is_instance_valid(btn):
+		return
+	var catatan: String = tr("ENEMY ITEM — READY")
+	var cd: int = int(entri.get("cooldown", 0))
+	if bool(entri.get("used", false)):
+		catatan = tr("ENEMY ITEM — USED THIS FIGHT")
+	elif cd > 0:
+		catatan = tr("ENEMY COOLDOWN: %d ROUND(S)") % cd
+	elif item.effect != null and item.effect.adalah_reusable():
+		catatan = tr("ENEMY REUSABLE — %d ROUND COOLDOWN") % item.effect.cooldown_rounds
+	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
+
+
+func _tampilkan_tooltip_slot_pasif_lawan(idx: int) -> void:
+	if _tooltip_item == null or idx < 0 or idx >= _slot_pasif_lawan.size():
+		return
+	var s: Dictionary = _slot_pasif_lawan[idx]
+	var item: ItemData = s.get("item_data", null)
+	var btn: Button = s.get("button", null)
+	if item == null or not is_instance_valid(btn):
+		return
+	var catatan: String = tr("ENEMY PASSIVE")
+	match item.get_effect_type():
+		ItemEffect.EffectType.WIN_STREAK_CROWN:
+			catatan = tr("ENEMY WIN STREAK: +%d DMG") % (aturan.crown_streak_lawan * aturan.crown_bonus_per_win_lawan)
+		ItemEffect.EffectType.FAIL_STACK_DAMAGE:
+			catatan = tr("ENEMY FAIL STACKS: %d (+%d%% NEXT WIN)") % [aturan.geo_dash_stacks_lawan, int(round(aturan.geo_dash_stacks_lawan * aturan.geo_dash_bonus_lawan * 100.0))]
+		ItemEffect.EffectType.FIRST_DEFEAT_DRAW:
+			catatan = tr("ENEMY PASSIVE — READY") if aturan.pasif_malik_lawan_siap else tr("ENEMY PASSIVE — USED")
+		ItemEffect.EffectType.REVIVE_HALF_HP:
+			catatan = tr("ENEMY PASSIVE — READY") if aturan.pasif_grandma_lawan_siap else tr("ENEMY PASSIVE — USED")
+		ItemEffect.EffectType.TIME_MACHINE_REVIVE:
+			catatan = tr("ENEMY PASSIVE — READY") if aturan.pasif_time_machine_lawan_siap else tr("ENEMY PASSIVE — USED")
+	_tooltip_item.tampilkan_untuk_item(item, btn, catatan)
 
 
 # ==============================================================================
@@ -1039,6 +1370,12 @@ func _kunci_proc_pasif(item: ItemData) -> String:
 		ItemEffect.EffectType.INSIDER_PEEK: return "ordal"
 		ItemEffect.EffectType.WIN_STREAK_CROWN: return "crown"
 		ItemEffect.EffectType.TIME_MACHINE_REVIVE: return "time_machine"
+		ItemEffect.EffectType.CONSECUTIVE_HIT_BONUS: return "bloodstained_knife"
+		ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE: return "electric_chair"
+		ItemEffect.EffectType.BURST_RESIST_VINYL: return "tpab_vinyl"
+		ItemEffect.EffectType.FIRST_HIT_GUARANTEED: return "lightning_bottle"
+		ItemEffect.EffectType.INTERCEPT_ENEMY_ITEM: return "ads_trophy"
+		ItemEffect.EffectType.BLOCK_REVEAL_MASK: return "sigma_mask"
 	return ""
 
 
@@ -1070,6 +1407,22 @@ func _perbarui_badge_pasif() -> void:
 			ItemEffect.EffectType.TIME_MACHINE_REVIVE:
 				terpakai = not aturan.pasif_time_machine_siap
 				teks = "1X"
+			ItemEffect.EffectType.CONSECUTIVE_HIT_BONUS:
+				if aturan.bloodstained_stacks > 0:
+					teks = "+%d%%" % int(round(float(aturan.bloodstained_stacks) * aturan.bloodstained_bonus_per_hit * 100.0))
+			ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE:
+				terpakai = not aturan.pasif_electric_chair_siap and not aturan.electric_chair_aktif
+				teks = "+50%" if aturan.electric_chair_aktif else "1X"
+			ItemEffect.EffectType.BURST_RESIST_VINYL:
+				if aturan.tpab_resist_accum > 0.0:
+					teks = "-%d%%" % int(round(aturan.tpab_resist_accum * 100.0))
+			ItemEffect.EffectType.FIRST_HIT_GUARANTEED:
+				terpakai = not aturan.pasif_lightning_bottle_siap
+				teks = "1ST"
+			ItemEffect.EffectType.INTERCEPT_ENEMY_ITEM:
+				teks = "CD %d" % aturan.ads_trophy_cooldown if aturan.ads_trophy_cooldown > 0 else "RDY"
+			ItemEffect.EffectType.BLOCK_REVEAL_MASK:
+				teks = "CD %d" % aturan.sigma_mask_cooldown if aturan.sigma_mask_cooldown > 0 else "RDY"
 		if terpakai:
 			_hapus_slot_pasif_terpakai(s)
 		else:
@@ -1345,6 +1698,7 @@ func mulai_pertandingan() -> void:
 
 	_bangun_slot_inventory()
 	_bangun_strip_pasif()
+	_bangun_ui_item_lawan()
 	_perbarui_ui_hp(true)
 	_reset_label_item()
 	mulai_ronde(true)
@@ -1361,6 +1715,7 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 		var cd_ai: int = int(s_ai.get("cooldown", 0))
 		if cd_ai > 0:
 			s_ai["cooldown"] = cd_ai - 1
+	_perbarui_ui_item_lawan()
 	_detik_terakhir = -1
 	_offset_lengan_pemain = Vector2.ZERO
 	_offset_lengan_lawan = Vector2.ZERO
@@ -1408,6 +1763,12 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 	if bool(info_awal["ordal_peek"]):
 		_tampilkan_intip_lawan(tr("ORDAL'S PHONE! ENEMY CHOSE %s") % tr(CombatRules.pilihan_ke_nama(aturan.pilihan_lawan)))
 		_kilat_pasif("ordal")
+
+	if bool(info_awal.get("sigma_blocked_peek", false)):
+		_kilat_pasif("sigma_mask")
+		_perbarui_badge_pasif()
+		label_status_item.text = tr("SIGMA MASK! BLOCKED ENEMY HAND REVEAL!")
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
 
 	if bool(info_awal.get("ordal_lawan_peek", false)):
 		_kilat_pasif_lawan("ordal")
@@ -1541,6 +1902,21 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 	if res_item == null or res_item.effect == null:
 		return
 
+	# Mechanical Keyboard: minigame typing / controller QTE (tidak berlaku pada boss/miniboss)
+	if res_item.get_effect_type() == ItemEffect.EffectType.TYPING_QTE_INSTAKILL:
+		if GameState.tipe_lawan_aktif in ["miniboss", "final_boss", "malik"]:
+			label_status_item.text = tr("MECHANICAL KEYBOARD DOESN'T WORK ON BOSSES!")
+			label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
+			return
+		_sembunyikan_tooltip_item()
+		slot["used"] = true
+		slot["button"].disabled = true
+		GameState.pakai_item_equip(res_item)
+		_animasi_hapus_slot(slot)
+		var durasi_qte: float = res_item.effect.value if res_item.effect.value > 0.0 else 1.0
+		_buka_qte_keyboard(durasi_qte)
+		return
+
 	var hasil: Dictionary = aturan.terapkan_efek_aktif(res_item.effect)
 	if not bool(hasil.get("ok", false)):
 		return
@@ -1570,7 +1946,7 @@ func _saat_slot_item_ditekan(idx: int) -> void:
 		_perbarui_ui_hp()
 		_pop_kontrol(bar_hp_pemain)
 
-	if bool(hasil.get("mimic_hit", false)):
+	if bool(hasil.get("mimic_hit", false)) or bool(hasil.get("self_hit", false)):
 		_picu_efek_hit(true, 10.0)
 		if str(hasil.get("revived_by", "")) != "":
 			_kilat_pasif(str(hasil["revived_by"]))
@@ -1630,6 +2006,172 @@ func _warna_dari_kunci(kunci: String) -> Color:
 		"heal": return WARNA_TEKS_HEAL
 		"redup": return WARNA_TEKS_REDUP
 	return WARNA_TEKS_AMBER
+
+
+# ---------- Mechanical Keyboard Typing / Controller QTE ----------
+func _buka_qte_keyboard(durasi_detik: float) -> void:
+	_qte_aktif = true
+	_qte_durasi_maks = maxf(0.5, durasi_detik)
+	_qte_sisa_waktu = _qte_durasi_maks
+	_qte_indeks = 0
+	_qte_mode_controller = not Input.get_connected_joypads().is_empty()
+	_qte_urutan.clear()
+
+	if _qte_mode_controller:
+		var panjang: int = 4
+		for _i in range(panjang):
+			_qte_urutan.append(_QTE_ARAH_CONTROLLER[randi() % _QTE_ARAH_CONTROLLER.size()])
+	else:
+		var kata: String = _QTE_KATA_KEYBOARD[randi() % _QTE_KATA_KEYBOARD.size()]
+		for idx_c in range(kata.length()):
+			_qte_urutan.append(kata[idx_c])
+
+	if timer_ronde != null and not timer_ronde.is_stopped():
+		timer_ronde.paused = true
+
+	if _qte_overlay != null and is_instance_valid(_qte_overlay):
+		_qte_overlay.queue_free()
+
+	_qte_overlay = ColorRect.new()
+	_qte_overlay.name = "KeyboardQTEOverlay"
+	_qte_overlay.color = Color(0.05, 0.04, 0.06, 0.78)
+	_qte_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_qte_overlay.z_index = 90
+	add_child(_qte_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_qte_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(420, 175)
+	panel.add_theme_stylebox_override("panel", _buat_gaya_kotak(Color(0.11, 0.09, 0.12, 0.96), WARNA_TEKS_AMBER, 3, 4))
+	center.add_child(panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 16)
+	panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	margin.add_child(vbox)
+
+	var judul := Label.new()
+	judul.text = tr("MECHANICAL KEYBOARD QTE!")
+	judul.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	judul.add_theme_font_override("font", PIXEL_FONT)
+	judul.add_theme_font_size_override("font_size", 16)
+	judul.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+	vbox.add_child(judul)
+
+	_qte_label_prompt = RichTextLabel.new()
+	_qte_label_prompt.bbcode_enabled = true
+	_qte_label_prompt.fit_content = true
+	_qte_label_prompt.scroll_active = false
+	_qte_label_prompt.add_theme_font_override("normal_font", PIXEL_FONT)
+	_qte_label_prompt.add_theme_font_size_override("normal_font_size", 28)
+	vbox.add_child(_qte_label_prompt)
+
+	_qte_bar_waktu = ProgressBar.new()
+	_qte_bar_waktu.max_value = _qte_durasi_maks
+	_qte_bar_waktu.value = _qte_sisa_waktu
+	_qte_bar_waktu.show_percentage = false
+	_qte_bar_waktu.custom_minimum_size = Vector2(0, 14)
+	vbox.add_child(_qte_bar_waktu)
+
+	_qte_label_hint = Label.new()
+	_qte_label_hint.text = tr("PRESS D-PAD SEQUENCE!") if _qte_mode_controller else tr("TYPE THE WORD FAST!")
+	_qte_label_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_qte_label_hint.add_theme_font_override("font", PIXEL_FONT)
+	_qte_label_hint.add_theme_font_size_override("font_size", 11)
+	_qte_label_hint.add_theme_color_override("font_color", WARNA_TEKS_REDUP)
+	vbox.add_child(_qte_label_hint)
+
+	_perbarui_tampilan_qte()
+
+
+func _perbarui_tampilan_qte() -> void:
+	if not is_instance_valid(_qte_label_prompt):
+		return
+	var simbol_arah: Dictionary = {"UP": "▲", "DOWN": "▼", "LEFT": "◄", "RIGHT": "►"}
+	var teks: String = "[center]"
+	for i in range(_qte_urutan.size()):
+		var token: String = _qte_urutan[i]
+		var tampil: String = simbol_arah.get(token, token) if _qte_mode_controller else token
+		if i < _qte_indeks:
+			teks += "[color=#7be495]%s[/color] " % tampil
+		elif i == _qte_indeks:
+			teks += "[color=#f5b942]%s[/color] " % tampil
+		else:
+			teks += "[color=#e8e2d6]%s[/color] " % tampil
+	teks += "[/center]"
+	_qte_label_prompt.text = teks
+
+
+func _proses_input_qte(event: InputEvent) -> void:
+	if not _qte_aktif or _qte_indeks >= _qte_urutan.size():
+		return
+	var target: String = _qte_urutan[_qte_indeks]
+	if _qte_mode_controller:
+		var arah: String = ""
+		if event is InputEventJoypadButton and event.pressed:
+			match event.button_index:
+				JOY_BUTTON_DPAD_UP: arah = "UP"
+				JOY_BUTTON_DPAD_DOWN: arah = "DOWN"
+				JOY_BUTTON_DPAD_LEFT: arah = "LEFT"
+				JOY_BUTTON_DPAD_RIGHT: arah = "RIGHT"
+		elif event is InputEventKey and event.pressed and not event.echo:
+			match event.keycode:
+				KEY_UP, KEY_W: arah = "UP"
+				KEY_DOWN, KEY_S: arah = "DOWN"
+				KEY_LEFT, KEY_A: arah = "LEFT"
+				KEY_RIGHT, KEY_D: arah = "RIGHT"
+		if arah == "":
+			return
+		if arah == target:
+			_qte_indeks += 1
+			_perbarui_tampilan_qte()
+			if _qte_indeks >= _qte_urutan.size():
+				_selesaikan_qte_keyboard(true)
+		else:
+			_selesaikan_qte_keyboard(false)
+	else:
+		if not (event is InputEventKey and event.pressed and not event.echo):
+			return
+		var key_ev := event as InputEventKey
+		if key_ev.unicode <= 0:
+			return
+		var huruf: String = char(key_ev.unicode).to_upper()
+		if huruf == target:
+			_qte_indeks += 1
+			_perbarui_tampilan_qte()
+			if _qte_indeks >= _qte_urutan.size():
+				_selesaikan_qte_keyboard(true)
+		else:
+			_selesaikan_qte_keyboard(false)
+
+
+func _selesaikan_qte_keyboard(berhasil: bool) -> void:
+	_qte_aktif = false
+	if _qte_overlay != null and is_instance_valid(_qte_overlay):
+		_qte_overlay.queue_free()
+		_qte_overlay = null
+	if timer_ronde != null:
+		timer_ronde.paused = false
+
+	if berhasil:
+		aturan.hp_lawan = 0
+		_perbarui_ui_hp()
+		_picu_efek_hit(false, 18.0)
+		label_status_item.text = tr("MECHANICAL KEYBOARD! INSTANT KO!")
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_HEAL)
+		_akhiri_pertandingan(true)
+	else:
+		label_status_item.text = tr("TYPING FAILED! MISSED THE QTE!")
+		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
 
 
 func _animasi_hapus_slot(slot: Dictionary) -> void:
@@ -1829,6 +2371,7 @@ func _selesaikan_hasil_ronde() -> void:
 	for proc_key_ai in res.get("enemy_passive_procs", []):
 		_kilat_pasif_lawan(str(proc_key_ai))
 	_perbarui_badge_pasif()
+	_perbarui_badge_pasif_lawan()
 
 	var catatan_ekstra: Array[String] = []
 	var dmg_pantul: int = int(res.get("reflected_dmg", 0))
@@ -1883,6 +2426,17 @@ func _akhiri_pertandingan(menang: bool) -> void:
 	aturan.pemain_menang = menang
 	if menang and GameState.id_lawan_aktif != "":
 		GameState.simpan_hp_pemain_run(aturan.hp_pemain, max_hp)
+		Sfx.mainkan("duel_menang", 0.5)
+		banner_hasil.text = tr("VICTORY")
+		banner_hasil.add_theme_color_override("font_color", WARNA_TEKS_AMBER)
+		_atur_banner_hasil("kertas")
+		_pop_kontrol(banner_hasil)
+		var gen_ini: int = _generasi_match
+		get_tree().create_timer(1.2, false).timeout.connect(func() -> void:
+			if is_inside_tree() and gen_ini == _generasi_match:
+				GameState.kembali_ke_dunia(true)
+		)
+		return
 	overlay_selesai.visible = true
 	panel_selesai.add_theme_stylebox_override("panel", _gaya_v4("modal_victory_9" if menang else "modal_defeat_9", 36, 90, 36, 24, Vector4(36, 12, 36, 24)))
 	Sfx.mainkan("duel_menang" if menang else "duel_kalah", 0.5)

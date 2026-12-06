@@ -4,13 +4,22 @@
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_rvdui"]
 [ext_resource type="Texture2D" uid="uid://b6bd7gm0ogl04" path="res://assets/sprites/items/The Hand- idleSheet.png" id="2_akyf0"]
 [ext_resource type="Resource" uid="uid://bd1wcaoclben1" path="res://data/tiers/common.tres" id="4_0hjxm"]
+[ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="item_effect_script"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("item_effect_script")
+effect_type = 23
+short_label = "IMMUNE / 25%"
+value = 0.25
+duration_rounds = 1
 
 [resource]
 script = ExtResource("1_rvdui")
 id = "C10"
 display_name = "Fake Hand"
-description = "Will be immune to incoming attacks but will only deal 25% of damage. "
+description = "Will be immune to incoming attacks but will only deal 25% of damage."
 icon = ExtResource("1_2uuas")
 idle_sheet = ExtResource("2_akyf0")
 tier = ExtResource("4_0hjxm")
+effect = SubResource("ItemEffect_1")
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

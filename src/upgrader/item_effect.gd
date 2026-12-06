@@ -28,6 +28,18 @@ enum EffectType {
 	INSIDER_PEEK,            # R06 Ordal's Phone: tiap 3 ronde otomatis intip gerakan lawan
 	WIN_STREAK_CROWN,        # E02 The Hollow Crown: tiap menang beruntun +1 DMG; kalah reset & terima 2x DMG
 	TIME_MACHINE_REVIVE,     # E03 Time Machine: jika HP 0, bangkit sekali dengan HP awal ronde
+	# Active items tambahan (ditaruh di akhir agar indeks enum .tres lama tidak bergeser)
+	FAKE_HAND,               # C10 Fake Hand: kebal serangan masuk ronde ini, tapi hanya beri 25% DMG keluar
+	SUSPICIOUS_POTION,       # C11 Suspicious Potion: 50/50 heal 50% max HP atau kena 50% max HP damage
+	# Item baru dari dfcecc9 (25-32)
+	CONSECUTIVE_HIT_BONUS,   # R09 Freshly Bloodstained Knife (Passive): serangan beruntun beri bonus DMG (+15%/stack)
+	ELECTRIC_CHAIR_REVIVE,   # E05 Electric Chair Hat (Passive): sekali per duel, bangkit dengan 1 HP & +50% semua stat
+	BURST_RESIST_VINYL,      # E06 TPAB Album Vinyl (Passive): hit kecil (<20) bangun resist terhadap burst (>=20), lalu reset
+	FIRST_HIT_GUARANTEED,    # E07 Lightning in a Bottle (Passive): serangan pertama setiap duel selalu menang/kena
+	DISABLE_ENEMY_ITEM,      # R10 Paradoxical Existence (Active): nonaktifkan penggunaan item lawan ronde ini
+	INTERCEPT_ENEMY_ITEM,    # R11 ADS/APS Trophy System (Passive): otomatis menangkap/membatalkan item aktif lawan (cooldown)
+	BLOCK_REVEAL_MASK,       # R12 Sigma Mask (Passive): memblokir item intip tangan lawan (cooldown) & ganggu prediksi AI
+	TYPING_QTE_INSTAKILL,    # L02 Mechanical Keyboard (Active): minigame ketik / QTE 1 detik -> langsung kalahkan musuh non-bos
 }
 
 @export var effect_type: EffectType = EffectType.NONE

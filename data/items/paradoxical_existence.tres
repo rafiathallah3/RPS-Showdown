@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://src/upgrader/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/items/paradoxical_existence.png" id="2_icon"]
+[ext_resource type="Resource" path="res://data/tiers/rare.tres" id="3_tier"]
+[ext_resource type="Script" path="res://src/upgrader/item_effect.gd" id="4_effect"]
+
+[sub_resource type="Resource" id="ItemEffect_1"]
+script = ExtResource("4_effect")
+effect_type = 29
+short_label = "JAM ITEM"
+duration_rounds = 1
+cooldown_rounds = 3
+
+[resource]
+script = ExtResource("1_item")
+id = "R10"
+display_name = "Paradoxical Existence"
+description = "(Active) Disable Enemy item for this round"
+icon = ExtResource("2_icon")
+tier = ExtResource("3_tier")
+item_type = 0
+effect = SubResource("ItemEffect_1")
+enemy_blacklisted = true

@@ -16,8 +16,10 @@ const WARNA_TEKS_DARAH := Color(0.95, 0.30, 0.28, 1.0)
 const WARNA_TEKS_AMBER := Color(0.95, 0.72, 0.24, 1.0)
 
 const LEBAR_MIN: float = 248.0
-const DURASI_TAHAN: float = 3.0
+const DURASI_TAHAN: float = 4.0
 const WARNA_REL_WAKTU := Color(0.18, 0.14, 0.13, 0.92)
+
+@export var durasi_tahan: float = DURASI_TAHAN
 
 var _adalah_pemain: bool = true
 var _bingkai_ikon: PanelContainer
@@ -205,12 +207,14 @@ func tampilkan(
 	_tween_tampil.tween_property(self, "position", target_pos, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween_tampil.tween_property(self, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween_tampil.tween_property(self, "modulate", Color(1.35, 1.25, 1.0, 1.0), 0.10)
-	_tween_tampil.chain().tween_property(self, "modulate", Color.WHITE, 0.14)
+	_tween_tampil.chain().set_parallel(false)
+	_tween_tampil.tween_property(self, "modulate", Color.WHITE, 0.14)
+	var lama_tahan: float = maxf(0.5, durasi_tahan)
 	if _isi_waktu != null:
-		_tween_tampil.tween_property(_isi_waktu, "anchor_right", 0.0, DURASI_TAHAN).set_trans(Tween.TRANS_LINEAR)
+		_tween_tampil.tween_property(_isi_waktu, "anchor_right", 0.0, lama_tahan).set_trans(Tween.TRANS_LINEAR)
 	else:
-		_tween_tampil.tween_interval(DURASI_TAHAN)
-	_tween_tampil.tween_property(self, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_tween_tampil.tween_interval(lama_tahan)
+	_tween_tampil.tween_property(self, "modulate:a", 0.0, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween_tampil.tween_callback(func() -> void: visible = false)
 
 

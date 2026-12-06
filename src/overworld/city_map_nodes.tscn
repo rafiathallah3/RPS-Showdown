@@ -1,11 +1,41 @@
 [gd_scene format=3 uid="uid://bqwhnn4uyxnn5"]
 
 [ext_resource type="Script" uid="uid://btudcwcvjec5a" path="res://src/overworld/city_map_nodes.gd" id="1_r4x77"]
-[ext_resource type="Texture2D" uid="uid://cf8it8qklpu02" path="res://assets/ui/WOMBAT.jpg" id="2_nm168"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_bg.png" id="2_map_bg"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/map_legend.png" id="3_map_legend"]
+[ext_resource type="Texture2D" path="res://assets/ui/map/bag_pouch_kosong.png" id="4_bag_tex"]
+[ext_resource type="Script" path="res://src/ui/bag_pouch_button.gd" id="5_bag_btn"]
+[ext_resource type="FontFile" path="res://assets/ui/interact/font_5x7.fnt" id="6_font_kecil"]
 [ext_resource type="Script" uid="uid://dim6e4l7jbn8j" path="res://src/ui/animated_menu_button.gd" id="leave_btn"]
 [ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
 [ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://assets/ui/map/btn_leave_normal.png" id="leave_n"]
 [ext_resource type="Texture2D" uid="uid://baqrjbun31uob" path="res://assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
+
+[sub_resource type="StyleBoxFlat" id="Style_guide_panel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.095, 0.082, 0.105, 0.96)
+border_width_left = 3
+border_width_top = 6
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.38, 0.25, 0.21, 1)
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="StyleBoxFlat" id="Style_key_badge"]
+content_margin_left = 7.0
+content_margin_top = 4.0
+content_margin_right = 7.0
+content_margin_bottom = 3.0
+bg_color = Color(0.16, 0.13, 0.12, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.48, 0.36, 0.26, 1)
 
 [node name="CityMapNodes" type="Control" unique_id=1743106920]
 layout_mode = 3
@@ -16,17 +46,59 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_r4x77")
 
-[node name="Wombat" type="Sprite2D" parent="." unique_id=1584384919]
-position = Vector2(576.4999, 323.99997)
-scale = Vector2(2.7801929, 1.2134831)
-texture = ExtResource("2_nm168")
+[node name="TableBackdrop" type="ColorRect" parent="." unique_id=1584384920]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.098, 0.086, 0.078, 1)
 
-[node name="lineContainer" type="Node2D" parent="." unique_id=1836837301]
+[node name="MapPaper" type="TextureRect" parent="." unique_id=1584384921]
+texture_filter = 1
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+mouse_filter = 2
+texture = ExtResource("2_map_bg")
+expand_mode = 1
+
+[node name="MapLegend" type="TextureRect" parent="." unique_id=1584384922]
+texture_filter = 1
+layout_mode = 0
+offset_left = 850.0
+offset_top = 102.0
+offset_right = 1058.0
+offset_bottom = 406.0
+mouse_filter = 2
+texture = ExtResource("3_map_legend")
+expand_mode = 1
+
+[node name="LineClipArea" type="Control" parent="." unique_id=1836837300]
+clip_contents = true
+layout_mode = 0
+offset_left = 72.0
+offset_top = 132.0
+offset_right = 696.0
+offset_bottom = 588.0
+mouse_filter = 2
+
+[node name="lineContainer" type="Node2D" parent="LineClipArea" unique_id=1836837301]
 
 [node name="nodeContainer" type="Control" parent="." unique_id=681939502]
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
+clip_contents = true
+layout_mode = 0
+offset_left = 72.0
+offset_top = 132.0
+offset_right = 696.0
+offset_bottom = 588.0
+mouse_filter = 2
+
+[node name="NodeScrollContent" type="Control" parent="nodeContainer" unique_id=681939503]
+layout_mode = 0
+mouse_filter = 2
 
 [node name="quit" type="TextureButton" parent="." unique_id=1800364065]
 layout_mode = 1
@@ -56,27 +128,176 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="inventoryButton" type="Button" parent="uiLayer" unique_id=1463151111]
+[node name="BagPouchButton" type="Button" parent="uiLayer" unique_id=1463151112]
+texture_filter = 1
 layout_mode = 0
 offset_left = 24.0
-offset_top = 23.0
-offset_right = 216.0
-offset_bottom = 77.0
-text = "BAG"
+offset_top = 22.0
+offset_right = 120.0
+offset_bottom = 118.0
+focus_mode = 0
+icon = ExtResource("4_bag_tex")
+flat = true
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("5_bag_btn")
+skala_piksel = 3
 
-[node name="inventoryPanel" type="PanelContainer" parent="uiLayer" unique_id=155811327]
-visible = false
+[node name="MapGuidePanel" type="PanelContainer" parent="uiLayer" unique_id=1463151120]
 layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
+offset_left = 786.0
+offset_top = 422.0
+offset_right = 1122.0
+offset_bottom = 594.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_guide_panel")
 
-[node name="margin" type="MarginContainer" parent="uiLayer/inventoryPanel" unique_id=305811836]
+[node name="GuideVBox" type="VBoxContainer" parent="uiLayer/MapGuidePanel" unique_id=1463151121]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+mouse_filter = 2
+theme_override_constants/separation = 8
 
-[node name="inventoryGrid" type="GridContainer" parent="uiLayer/inventoryPanel/margin" unique_id=1711028548]
+[node name="GuideTitle" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox" unique_id=1463151122]
+texture_filter = 1
 layout_mode = 2
-columns = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_colors/font_shadow_color = Color(0.051, 0.043, 0.078, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "MAP GUIDE"
+
+[node name="GuideDivider" type="ColorRect" parent="uiLayer/MapGuidePanel/GuideVBox" unique_id=1463151123]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.38, 0.25, 0.21, 1)
+
+[node name="DefaultGuideBox" type="VBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox" unique_id=1463151124]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RowDrag" type="HBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox" unique_id=1463151125]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="KeyBadge" type="PanelContainer" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowDrag" unique_id=1463151126]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_key_badge")
+
+[node name="KeyLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowDrag/KeyBadge" unique_id=1463151127]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "DRAG / A-D"
+
+[node name="ActionLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowDrag" unique_id=1463151128]
+texture_filter = 1
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "Scroll the map"
+autowrap_mode = 3
+
+[node name="RowClick" type="HBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox" unique_id=1463151129]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="KeyBadge" type="PanelContainer" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowClick" unique_id=1463151130]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_key_badge")
+
+[node name="KeyLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowClick/KeyBadge" unique_id=1463151131]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "CLICK"
+
+[node name="ActionLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowClick" unique_id=1463151132]
+texture_filter = 1
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "Travel to glowing node"
+autowrap_mode = 3
+
+[node name="RowBag" type="HBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox" unique_id=1463151133]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="KeyBadge" type="PanelContainer" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowBag" unique_id=1463151134]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_key_badge")
+
+[node name="KeyLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowBag/KeyBadge" unique_id=1463151135]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "TAB / I"
+
+[node name="ActionLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/DefaultGuideBox/RowBag" unique_id=1463151136]
+texture_filter = 1
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "Open bag pouch"
+autowrap_mode = 3
+
+[node name="StatusBox" type="VBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox" unique_id=1463151137]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="StatusLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/StatusBox" unique_id=1463151138]
+texture_filter = 1
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_shadow_color = Color(0.051, 0.043, 0.078, 1)
+theme_override_constants/line_spacing = 6
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3

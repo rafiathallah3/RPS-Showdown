@@ -23,4 +23,5 @@ idle_sheet = ExtResource("idle_sheet_tex")
 idle_frames = 8
 tier = ExtResource("3_tm3u6")
 effect = SubResource("ItemEffect_1")
+enemy_blacklisted = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

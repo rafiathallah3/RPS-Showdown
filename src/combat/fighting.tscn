@@ -2,24 +2,37 @@
 
 [ext_resource type="Script" uid="uid://bvsnjmkrusst8" path="res://src/combat/fighting.gd" id="1_script"]
 [ext_resource type="Shader" uid="uid://bjwjjt33arf73" path="res://shaders/combat_arena.gdshader" id="2_shader"]
-[ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://Assets/ui/main_menu/pixel_font_x3.fnt" id="3_font"]
-[ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://Assets/sprites/Cataclysm_Rock.png" id="4_arm"]
-[ext_resource type="Texture2D" uid="uid://b4u2db60yk6t" path="res://Assets/ui/combat/icon_unknown.png" id="8_unknown"]
+[ext_resource type="FontFile" uid="uid://cx8we5sgaw30e" path="res://assets/ui/main_menu/pixel_font_x3.fnt" id="3_font"]
+[ext_resource type="Texture2D" uid="uid://dnnby7c1wqi8p" path="res://assets/sprites/Cataclysm_Rock.png" id="4_arm"]
+[ext_resource type="Texture2D" uid="uid://b4u2db60yk6t" path="res://assets/ui/combat/icon_unknown.png" id="8_unknown"]
 [ext_resource type="Shader" uid="uid://bflsos5omdout" path="res://shaders/hand_outline.gdshader" id="9_outline_shader"]
-[ext_resource type="Texture2D" uid="uid://dkb1ieqtoqsdu" path="res://Assets/ui/combat/v4/bar_atas.png" id="t_bar"]
-[ext_resource type="Texture2D" uid="uid://c7373wyy6k4x4" path="res://Assets/ui/combat/v4/pembatas_dok.png" id="t_batas"]
-[ext_resource type="Texture2D" uid="uid://wo08pm06qs0x" path="res://Assets/ui/combat/v4/dok_bawah.png" id="t_dok"]
-[ext_resource type="Texture2D" uid="uid://d24oujjidd4s0" path="res://Assets/ui/combat/v4/gelembung_9.png" id="t_gel"]
-[ext_resource type="Texture2D" uid="uid://c3kt0lruf8hun" path="res://Assets/ui/combat/v4/latar_arena.png" id="t_latar"]
-[ext_resource type="Texture2D" uid="uid://b4m7kaclrl5jm" path="res://Assets/ui/combat/v4/tombol_modal_biasa_9.png" id="t_mbtn"]
-[ext_resource type="Texture2D" uid="uid://c2igx5bjhwrpe" path="res://Assets/ui/combat/v4/tombol_modal_hover_9.png" id="t_mbtn_h"]
-[ext_resource type="Texture2D" uid="uid://hbc5i27lxmh5" path="res://Assets/ui/combat/v4/tombol_modal_tekan_9.png" id="t_mbtn_t"]
-[ext_resource type="Texture2D" uid="uid://bbe2kyweplrla" path="res://Assets/ui/combat/v4/modal_victory_9.png" id="t_modal"]
-[ext_resource type="Texture2D" uid="uid://cfuinbfiolxkp" path="res://Assets/ui/combat/v4/ikon_perisai.png" id="t_perisai"]
-[ext_resource type="Texture2D" uid="uid://bxg25jqvgdht1" path="res://Assets/ui/combat/v4/bingkai_potret.png" id="t_potret"]
-[ext_resource type="Texture2D" uid="uid://bidwxno51ymns" path="res://Assets/ui/combat/v4/kotak_ronde.png" id="t_ronde"]
-[ext_resource type="Texture2D" uid="uid://cic4dm0nasxx6" path="res://Assets/ui/combat/v4/timer_bg.png" id="t_timer_bg"]
-[ext_resource type="Texture2D" uid="uid://uq3avf05ykis" path="res://Assets/ui/combat/v4/timer_isi.png" id="t_timer_isi"]
+[ext_resource type="Texture2D" uid="uid://dkb1ieqtoqsdu" path="res://assets/ui/combat/v4/bar_atas.png" id="t_bar"]
+[ext_resource type="Texture2D" uid="uid://c7373wyy6k4x4" path="res://assets/ui/combat/v4/pembatas_dok.png" id="t_batas"]
+[ext_resource type="Texture2D" uid="uid://wo08pm06qs0x" path="res://assets/ui/combat/v4/dok_bawah.png" id="t_dok"]
+[ext_resource type="Texture2D" uid="uid://d24oujjidd4s0" path="res://assets/ui/combat/v4/gelembung_9.png" id="t_gel"]
+[ext_resource type="Texture2D" uid="uid://8qkl4f8f5b28" path="res://assets/ui/combat/v4/tombol_tangan_hover.png" id="t_hand_hover"]
+[ext_resource type="Texture2D" uid="uid://jymaps8o7men" path="res://assets/ui/combat/v4/tombol_tangan_mati.png" id="t_hand_mati"]
+[ext_resource type="Texture2D" uid="uid://khybbmsastr1" path="res://assets/ui/combat/v4/tombol_tangan_biasa.png" id="t_hand_normal"]
+[ext_resource type="Texture2D" uid="uid://dk5x7pmdn8j3c" path="res://assets/ui/combat/v4/tombol_tangan_pilih.png" id="t_hand_pilih"]
+[ext_resource type="Texture2D" uid="uid://b42twly1repy5" path="res://assets/ui/combat/v4/hp_bingkai.png" id="t_hp_bg"]
+[ext_resource type="Texture2D" uid="uid://cftqudrhyjw45" path="res://assets/ui/combat/v4/hp_isi.png" id="t_hp_isi"]
+[ext_resource type="Texture2D" uid="uid://df3xeb5y8a13x" path="res://assets/ui/combat/icon_beast.png" id="t_icon_beast"]
+[ext_resource type="Texture2D" uid="uid://ci4ccxcp0hqj2" path="res://assets/ui/combat/icon_gun.png" id="t_icon_gun"]
+[ext_resource type="Texture2D" uid="uid://bb4l85pxtmrq6" path="res://assets/ui/combat/icon_paper.png" id="t_icon_paper"]
+[ext_resource type="Texture2D" uid="uid://caje328deem5h" path="res://assets/ui/combat/icon_rock.png" id="t_icon_rock"]
+[ext_resource type="Texture2D" uid="uid://xl88bj06htqf" path="res://assets/ui/combat/icon_scissors.png" id="t_icon_scissors"]
+[ext_resource type="Texture2D" uid="uid://c3kt0lruf8hun" path="res://assets/ui/combat/v4/latar_arena.png" id="t_latar"]
+[ext_resource type="Texture2D" uid="uid://b4m7kaclrl5jm" path="res://assets/ui/combat/v4/tombol_modal_biasa_9.png" id="t_mbtn"]
+[ext_resource type="Texture2D" uid="uid://c2igx5bjhwrpe" path="res://assets/ui/combat/v4/tombol_modal_hover_9.png" id="t_mbtn_h"]
+[ext_resource type="Texture2D" uid="uid://hbc5i27lxmh5" path="res://assets/ui/combat/v4/tombol_modal_tekan_9.png" id="t_mbtn_t"]
+[ext_resource type="Texture2D" uid="uid://bbe2kyweplrla" path="res://assets/ui/combat/v4/modal_victory_9.png" id="t_modal"]
+[ext_resource type="Texture2D" uid="uid://cfuinbfiolxkp" path="res://assets/ui/combat/v4/ikon_perisai.png" id="t_perisai"]
+[ext_resource type="Texture2D" uid="uid://bxg25jqvgdht1" path="res://assets/ui/combat/v4/bingkai_potret.png" id="t_potret"]
+[ext_resource type="Texture2D" uid="uid://bidwxno51ymns" path="res://assets/ui/combat/v4/kotak_ronde.png" id="t_ronde"]
+[ext_resource type="Texture2D" uid="uid://c6asvq6j7gqkl" path="res://assets/ui/combat/v4/slot_gear_biasa.png" id="t_slot_gear"]
+[ext_resource type="Texture2D" uid="uid://cyk6td2fppsgq" path="res://assets/ui/combat/v4/slot_pasif.png" id="t_slot_pasif"]
+[ext_resource type="Texture2D" uid="uid://cic4dm0nasxx6" path="res://assets/ui/combat/v4/timer_bg.png" id="t_timer_bg"]
+[ext_resource type="Texture2D" uid="uid://uq3avf05ykis" path="res://assets/ui/combat/v4/timer_isi.png" id="t_timer_isi"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMat_arena"]
 shader = ExtResource("2_shader")
@@ -38,16 +51,83 @@ texture_margin_top = 3.0
 texture_margin_right = 3.0
 texture_margin_bottom = 9.0
 
+[sub_resource type="StyleBoxTexture" id="Style_hp_bg"]
+texture = ExtResource("t_hp_bg")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hp_fill"]
+texture = ExtResource("t_hp_isi")
+texture_margin_left = 6.0
+texture_margin_right = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_cheatsheet_normal"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("t_mbtn")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_cheatsheet_pressed"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("t_mbtn_t")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_cheatsheet_hover"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+texture = ExtResource("t_mbtn_h")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
 [sub_resource type="StyleBoxTexture" id="Style_countdown"]
-content_margin_left = 6.0
-content_margin_top = 3.0
-content_margin_right = 6.0
-content_margin_bottom = 3.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
 texture = ExtResource("t_ronde")
 texture_margin_left = 9.0
 texture_margin_top = 9.0
 texture_margin_right = 9.0
 texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_enemy_active_slot"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+texture = ExtResource("t_slot_gear")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="Style_enemy_passive_slot"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("t_slot_pasif")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMat_player_outline"]
 shader = ExtResource("9_outline_shader")
@@ -133,6 +213,50 @@ texture_margin_left = 3.0
 texture_margin_top = 9.0
 texture_margin_right = 3.0
 texture_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_normal"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_normal")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_pressed"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_pilih")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_hover"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_hover")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hand_disabled"]
+content_margin_left = 9.0
+content_margin_top = 12.0
+content_margin_right = 9.0
+content_margin_bottom = 6.0
+texture = ExtResource("t_hand_mati")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 33.0
 
 [sub_resource type="StyleBoxTexture" id="Style_modal"]
 content_margin_left = 36.0
@@ -225,7 +349,7 @@ alignment = 1
 [node name="PlayerPanel" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=1017056867]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="PlayerHeader" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1990079472]
@@ -262,8 +386,29 @@ horizontal_alignment = 2
 [node name="PlayerHPBar" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1330452748]
 custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
+theme_override_styles/background = SubResource("Style_hp_bg")
+theme_override_styles/fill = SubResource("Style_hp_fill")
 value = 100.0
 show_percentage = false
+
+[node name="CheatSheetButtonRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel" unique_id=1377954323]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="CheatSheetButton" type="Button" parent="MainLayout/TopBar/TopMargin/TopHBox/PlayerPanel/CheatSheetButtonRow" unique_id=1489481361]
+process_mode = 2
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.72, 0.24, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 10
+theme_override_styles/normal = SubResource("Style_cheatsheet_normal")
+theme_override_styles/pressed = SubResource("Style_cheatsheet_pressed")
+theme_override_styles/hover = SubResource("Style_cheatsheet_hover")
+text = "MATCHUPS"
 
 [node name="CountdownPanel" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=495443138]
 custom_minimum_size = Vector2(174, 96)
@@ -273,36 +418,40 @@ theme_override_styles/panel = SubResource("Style_countdown")
 [node name="CountdownMargin" type="MarginContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel" unique_id=345524858]
 layout_mode = 2
 theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 0
+theme_override_constants/margin_top = 11
 theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 0
+theme_override_constants/margin_bottom = 6
 
 [node name="CountdownVBox" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin" unique_id=995196840]
 layout_mode = 2
 theme_override_constants/separation = 0
-alignment = 1
 
 [node name="RoundLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=179647645]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.58, 0.52, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "ROUND 1"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="CountdownLabel" type="Label" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=549884676]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
 theme_override_colors/font_shadow_color = Color(0.05, 0.04, 0.06, 1)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 3
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 42
-text = "5"
+theme_override_font_sizes/font_size = 28
+text = "15"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="TimerBar" type="TextureProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/CountdownPanel/CountdownMargin/CountdownVBox" unique_id=726441630]
 texture_filter = 1
+custom_minimum_size = Vector2(138, 9)
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 2
@@ -314,7 +463,7 @@ texture_progress_offset = Vector2(3, 3)
 [node name="EnemyPanel" type="VBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox" unique_id=1523573211]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
+size_flags_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="EnemyHeader" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=552452884]
@@ -342,9 +491,55 @@ horizontal_alignment = 2
 [node name="EnemyHPBar" type="ProgressBar" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=446449422]
 custom_minimum_size = Vector2(0, 27)
 layout_mode = 2
+theme_override_styles/background = SubResource("Style_hp_bg")
+theme_override_styles/fill = SubResource("Style_hp_fill")
 value = 100.0
 fill_mode = 1
 show_percentage = false
+
+[node name="EnemyGearRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel" unique_id=1457776310]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="EnemyActiveRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow" unique_id=230735164]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="PreviewActive1" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyActiveRow" unique_id=1304519005]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive2" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyActiveRow" unique_id=993101849]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="GearDivider" type="ColorRect" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow" unique_id=2068258100]
+custom_minimum_size = Vector2(2, 22)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0.45, 0.36, 0.3, 0.65)
+
+[node name="EnemyPassiveRow" type="HBoxContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow" unique_id=370439501]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="PreviewPassive1" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyPassiveRow" unique_id=1470499706]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="PreviewPassive2" type="PanelContainer" parent="MainLayout/TopBar/TopMargin/TopHBox/EnemyPanel/EnemyGearRow/EnemyPassiveRow" unique_id=1956982533]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
 
 [node name="ArenaStage" type="Control" parent="MainLayout" unique_id=1173423044]
 clip_contents = true
@@ -733,9 +928,18 @@ custom_minimum_size = Vector2(96, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Rock (Hotkey: 1)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
 text = "ROCK"
+icon = ExtResource("t_icon_rock")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
@@ -745,9 +949,18 @@ custom_minimum_size = Vector2(96, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Paper (Hotkey: 2)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
 text = "PAPER"
+icon = ExtResource("t_icon_paper")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
@@ -757,9 +970,18 @@ custom_minimum_size = Vector2(96, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Scissors (Hotkey: 3)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
 text = "SCISSORS"
+icon = ExtResource("t_icon_scissors")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
@@ -769,9 +991,18 @@ custom_minimum_size = Vector2(96, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Gun (Hotkey: 4)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
 text = "GUN"
+icon = ExtResource("t_icon_gun")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
@@ -781,9 +1012,18 @@ custom_minimum_size = Vector2(96, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Beast (Hotkey: 5)"
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.55, 0.5, 0.46, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("Style_hand_normal")
+theme_override_styles/pressed = SubResource("Style_hand_pressed")
+theme_override_styles/hover = SubResource("Style_hand_hover")
+theme_override_styles/disabled = SubResource("Style_hand_disabled")
+theme_override_styles/focus = SubResource("Style_hand_hover")
 text = "BEAST"
+icon = ExtResource("t_icon_beast")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
@@ -811,7 +1051,61 @@ text = "SCAVENGED GEAR (1X PER MATCH)"
 [node name="InventoryRow" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=22751701]
 custom_minimum_size = Vector2(0, 92)
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
+
+[node name="PreviewActive1" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow" unique_id=1510684329]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive2" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow" unique_id=1719251351]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive3" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow" unique_id=1471625994]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PreviewActive4" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/InventoryRow" unique_id=698220127]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_active_slot")
+
+[node name="PassiveStrip" type="HBoxContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection" unique_id=2085782390]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="PassivesLabel" type="Label" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=183051396]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.5, 0.46, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 10
+text = "PASSIVES:"
+vertical_alignment = 1
+
+[node name="PreviewPassive1" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=1774240304]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="PreviewPassive2" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=964594611]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
+
+[node name="PreviewPassive3" type="PanelContainer" parent="MainLayout/BottomDock/DockMargin/DockHBox/InventorySection/PassiveStrip" unique_id=261920800]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Style_enemy_passive_slot")
 
 [node name="MatchOverOverlay" type="ColorRect" parent="." unique_id=1557227527]
 visible = false

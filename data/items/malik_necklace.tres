@@ -26,4 +26,5 @@ tier = ExtResource("3_mv7ii")
 item_type = 1
 effect = SubResource("ItemEffect_1")
 max_durability = 2
+enemy_blacklisted = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

@@ -51,4 +51,7 @@ func interact(_player: Node2D, _room: Node) -> void:
 	Sfx.mainkan("pintu_keluar")
 	if GameState.node_saat_ini > 0 and GameState.node_saat_ini < GameState.peta_node.size():
 		GameState.tandai_lawan_kalah("node_%d" % GameState.node_saat_ini)
+	GameState.sedang_eksplorasi_pasca_duel = false
+	GameState.bos_ruang_sudah_kalah = false
+	GameState.node_bos_aktif = -1
 	Transisi.pindah_ke_file(target_scene)

@@ -16,6 +16,8 @@ enum ItemType { ACTIVE, PASSIVE, MAP }
 @export var upgrade_power_override: float = -1.0
 @export_range(1, 3, 1) var max_durability: int = 3
 @export var is_healing: bool = false
+## Jika dicentang, musuh AI tidak akan pernah membawa atau memakai item ini (pemain tetap bisa loot).
+@export var enemy_blacklisted: bool = false
 
 ## Runtime durability (auto-initialized from max_durability on first read).
 var current_durability: int = -1
@@ -41,6 +43,7 @@ func is_healing_item() -> bool:
 		ItemEffect.EffectType.HEAL_WITH_POISON_RISK,
 		ItemEffect.EffectType.HEAL_OR_SHIELD,
 		ItemEffect.EffectType.FORBIDDEN_INDOMIE,
+		ItemEffect.EffectType.SUSPICIOUS_POTION,
 	]
 
 

@@ -52,6 +52,9 @@ var caffeinated_deal_mult: float = 3.0
 var caffeinated_take_mult: float = 2.0
 var lawan_stun: bool = false
 var hp_awal_ronde_pemain: int = DEFAULT_MAX_HP
+var ronde_fake_hand_pemain: int = 0
+var faktor_dmg_fake_hand_pemain: float = 0.25
+var ronde_lawan_item_nonaktif: int = 0
 
 # Buff & debuff aktif dalam duel (AI lawan)
 var bonus_dmg_persen_lawan: float = 0.0
@@ -67,6 +70,8 @@ var caffeinated_lawan_deal_mult: float = 3.0
 var caffeinated_lawan_take_mult: float = 2.0
 var pemain_stun: bool = false
 var hp_awal_ronde_lawan: int = DEFAULT_MAX_HP
+var ronde_fake_hand_lawan: int = 0
+var faktor_dmg_fake_hand_lawan: float = 0.25
 
 # Prediksi AI: riwayat pilihan & hasil pemain, dipakai untuk menebak langkah berikutnya.
 var riwayat_pilihan_pemain: Array[int] = []
@@ -90,6 +95,25 @@ var crown_streak: int = 0
 var crown_bonus_per_win: int = 1
 var crown_loss_mult: float = 2.0
 var pasif_time_machine_siap: bool = false
+var pasif_bloodstained_knife: bool = false
+var bloodstained_bonus_per_hit: float = 0.15
+var bloodstained_max_stacks: int = 4
+var bloodstained_stacks: int = 0
+var pasif_electric_chair_siap: bool = false
+var electric_chair_aktif: bool = false
+var electric_chair_stat_mult: float = 0.50
+var pasif_tpab_vinyl: bool = false
+var tpab_threshold: int = 20
+var tpab_resist_per_hit: float = 0.15
+var tpab_resist_max: float = 0.75
+var tpab_resist_accum: float = 0.0
+var pasif_lightning_bottle_siap: bool = false
+var pasif_ads_trophy: bool = false
+var ads_trophy_cd_max: int = 3
+var ads_trophy_cooldown: int = 0
+var pasif_sigma_mask: bool = false
+var sigma_mask_cd_max: int = 3
+var sigma_mask_cooldown: int = 0
 
 # Status efek pasif AI lawan selama duel
 var pasif_greed_egg_lawan: bool = false
@@ -108,6 +132,19 @@ var crown_streak_lawan: int = 0
 var crown_bonus_per_win_lawan: int = 1
 var crown_loss_mult_lawan: float = 2.0
 var pasif_time_machine_lawan_siap: bool = false
+var pasif_bloodstained_knife_lawan: bool = false
+var bloodstained_bonus_lawan: float = 0.15
+var bloodstained_max_stacks_lawan: int = 4
+var bloodstained_stacks_lawan: int = 0
+var pasif_electric_chair_lawan_siap: bool = false
+var electric_chair_lawan_aktif: bool = false
+var electric_chair_stat_mult_lawan: float = 0.50
+var pasif_tpab_vinyl_lawan: bool = false
+var tpab_threshold_lawan: int = 20
+var tpab_resist_per_hit_lawan: float = 0.15
+var tpab_resist_max_lawan: float = 0.75
+var tpab_resist_accum_lawan: float = 0.0
+var pasif_lightning_bottle_lawan_siap: bool = false
 
 var pemain_menang: bool = false
 var fase: Fase = Fase.INTRO
@@ -147,6 +184,9 @@ func reset_pertandingan(hp_maks: int = DEFAULT_MAX_HP, damage_dasar: int = BASE_
 	caffeinated_take_mult = 2.0
 	lawan_stun = false
 	hp_awal_ronde_pemain = hp_pemain
+	ronde_fake_hand_pemain = 0
+	faktor_dmg_fake_hand_pemain = 0.25
+	ronde_lawan_item_nonaktif = 0
 
 	bonus_dmg_persen_lawan = 0.0
 	damage_ganda_lawan_aktif = false
@@ -161,6 +201,8 @@ func reset_pertandingan(hp_maks: int = DEFAULT_MAX_HP, damage_dasar: int = BASE_
 	caffeinated_lawan_take_mult = 2.0
 	pemain_stun = false
 	hp_awal_ronde_lawan = hp_lawan
+	ronde_fake_hand_lawan = 0
+	faktor_dmg_fake_hand_lawan = 0.25
 
 	_reset_status_pasif()
 	_reset_status_pasif_lawan()
@@ -185,6 +227,25 @@ func _reset_status_pasif() -> void:
 	crown_bonus_per_win = 1
 	crown_loss_mult = 2.0
 	pasif_time_machine_siap = false
+	pasif_bloodstained_knife = false
+	bloodstained_bonus_per_hit = 0.15
+	bloodstained_max_stacks = 4
+	bloodstained_stacks = 0
+	pasif_electric_chair_siap = false
+	electric_chair_aktif = false
+	electric_chair_stat_mult = 0.50
+	pasif_tpab_vinyl = false
+	tpab_threshold = 20
+	tpab_resist_per_hit = 0.15
+	tpab_resist_max = 0.75
+	tpab_resist_accum = 0.0
+	pasif_lightning_bottle_siap = false
+	pasif_ads_trophy = false
+	ads_trophy_cd_max = 3
+	ads_trophy_cooldown = 0
+	pasif_sigma_mask = false
+	sigma_mask_cd_max = 3
+	sigma_mask_cooldown = 0
 
 
 func _reset_status_pasif_lawan() -> void:
@@ -204,6 +265,19 @@ func _reset_status_pasif_lawan() -> void:
 	crown_bonus_per_win_lawan = 1
 	crown_loss_mult_lawan = 2.0
 	pasif_time_machine_lawan_siap = false
+	pasif_bloodstained_knife_lawan = false
+	bloodstained_bonus_lawan = 0.15
+	bloodstained_max_stacks_lawan = 4
+	bloodstained_stacks_lawan = 0
+	pasif_electric_chair_lawan_siap = false
+	electric_chair_lawan_aktif = false
+	electric_chair_stat_mult_lawan = 0.50
+	pasif_tpab_vinyl_lawan = false
+	tpab_threshold_lawan = 20
+	tpab_resist_per_hit_lawan = 0.15
+	tpab_resist_max_lawan = 0.75
+	tpab_resist_accum_lawan = 0.0
+	pasif_lightning_bottle_lawan_siap = false
 
 
 ## Mendaftarkan semua item Passive pemain untuk duel ini.
@@ -238,6 +312,25 @@ func pasang_daftar_pasif(daftar_pasif: Array[ItemData], punya_kalung_malik: bool
 				crown_loss_mult = ef.secondary_value if ef.secondary_value > 1.0 else 2.0
 			ItemEffect.EffectType.TIME_MACHINE_REVIVE:
 				pasif_time_machine_siap = true
+			ItemEffect.EffectType.CONSECUTIVE_HIT_BONUS:
+				pasif_bloodstained_knife = true
+				bloodstained_bonus_per_hit = ef.value if ef.value > 0.0 else 0.15
+				bloodstained_max_stacks = maxi(1, int(round(ef.secondary_value))) if ef.secondary_value > 0.0 else 4
+			ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE:
+				pasif_electric_chair_siap = true
+				electric_chair_stat_mult = ef.value if ef.value > 0.0 else 0.50
+			ItemEffect.EffectType.BURST_RESIST_VINYL:
+				pasif_tpab_vinyl = true
+				tpab_resist_per_hit = ef.value if ef.value > 0.0 else 0.15
+				tpab_threshold = maxi(1, int(round(ef.secondary_value))) if ef.secondary_value > 0.0 else 20
+			ItemEffect.EffectType.FIRST_HIT_GUARANTEED:
+				pasif_lightning_bottle_siap = true
+			ItemEffect.EffectType.INTERCEPT_ENEMY_ITEM:
+				pasif_ads_trophy = true
+				ads_trophy_cd_max = maxi(1, ef.cooldown_rounds) if ef.cooldown_rounds > 0 else 3
+			ItemEffect.EffectType.BLOCK_REVEAL_MASK:
+				pasif_sigma_mask = true
+				sigma_mask_cd_max = maxi(1, ef.cooldown_rounds) if ef.cooldown_rounds > 0 else 3
 
 
 ## Mendaftarkan 1-3 item Passive AI lawan untuk duel ini.
@@ -270,6 +363,19 @@ func pasang_daftar_pasif_lawan(daftar_pasif: Array[ItemData]) -> void:
 				crown_loss_mult_lawan = ef.secondary_value if ef.secondary_value > 1.0 else 2.0
 			ItemEffect.EffectType.TIME_MACHINE_REVIVE:
 				pasif_time_machine_lawan_siap = true
+			ItemEffect.EffectType.CONSECUTIVE_HIT_BONUS:
+				pasif_bloodstained_knife_lawan = true
+				bloodstained_bonus_lawan = ef.value if ef.value > 0.0 else 0.15
+				bloodstained_max_stacks_lawan = maxi(1, int(round(ef.secondary_value))) if ef.secondary_value > 0.0 else 4
+			ItemEffect.EffectType.ELECTRIC_CHAIR_REVIVE:
+				pasif_electric_chair_lawan_siap = true
+				electric_chair_stat_mult_lawan = ef.value if ef.value > 0.0 else 0.50
+			ItemEffect.EffectType.BURST_RESIST_VINYL:
+				pasif_tpab_vinyl_lawan = true
+				tpab_resist_per_hit_lawan = ef.value if ef.value > 0.0 else 0.15
+				tpab_threshold_lawan = maxi(1, int(round(ef.secondary_value))) if ef.secondary_value > 0.0 else 20
+			ItemEffect.EffectType.FIRST_HIT_GUARANTEED:
+				pasif_lightning_bottle_lawan_siap = true
 
 
 func mulai_ronde_baru() -> void:
@@ -322,6 +428,7 @@ func proses_awal_ronde() -> Dictionary:
 		"sakit_perut_dmg": 0,
 		"ordal_peek": false,
 		"ordal_lawan_peek": false,
+		"sigma_blocked_peek": false,
 		"revived_by": "",
 		"lawan_revived_by": "",
 	}
@@ -353,9 +460,21 @@ func proses_awal_ronde() -> Dictionary:
 		info["ordal_peek"] = true
 
 	if pasif_ordal_interval_lawan > 0 and ((nomor_ronde - 1) % pasif_ordal_interval_lawan == 0):
-		info["ordal_lawan_peek"] = true
+		if pasif_sigma_mask and sigma_mask_cooldown <= 0:
+			sigma_mask_cooldown = sigma_mask_cd_max
+			info["sigma_blocked_peek"] = true
+		else:
+			info["ordal_lawan_peek"] = true
 
 	return info
+
+
+## Mengecek apakah ADS/APS Trophy System pemain aktif dan siap mencegat item aktif lawan.
+func coba_intercept_item_lawan() -> bool:
+	if pasif_ads_trophy and ads_trophy_cooldown <= 0:
+		ads_trophy_cooldown = ads_trophy_cd_max
+		return true
+	return false
 
 
 ## Kompatibilitas lama untuk kode yang memanggil proses_bleed_awal_ronde().
@@ -523,6 +642,41 @@ func terapkan_efek_aktif_lawan(ef: ItemEffect) -> Dictionary:
 						"ok": true, "warna": "amber",
 						"status_text": TranslationServer.translate("ENEMY DICE [6]: ENEMY LOCKED (%s)!") % TranslationServer.translate(pilihan_ke_nama(acak)),
 					}
+
+		ItemEffect.EffectType.FAKE_HAND:
+			ronde_fake_hand_lawan = maxi(1, ef.duration_rounds)
+			faktor_dmg_fake_hand_lawan = clampf(ef.value if ef.value > 0.0 else 0.25, 0.05, 1.0)
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY FAKE HAND! IMMUNE TO ATTACKS (%d%% DMG)") % int(round(faktor_dmg_fake_hand_lawan * 100.0)),
+				"warna": "amber",
+				"tint_lengan_lawan": Color(0.85, 0.92, 1.25, 1.0),
+			}
+
+		ItemEffect.EffectType.SUSPICIOUS_POTION:
+			var rasio_pot: float = ef.value if ef.value > 0.0 else 0.50
+			var peluang_heal: float = clampf(ef.chance, 0.0, 1.0)
+			var jumlah_hp: int = maxi(1, int(round(float(max_hp_lawan) * rasio_pot)))
+			if randf() < peluang_heal:
+				hp_lawan = mini(max_hp_lawan, hp_lawan + jumlah_hp)
+				return {
+					"ok": true,
+					"status_text": TranslationServer.translate("ENEMY SUSPICIOUS POTION! +%d HP") % jumlah_hp,
+					"warna": "amber",
+					"update_hp": true,
+				}
+			hp_lawan = maxi(0, hp_lawan - jumlah_hp)
+			var enemy_revived_by: String = ""
+			if hp_lawan <= 0:
+				enemy_revived_by = _cek_revive_pasif_lawan()
+			return {
+				"ok": true,
+				"status_text": TranslationServer.translate("ENEMY SUSPICIOUS POTION BACKFIRED! -%d HP") % jumlah_hp,
+				"warna": "heal",
+				"update_hp": true,
+				"self_hit": true,
+				"enemy_revived_by": enemy_revived_by,
+			}
 
 	return {"ok": false}
 
@@ -717,6 +871,58 @@ func terapkan_efek_aktif(ef: ItemEffect, hasil_dadu_paksa: int = -1) -> Dictiona
 		ItemEffect.EffectType.UNSTABLE_DICE:
 			return _proses_dadu_tidak_stabil(ef, hasil_dadu_paksa)
 
+		ItemEffect.EffectType.FAKE_HAND:
+			ronde_fake_hand_pemain = maxi(1, ef.duration_rounds)
+			faktor_dmg_fake_hand_pemain = clampf(ef.value if ef.value > 0.0 else 0.25, 0.05, 1.0)
+			return {
+				"ok": true,
+				"label_text": "IMMUNE!",
+				"status_text": TranslationServer.translate("FAKE HAND! IMMUNE TO ATTACKS, DEAL %d%% DMG THIS ROUND") % int(round(faktor_dmg_fake_hand_pemain * 100.0)),
+				"warna": "amber",
+				"tint_lengan": Color(0.85, 0.92, 1.25, 1.0),
+			}
+
+		ItemEffect.EffectType.SUSPICIOUS_POTION:
+			var rasio_pot: float = ef.value if ef.value > 0.0 else 0.50
+			var peluang_heal: float = clampf(ef.chance, 0.0, 1.0)
+			var jumlah_hp: int = maxi(1, int(round(float(max_hp) * rasio_pot)))
+			if randf() < peluang_heal:
+				hp_pemain = mini(max_hp, hp_pemain + jumlah_hp)
+				return {
+					"ok": true,
+					"label_text": "+%d HP" % jumlah_hp,
+					"status_text": TranslationServer.translate("SUSPICIOUS POTION! HEALED +%d HP") % jumlah_hp,
+					"warna": "heal",
+					"update_hp": true,
+				}
+			hp_pemain = maxi(0, hp_pemain - jumlah_hp)
+			var revived_by_pot: String = ""
+			if hp_pemain <= 0:
+				revived_by_pot = _cek_revive_pasif()
+			return {
+				"ok": true,
+				"label_text": "-%d HP!" % jumlah_hp,
+				"status_text": TranslationServer.translate("SUSPICIOUS POTION BACKFIRED! -%d HP") % jumlah_hp,
+				"warna": "darah",
+				"update_hp": true,
+				"self_hit": true,
+				"revived_by": revived_by_pot,
+			}
+
+		ItemEffect.EffectType.DISABLE_ENEMY_ITEM:
+			ronde_lawan_item_nonaktif = maxi(1, ef.duration_rounds)
+			# Juga batalkan buff ronde-ini lawan jika lawan baru memakai item di awal ronde
+			damage_ganda_lawan_aktif = false
+			peluang_crit_ronde_lawan = 0.0
+			pemain_stun = false
+			ronde_fake_hand_lawan = 0
+			return {
+				"ok": true,
+				"label_text": "DISABLED!",
+				"status_text": TranslationServer.translate("PARADOXICAL EXISTENCE! ENEMY ITEMS DISABLED"),
+				"warna": "amber",
+			}
+
 	return {"ok": false}
 
 
@@ -780,7 +986,18 @@ func hitung_hasil_ronde() -> Dictionary:
 		hasil_dict = _selesaikan_kekalahan_pemain("stunned", "STUNNED! -%d HP", 14.0, proc_pasif, proc_pasif_lawan)
 	elif pilihan_pemain == -1:
 		hasil_dict = _selesaikan_kekalahan_pemain("timeout", "TOO SLOW! -%d HP", 10.0, proc_pasif, proc_pasif_lawan)
+	elif pasif_lightning_bottle_siap and not pasif_lightning_bottle_lawan_siap:
+		pasif_lightning_bottle_siap = false
+		proc_pasif.append("lightning_bottle")
+		hasil_dict = _selesaikan_kemenangan_pemain(proc_pasif, proc_pasif_lawan, false)
+	elif pasif_lightning_bottle_lawan_siap and not pasif_lightning_bottle_siap:
+		pasif_lightning_bottle_lawan_siap = false
+		proc_pasif_lawan.append("lightning_bottle")
+		hasil_dict = _selesaikan_kekalahan_pemain("kalah", "LIGHTNING STRIKE! -%d HP", 12.0, proc_pasif, proc_pasif_lawan)
 	elif pilihan_pemain == pilihan_lawan:
+		if pasif_lightning_bottle_siap and pasif_lightning_bottle_lawan_siap:
+			pasif_lightning_bottle_siap = false
+			pasif_lightning_bottle_lawan_siap = false
 		_kurangi_durasi_akhir_ronde()
 		hasil_dict = {
 			"hasil": "seri",
@@ -823,10 +1040,32 @@ func _selesaikan_multi_pilihan() -> void:
 
 
 func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], proc_pasif_lawan: Array[String], dari_stun: bool) -> Dictionary:
+	# Fake Hand (AI lawan): kebal terhadap serangan masuk ronde ini
+	if ronde_fake_hand_lawan > 0:
+		_kurangi_durasi_akhir_ronde()
+		return {
+			"hasil": "menang",
+			"teks_key": "ENEMY FAKE HAND! IMMUNE TO ATTACK",
+			"damage": 0,
+			"kena_pemain": false,
+			"guncang": 5.0,
+			"warna": "amber",
+			"crit": false,
+			"bleed": false,
+			"passive_procs": proc_pasif,
+			"enemy_passive_procs": proc_pasif_lawan,
+			"revived_by": "",
+			"enemy_revived_by": "",
+			"reflected_dmg": 0,
+			"enemy_reflected_dmg": 0,
+		}
+
 	var dmg_float: float = float(base_damage)
 
 	if ronde_kurang_dmg_pemain > 0:
 		dmg_float *= faktor_dmg_pemain
+	if ronde_fake_hand_pemain > 0:
+		dmg_float *= faktor_dmg_fake_hand_pemain
 
 	if pasif_hollow_crown:
 		crown_streak += 1
@@ -838,6 +1077,14 @@ func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], proc_pasif_lawan: 
 		total_bonus_persen += float(geo_dash_stacks) * geo_dash_bonus_per_fail
 		geo_dash_stacks = 0
 		proc_pasif.append("geo_dash")
+	if pasif_bloodstained_knife:
+		if bloodstained_stacks > 0:
+			total_bonus_persen += float(bloodstained_stacks) * bloodstained_bonus_per_hit
+			proc_pasif.append("bloodstained_knife")
+		bloodstained_stacks = mini(bloodstained_max_stacks, bloodstained_stacks + 1)
+	if electric_chair_aktif:
+		total_bonus_persen += electric_chair_stat_mult
+		proc_pasif.append("electric_chair")
 
 	dmg_float *= (1.0 + total_bonus_persen)
 
@@ -858,13 +1105,26 @@ func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], proc_pasif_lawan: 
 	if pasif_geo_dash_lawan:
 		geo_dash_stacks_lawan += 1
 		proc_pasif_lawan.append("geo_dash")
+	if pasif_bloodstained_knife_lawan:
+		bloodstained_stacks_lawan = 0
+	if electric_chair_lawan_aktif:
+		dmg_float *= maxf(0.1, 1.0 - electric_chair_stat_mult_lawan)
+		proc_pasif_lawan.append("electric_chair")
 
-	var total_crit: float = clampf(peluang_crit_ronde + peluang_crit_pertarungan, 0.0, 1.0)
+	var total_crit: float = clampf(peluang_crit_ronde + peluang_crit_pertarungan + (electric_chair_stat_mult if electric_chair_aktif else 0.0), 0.0, 1.0)
 	var kena_crit: bool = total_crit > 0.0 and randf() < total_crit
 	if kena_crit:
 		dmg_float *= pengali_crit
 
 	var dmg_total: int = maxi(1, int(round(dmg_float)))
+	if pasif_tpab_vinyl_lawan:
+		if dmg_total >= tpab_threshold_lawan and tpab_resist_accum_lawan > 0.0:
+			dmg_total = maxi(1, int(round(float(dmg_total) * (1.0 - tpab_resist_accum_lawan))))
+			tpab_resist_accum_lawan = 0.0
+			proc_pasif_lawan.append("tpab_vinyl")
+		elif dmg_total < tpab_threshold_lawan:
+			tpab_resist_accum_lawan = minf(tpab_resist_max_lawan, tpab_resist_accum_lawan + tpab_resist_per_hit_lawan)
+			proc_pasif_lawan.append("tpab_vinyl")
 	var diserap_lawan: int = mini(shield_lawan, dmg_total)
 	shield_lawan -= diserap_lawan
 	var dmg_hp_lawan: int = dmg_total - diserap_lawan
@@ -948,6 +1208,25 @@ func _selesaikan_kemenangan_pemain(proc_pasif: Array[String], proc_pasif_lawan: 
 
 
 func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncang: float, proc_pasif: Array[String], proc_pasif_lawan: Array[String]) -> Dictionary:
+	# Fake Hand (pemain): kebal terhadap serangan masuk ronde ini (prioritas sebelum Malik's Necklace)
+	if ronde_fake_hand_pemain > 0:
+		_kurangi_durasi_akhir_ronde()
+		return {
+			"hasil": hasil_tipe,
+			"teks_key": "FAKE HAND! IMMUNE TO ATTACK",
+			"damage": 0,
+			"kena_pemain": false,
+			"guncang": 5.0,
+			"warna": "amber",
+			"passive_procs": proc_pasif,
+			"enemy_passive_procs": proc_pasif_lawan,
+			"revived_by": "",
+			"enemy_revived_by": "",
+			"reflected_dmg": 0,
+			"enemy_reflected_dmg": 0,
+			"shield_absorbed": 0,
+		}
+
 	# Malik's Necklace (pemain): kekalahan pertama berubah menjadi seri
 	if pasif_malik_siap:
 		pasif_malik_siap = false
@@ -997,6 +1276,8 @@ func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncan
 		dmg_float *= caffeinated_lawan_deal_mult
 	if ronde_kurang_dmg_lawan > 0:
 		dmg_float *= faktor_dmg_lawan
+	if ronde_fake_hand_lawan > 0:
+		dmg_float *= faktor_dmg_fake_hand_lawan
 	if caffeinated_aktif:
 		dmg_float *= caffeinated_take_mult
 	if pasif_greed_egg_lawan:
@@ -1012,8 +1293,16 @@ func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncan
 		dmg_float *= (1.0 + float(geo_dash_stacks_lawan) * geo_dash_bonus_lawan)
 		geo_dash_stacks_lawan = 0
 		proc_pasif_lawan.append("geo_dash")
+	if pasif_bloodstained_knife_lawan:
+		if bloodstained_stacks_lawan > 0:
+			dmg_float *= (1.0 + float(bloodstained_stacks_lawan) * bloodstained_bonus_lawan)
+			proc_pasif_lawan.append("bloodstained_knife")
+		bloodstained_stacks_lawan = mini(bloodstained_max_stacks_lawan, bloodstained_stacks_lawan + 1)
+	if electric_chair_lawan_aktif:
+		dmg_float *= (1.0 + electric_chair_stat_mult_lawan)
+		proc_pasif_lawan.append("electric_chair")
 
-	var total_crit_lawan: float = clampf(peluang_crit_ronde_lawan + peluang_crit_pertarungan_lawan, 0.0, 1.0)
+	var total_crit_lawan: float = clampf(peluang_crit_ronde_lawan + peluang_crit_pertarungan_lawan + (electric_chair_stat_mult_lawan if electric_chair_lawan_aktif else 0.0), 0.0, 1.0)
 	if total_crit_lawan > 0.0 and randf() < total_crit_lawan:
 		dmg_float *= pengali_crit
 
@@ -1024,8 +1313,21 @@ func _selesaikan_kekalahan_pemain(hasil_tipe: String, teks_dasar: String, guncan
 	if pasif_geo_dash:
 		geo_dash_stacks += 1
 		proc_pasif.append("geo_dash")
+	if pasif_bloodstained_knife:
+		bloodstained_stacks = 0
+	if electric_chair_aktif:
+		dmg_float *= maxf(0.1, 1.0 - electric_chair_stat_mult)
+		proc_pasif.append("electric_chair")
 
 	var dmg_total: int = maxi(1, int(round(dmg_float)))
+	if pasif_tpab_vinyl:
+		if dmg_total >= tpab_threshold and tpab_resist_accum > 0.0:
+			dmg_total = maxi(1, int(round(float(dmg_total) * (1.0 - tpab_resist_accum))))
+			tpab_resist_accum = 0.0
+			proc_pasif.append("tpab_vinyl")
+		elif dmg_total < tpab_threshold:
+			tpab_resist_accum = minf(tpab_resist_max, tpab_resist_accum + tpab_resist_per_hit)
+			proc_pasif.append("tpab_vinyl")
 	var info_serap: Dictionary = _terapkan_damage_ke_pemain(dmg_total)
 	var dmg_hp_masuk: int = int(info_serap["hp_damage"])
 	var reflected: int = 0
@@ -1091,6 +1393,12 @@ func _cek_revive_pasif() -> String:
 		pasif_time_machine_siap = false
 		hp_pemain = maxi(1, hp_awal_ronde_pemain)
 		return "time_machine"
+	if pasif_electric_chair_siap:
+		pasif_electric_chair_siap = false
+		electric_chair_aktif = true
+		max_hp = maxi(MIN_MAX_HP, int(round(float(max_hp) * (1.0 + electric_chair_stat_mult))))
+		hp_pemain = 1
+		return "electric_chair"
 	return ""
 
 
@@ -1103,6 +1411,12 @@ func _cek_revive_pasif_lawan() -> String:
 		pasif_time_machine_lawan_siap = false
 		hp_lawan = maxi(1, hp_awal_ronde_lawan)
 		return "time_machine"
+	if pasif_electric_chair_lawan_siap:
+		pasif_electric_chair_lawan_siap = false
+		electric_chair_lawan_aktif = true
+		max_hp_lawan = maxi(MIN_MAX_HP, int(round(float(max_hp_lawan) * (1.0 + electric_chair_stat_mult_lawan))))
+		hp_lawan = 1
+		return "electric_chair"
 	return ""
 
 
@@ -1115,6 +1429,20 @@ func _kurangi_durasi_akhir_ronde() -> void:
 		ronde_kurang_dmg_pemain -= 1
 		if ronde_kurang_dmg_pemain == 0:
 			faktor_dmg_pemain = 1.0
+	if ronde_fake_hand_pemain > 0:
+		ronde_fake_hand_pemain -= 1
+		if ronde_fake_hand_pemain == 0:
+			faktor_dmg_fake_hand_pemain = 0.25
+	if ronde_fake_hand_lawan > 0:
+		ronde_fake_hand_lawan -= 1
+		if ronde_fake_hand_lawan == 0:
+			faktor_dmg_fake_hand_lawan = 0.25
+	if ronde_lawan_item_nonaktif > 0:
+		ronde_lawan_item_nonaktif -= 1
+	if ads_trophy_cooldown > 0:
+		ads_trophy_cooldown -= 1
+	if sigma_mask_cooldown > 0:
+		sigma_mask_cooldown -= 1
 
 
 ## Mencatat pilihan & hasil pemain ronde ini untuk prediksi AI ronde berikutnya.
@@ -1130,7 +1458,8 @@ func _catat_riwayat_pemain(hasil_dict: Dictionary) -> void:
 
 ## Memilih langkah lawan: meniru kebiasaan pemain (win-stay / lose-shift), dengan sedikit peluang asal pilih.
 func _pilih_lawan_pintar() -> int:
-	if riwayat_pilihan_pemain.is_empty() or randf() < peluang_ai_meleset:
+	var peluang_meleset: float = peluang_ai_meleset + (0.20 if pasif_sigma_mask else 0.0)
+	if riwayat_pilihan_pemain.is_empty() or randf() < peluang_meleset:
 		return randi() % JUMLAH_PILIHAN
 	var prediksi: int = _prediksi_pilihan_pemain()
 	var pengalah: Array = _siapa_mengalahkan(prediksi)

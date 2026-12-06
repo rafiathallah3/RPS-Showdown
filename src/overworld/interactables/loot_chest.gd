@@ -4,8 +4,14 @@ extends Interactable
 
 const SCENE_WORLD_ITEM: PackedScene = preload("res://src/overworld/interactables/world_item.tscn")
 
+const DEFAULT_LOOT_TABLE: ItemPoolConfig = preload("res://data/config/chest_loot_normal.tres")
+const DEFAULT_LATE_LOOT_TABLE: ItemPoolConfig = preload("res://data/config/chest_loot_normal_late.tres")
+
 @export var chest_id: String = "chest_1"
+@export var randomize_position: bool = true
 @export var use_random_rarity_loot: bool = true
+@export var loot_table: ItemPoolConfig = DEFAULT_LOOT_TABLE
+@export var late_loot_table: ItemPoolConfig = DEFAULT_LATE_LOOT_TABLE
 @export var drop_count_min: int = 2
 @export var drop_count_max: int = 3
 @export var loot: Array[ItemData] = []
@@ -132,7 +138,10 @@ func interact(_player: Node2D, room: Node) -> void:
 			jumlah_acak += 1
 			if room != null and room.has_method("tampilkan_toast"):
 				room.tampilkan_toast(tr("Golden Goose Egg! +1 Bonus Loot!"))
-		daftar_loot = GameState.gulung_loot_rarity(jumlah_acak)
+		var tabel_aktif: ItemPoolConfig = loot_table
+		if GameState.sudah_kalahkan_miniboss() and loot_table == DEFAULT_LOOT_TABLE and late_loot_table != null:
+			tabel_aktif = late_loot_table
+		daftar_loot = GameState.gulung_loot_dengan_config(jumlah_acak, tabel_aktif)
 		GameState.atur_loot_peti(_kunci_lengkap, daftar_loot)
 	else:
 		daftar_loot = loot

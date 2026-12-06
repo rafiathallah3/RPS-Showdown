@@ -22,4 +22,5 @@ icon = ExtResource("1_naf5b")
 tier = ExtResource("3_yfspb")
 item_type = 1
 effect = SubResource("ItemEffect_1")
+enemy_blacklisted = true
 metadata/_custom_type_script = "uid://dcgeyxqm7n14s"

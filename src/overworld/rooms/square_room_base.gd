@@ -12,6 +12,7 @@ extends Node2D
 @export var ambient_darkness: Color = Color(0.14, 0.13, 0.16, 1.0)
 @export var player_light_energy: float = 1.18
 @export var player_light_scale: float = 1.85
+@export var randomize_chest_positions: bool = true
 
 var _target_aktif: Interactable = null
 var _lore_terbuka: bool = false
@@ -65,6 +66,10 @@ func _ready() -> void:
 	_overlay_lore.visible = false
 	_sesuaikan_kamera_ke_ruang()
 	get_viewport().size_changed.connect(_sesuaikan_kamera_ke_ruang)
+	if randomize_chest_positions:
+		_acak_posisi_semua_peti()
+	if GameState.sedang_eksplorasi_pasca_duel and not GameState.bos_ruang_sudah_kalah:
+		tampilkan_toast(tr("VICTORY! EXPLORE AND REACH THE EXIT."))
 
 
 func _exit_tree() -> void:
@@ -75,6 +80,93 @@ func _exit_tree() -> void:
 
 func boleh_buka_inventory() -> bool:
 	return not _lore_terbuka
+
+
+## Area terlarang untuk penempatan peti acak (bisa di-override subclass seperti RoomBoss).
+func ambil_area_terlarang_peti() -> Array[Rect2]:
+	var daftar: Array[Rect2] = []
+	if PERABOT_PADAT.has(room_id):
+		for r in PERABOT_PADAT[room_id]:
+			daftar.append(Rect2(float(r[0]), float(r[1]), float(r[2]), float(r[3])))
+	return daftar
+
+
+## Menempatkan semua LootChest di ruangan ke posisi lantai aman secara acak tiap kali masuk ruangan.
+func _acak_posisi_semua_peti() -> void:
+	var wadah := get_node_or_null("Interactables")
+	if wadah == null:
+		return
+	var daftar_peti: Array[Node2D] = []
+	var titik_hindar: Array[Vector2] = []
+	if _pemain != null:
+		titik_hindar.append(_pemain.position)
+	for anak in wadah.get_children():
+		if anak is LootChest and bool(anak.randomize_position):
+			daftar_peti.append(anak)
+		elif anak is Node2D:
+			titik_hindar.append(anak.position)
+	if daftar_peti.is_empty():
+		return
+
+	var area_terlarang: Array[Rect2] = ambil_area_terlarang_peti()
+	var posisi_terpakai: Array[Vector2] = []
+	for peti in daftar_peti:
+		var pos_baru: Vector2 = _cari_posisi_peti_aman(area_terlarang, titik_hindar, posisi_terpakai)
+		peti.position = pos_baru.round()
+		posisi_terpakai.append(peti.position)
+
+
+func _cari_posisi_peti_aman(
+	area_terlarang: Array[Rect2],
+	titik_hindar: Array[Vector2],
+	posisi_terpakai: Array[Vector2]
+) -> Vector2:
+	const MARGIN_DINDING: float = 64.0
+	const BATAS_BAWAH: float = 388.0
+	const PADDING_PERABOT: float = 24.0
+	const JARAK_HINDAR_MIN: float = 68.0
+	const JARAK_PETI_MIN: float = 72.0
+
+	var kandidat_terbaik := Vector2(240.0, 240.0)
+	var skor_terbaik: float = -1.0
+
+	for _coba in range(80):
+		var p := Vector2(
+			randf_range(MARGIN_DINDING, UKURAN_RUANG - MARGIN_DINDING),
+			randf_range(MARGIN_DINDING, BATAS_BAWAH)
+		)
+		var kena_perabot: bool = false
+		for rect: Rect2 in area_terlarang:
+			if rect.grow(PADDING_PERABOT).has_point(p):
+				kena_perabot = true
+				break
+		if kena_perabot:
+			continue
+
+		var jarak_min: float = INF
+		for t: Vector2 in titik_hindar:
+			jarak_min = minf(jarak_min, p.distance_to(t))
+		for t2: Vector2 in posisi_terpakai:
+			jarak_min = minf(jarak_min, p.distance_to(t2))
+
+		if jarak_min > skor_terbaik:
+			skor_terbaik = jarak_min
+			kandidat_terbaik = p
+
+		var aman_semua: bool = true
+		for t: Vector2 in titik_hindar:
+			if p.distance_to(t) < JARAK_HINDAR_MIN:
+				aman_semua = false
+				break
+		if aman_semua:
+			for t2: Vector2 in posisi_terpakai:
+				if p.distance_to(t2) < JARAK_PETI_MIN:
+					aman_semua = false
+					break
+		if aman_semua:
+			return p
+
+	return kandidat_terbaik
 
 
 func _sesuaikan_kamera_ke_ruang() -> void:

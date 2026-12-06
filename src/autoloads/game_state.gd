@@ -69,6 +69,11 @@ var item_terambil: Dictionary = {}
 var lore_terbaca: Dictionary = {}
 
 var karakter_lawan_aktif: String = ""   # id karakter rival yang sedang dilawan ("" = lawan biasa)
+var tipe_lawan_aktif: String = "normal"  # "normal" | "miniboss" | "final_boss" | "malik"
+var sedang_eksplorasi_pasca_duel: bool = false
+var bos_ruang_sudah_kalah: bool = false
+## Jumlah mini-boss yang sudah dikalahkan pada run ini (memicu peningkatan rarity pool normal).
+var miniboss_terkalahkan: int = 0
 
 # ---------- Status satu run ----------
 ## true setelah pemain memilih karakter di awal run. Selama run karakter tidak bisa diganti.
@@ -162,6 +167,7 @@ func mulai_run(id_karakter: String) -> void:
 	run_aktif = true
 	run_tanpa_luka = true
 	hp_pemain_run = -1
+	miniboss_terkalahkan = 0
 	karakter_berganti.emit(id_karakter)
 	peta_node.clear()          # peta dibuat ulang: miniboss tergantung karakter yang dipilih
 	buat_peta()
@@ -221,6 +227,10 @@ func apakah_lawan_kalah(id_lawan: String) -> bool:
 	return daftar_lawan_kalah.get(id_lawan, false)
 
 
+func sudah_kalahkan_miniboss() -> bool:
+	return miniboss_terkalahkan > 0
+
+
 func keluar_ke_menu() -> void:
 	reset_semua_data()
 	Transisi.pindah_ke_file(SCENE_MENU)
@@ -231,22 +241,39 @@ func kembali_ke_dunia(menang: bool) -> void:
 	if id_lawan_aktif == ID_DUEL_MALIK:
 		if menang:
 			buka_karakter("malik")
+		tipe_lawan_aktif = "normal"
 		_ke_layar_akhir("hasil")
 		return
-	# Deus dikalahkan = game tamat
+	# Cek apakah lawan yang dikalahkan adalah boss / miniboss
 	var bos_dikalahkan: String = ""
 	if menang and node_bos_aktif >= 0 and id_lawan_aktif == "node_%d" % node_bos_aktif:
 		bos_dikalahkan = bos_aktif()
-	if menang and id_lawan_aktif != "":
-		tandai_lawan_kalah(id_lawan_aktif)
-	else:
+	var dari_node_duel: bool = menang and id_lawan_aktif != ""
+	if not menang:
 		ada_posisi_tersimpan = false
 	# karakter rival TIDAK terbuka karena dikalahkan (lihat "syarat" di DATA_KARAKTER)
 	karakter_lawan_aktif = ""
 	id_lawan_aktif = ""
 	nama_lawan_aktif = ""
+	tipe_lawan_aktif = "normal"
+	# Deus dikalahkan = game tamat
 	if bos_dikalahkan != "" and not DATA_BOS[bos_dikalahkan]["mini"]:
+		tandai_lawan_kalah("node_%d" % node_bos_aktif)
 		tamatkan_run()
+		return
+	# Mini-boss dikalahkan -> kembali ke ruang boss (boss hilang, peti hadiah + pintu keluar aktif)
+	if bos_dikalahkan != "" and DATA_BOS[bos_dikalahkan]["mini"]:
+		miniboss_terkalahkan += 1
+		sedang_eksplorasi_pasca_duel = true
+		bos_ruang_sudah_kalah = true
+		Transisi.pindah_ke_file(SCENE_RUANG_BOS)
+		return
+	# Battle biasa dimenangkan -> langsung masuk ruang eksplorasi acak; node selesai saat lewat RoomExit
+	if dari_node_duel and not SCENE_RUANG_EKSPLORASI.is_empty():
+		sedang_eksplorasi_pasca_duel = true
+		bos_ruang_sudah_kalah = false
+		var ruang_acak: String = SCENE_RUANG_EKSPLORASI[randi() % SCENE_RUANG_EKSPLORASI.size()]
+		Transisi.pindah_ke_file(ruang_acak)
 		return
 	Transisi.pindah_ke_file(SCENE_PETA)
 
@@ -265,6 +292,7 @@ func mulai_duel_malik() -> void:
 	id_lawan_aktif = ID_DUEL_MALIK
 	nama_lawan_aktif = "Malik W"
 	karakter_lawan_aktif = "malik"
+	tipe_lawan_aktif = "malik"
 	Transisi.pindah_ke_file(SCENE_BERTARUNG)
 
 
@@ -279,6 +307,10 @@ func reset_semua_data() -> void:
 	id_lawan_aktif = ""
 	nama_lawan_aktif = ""
 	karakter_lawan_aktif = ""  # karakter yang sudah terbuka TIDAK direset
+	tipe_lawan_aktif = "normal"
+	sedang_eksplorasi_pasca_duel = false
+	bos_ruang_sudah_kalah = false
+	miniboss_terkalahkan = 0
 	node_bos_aktif = -1
 	scene_tujuan = ""
 	daftar_lawan_kalah.clear()
@@ -472,6 +504,18 @@ func gulung_loot_rarity(jumlah: int) -> Array[ItemData]:
 	return hasil
 
 
+## Mengundi loot berdasarkan ItemPoolConfig (tetap mengecualikan kalung Malik kecuali di-whitelist).
+func gulung_loot_dengan_config(jumlah: int, config: ItemPoolConfig) -> Array[ItemData]:
+	if config == null:
+		return gulung_loot_rarity(jumlah)
+	var filter_kalung := func(item: ItemData) -> bool:
+		return item != null and (config.use_custom_as_whitelist or item.id != ID_KALUNG)
+	var hasil: Array[ItemData] = config.roll_items(ambil_semua_item(), jumlah, filter_kalung)
+	if hasil.is_empty():
+		return gulung_loot_rarity(jumlah)
+	return hasil
+
+
 # ---------- Status Dunia (Peti, Item, Lore) ----------
 func buka_satu_node(node_id: int) -> bool:
 	if node_id < 0 or node_id >= peta_node.size():
@@ -629,9 +673,11 @@ func mulai_pertarungan_dari_peta(node_id: int) -> void:
 	id_lawan_aktif = "node_%d" % node_id
 	nama_lawan_aktif = tr("Encounter")
 	karakter_lawan_aktif = ""
+	tipe_lawan_aktif = "normal"
 	if node_id >= 0 and node_id < peta_node.size() and DATA_BOS.has(peta_node[node_id].bos):
 		var bos: String = peta_node[node_id].bos
 		nama_lawan_aktif = DATA_BOS[bos]["nama"]
+		tipe_lawan_aktif = "miniboss" if bool(DATA_BOS[bos].get("mini", false)) else "final_boss"
 		if DATA_KARAKTER.has(bos):
 			karakter_lawan_aktif = bos   # hanya info lawan; karakter TIDAK terbuka karena dikalahkan
 	Transisi.pindah_ke_file(SCENE_BERTARUNG)
@@ -639,6 +685,7 @@ func mulai_pertarungan_dari_peta(node_id: int) -> void:
 
 func masuk_ruang_bos(node_id: int) -> void:
 	node_bos_aktif = node_id
+	bos_ruang_sudah_kalah = false
 	Transisi.pindah_ke_file(SCENE_RUANG_BOS)
 
 
