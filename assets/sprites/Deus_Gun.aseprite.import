@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://65n6bhukfhu4"
+path="res://.godot/imported/Deus_Gun.aseprite-91e6bb77f3e45f993fa70d6c87eff230.res"
+
+[deps]
+
+source_file="res://assets/sprites/Deus_Gun.aseprite"
+dest_files=["res://.godot/imported/Deus_Gun.aseprite-91e6bb77f3e45f993fa70d6c87eff230.res"]
+
+[params]
+

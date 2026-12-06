@@ -14,8 +14,7 @@ const COL_AMBER := Color(0.86, 0.60, 0.16, 1.0)
 const COL_TEXT_PARCHMENT := Color(0.91, 0.85, 0.71, 1.0)
 const COL_TEXT_MUTED := Color(0.55, 0.50, 0.46, 1.0)
 
-const LEBAR_MIN: float = 290.0
-const LEBAR_MAKS: float = 340.0
+const LEBAR_KARTU: float = 312.0
 const JARAK_DARI_SLOT: float = 12.0
 const MARGIN_LAYAR: float = 12.0
 
@@ -41,7 +40,9 @@ func _ready() -> void:
 	z_index = 90
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	custom_minimum_size = Vector2(LEBAR_MIN, 0.0)
+	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	custom_minimum_size = Vector2(LEBAR_KARTU, 0.0)
+	size = Vector2(LEBAR_KARTU, 0.0)
 	_bangun_ui()
 
 
@@ -88,6 +89,7 @@ func _bangun_ui() -> void:
 
 	_label_nama = Label.new()
 	_label_nama.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_nama.custom_minimum_size = Vector2(LEBAR_KARTU - 24.0 - 48.0 - 10.0, 0.0)
 	_label_nama.add_theme_font_override("font", PIXEL_FONT)
 	_label_nama.add_theme_font_size_override("font_size", 15)
 	_label_nama.add_theme_color_override("font_color", COL_GOLD)
@@ -126,6 +128,8 @@ func _bangun_ui() -> void:
 	# Tag efek singkat
 	_label_efek_singkat = Label.new()
 	_label_efek_singkat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_efek_singkat.custom_minimum_size = Vector2(LEBAR_KARTU - 24.0, 0.0)
+	_label_efek_singkat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_label_efek_singkat.add_theme_font_override("font", PIXEL_FONT)
 	_label_efek_singkat.add_theme_font_size_override("font_size", 12)
 	_label_efek_singkat.add_theme_color_override("font_color", COL_AMBER)
@@ -134,7 +138,7 @@ func _bangun_ui() -> void:
 	# Deskripsi penuh ItemData
 	_label_deskripsi = Label.new()
 	_label_deskripsi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label_deskripsi.custom_minimum_size = Vector2(LEBAR_MIN - 24.0, 0.0)
+	_label_deskripsi.custom_minimum_size = Vector2(LEBAR_KARTU - 24.0, 0.0)
 	_label_deskripsi.add_theme_font_override("font", PIXEL_FONT)
 	_label_deskripsi.add_theme_font_size_override("font_size", 12)
 	_label_deskripsi.add_theme_constant_override("line_spacing", 6)
@@ -150,6 +154,7 @@ func _bangun_ui() -> void:
 	_label_status = Label.new()
 	_label_status.visible = false
 	_label_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label_status.custom_minimum_size = Vector2(LEBAR_KARTU - 24.0, 0.0)
 	_label_status.add_theme_font_override("font", PIXEL_FONT)
 	_label_status.add_theme_font_size_override("font_size", 11)
 	_label_status.add_theme_color_override("font_color", COL_TEXT_MUTED)
@@ -200,12 +205,11 @@ func tampilkan_untuk_item(item: ItemData, jangkar: Control, catatan_status: Stri
 	if ada_status:
 		_label_status.text = catatan_status
 
+	modulate.a = 0.0
+	size = Vector2(LEBAR_KARTU, 0.0)
 	visible = true
 	reset_size()
-	if size.x > LEBAR_MAKS:
-		size.x = LEBAR_MAKS
 	_posisikan_di_atas.call_deferred(jangkar)
-	_putar_animasi_pop()
 
 
 func sembunyikan() -> void:
@@ -218,11 +222,11 @@ func sembunyikan() -> void:
 func _posisikan_di_atas(jangkar: Control) -> void:
 	if not visible or not is_instance_valid(jangkar):
 		return
+	size = Vector2(LEBAR_KARTU, 0.0)
+	reset_size()
 	var ukuran_vp: Vector2 = get_viewport_rect().size
 	var rect_jangkar: Rect2 = jangkar.get_global_rect()
-	var ukuran_kartu: Vector2 = size
-	if ukuran_kartu.x < LEBAR_MIN:
-		ukuran_kartu = get_combined_minimum_size()
+	var ukuran_kartu: Vector2 = Vector2(maxf(size.x, LEBAR_KARTU), size.y)
 
 	var pos_x: float = rect_jangkar.position.x + (rect_jangkar.size.x - ukuran_kartu.x) * 0.5
 	var pos_y: float = rect_jangkar.position.y - ukuran_kartu.y - JARAK_DARI_SLOT
@@ -234,6 +238,7 @@ func _posisikan_di_atas(jangkar: Control) -> void:
 	pos_y = clampf(pos_y, MARGIN_LAYAR, maxf(MARGIN_LAYAR, ukuran_vp.y - ukuran_kartu.y - MARGIN_LAYAR))
 	global_position = Vector2(roundf(pos_x), roundf(pos_y))
 	pivot_offset = ukuran_kartu * 0.5
+	_putar_animasi_pop()
 
 
 func _putar_animasi_pop() -> void:

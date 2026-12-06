@@ -10,6 +10,51 @@
 [ext_resource type="Texture2D" uid="uid://knoja0e14q6o" path="res://assets/ui/map/btn_leave_hover_sheet.png" id="leave_h"]
 [ext_resource type="Texture2D" uid="uid://cyvx2m53pk6os" path="res://assets/ui/map/btn_leave_normal.png" id="leave_n"]
 [ext_resource type="Texture2D" uid="uid://baqrjbun31uob" path="res://assets/ui/map/btn_leave_pressed_sheet.png" id="leave_p"]
+[ext_resource type="Shader" path="res://src/overworld/rooms/shaders/wasteland_atmosphere.gdshader" id="7_atmo_shader"]
+[ext_resource type="Texture2D" uid="uid://b42twly1repy5" path="res://assets/ui/combat/v4/hp_bingkai.png" id="8_hp_bg"]
+[ext_resource type="Texture2D" uid="uid://cftqudrhyjw45" path="res://assets/ui/combat/v4/hp_isi.png" id="9_hp_isi"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMat_table_atmosphere"]
+shader = ExtResource("7_atmo_shader")
+shader_parameter/vignette_strength = 0.42
+shader_parameter/grain_strength = 0.022
+shader_parameter/tint_color = Color(0.051, 0.043, 0.078, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_run_portrait"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.14, 0.12, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.25, 0.21, 1)
+
+[sub_resource type="StyleBoxTexture" id="Style_hp_bg"]
+texture = ExtResource("8_hp_bg")
+texture_margin_left = 6.0
+texture_margin_top = 6.0
+texture_margin_right = 6.0
+texture_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="Style_hp_fill"]
+texture = ExtResource("9_hp_isi")
+texture_margin_left = 6.0
+texture_margin_right = 6.0
+
+[sub_resource type="StyleBoxFlat" id="Style_nohit_badge"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 5.0
+content_margin_bottom = 1.0
+bg_color = Color(0.16, 0.13, 0.1, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.78, 0.28, 1)
 
 [sub_resource type="StyleBoxFlat" id="Style_guide_panel"]
 content_margin_left = 14.0
@@ -55,6 +100,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.098, 0.086, 0.078, 1)
+
+[node name="TableAtmosphere" type="ColorRect" parent="."]
+material = SubResource("ShaderMat_table_atmosphere")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
 
 [node name="MapPaper" type="TextureRect" parent="." unique_id=1584384921]
 texture_filter = 1
@@ -143,12 +199,129 @@ expand_icon = true
 script = ExtResource("5_bag_btn")
 skala_piksel = 3
 
+[node name="RunStatusHud" type="PanelContainer" parent="uiLayer"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 24.0
+offset_right = 720.0
+offset_bottom = 110.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_guide_panel")
+
+[node name="RunHBox" type="HBoxContainer" parent="uiLayer/RunStatusHud"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="PortraitFrame" type="PanelContainer" parent="uiLayer/RunStatusHud/RunHBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_run_portrait")
+
+[node name="PortraitRect" type="TextureRect" parent="uiLayer/RunStatusHud/RunHBox/PortraitFrame"]
+texture_filter = 1
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatsVBox" type="VBoxContainer" parent="uiLayer/RunStatusHud/RunHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NameRow" type="HBoxContainer" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CharNameLabel" type="Label" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox/NameRow"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_colors/font_shadow_color = Color(0.051, 0.043, 0.078, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "HOBO"
+
+[node name="NoHitBadge" type="PanelContainer" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox/NameRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_nohit_badge")
+
+[node name="NoHitLabel" type="Label" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox/NameRow/NoHitBadge"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 10
+text = "NO-HIT"
+
+[node name="HpRow" type="HBoxContainer" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="RunHPBar" type="ProgressBar" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox/HpRow"]
+custom_minimum_size = Vector2(150, 18)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("Style_hp_bg")
+theme_override_styles/fill = SubResource("Style_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="HpValueLabel" type="Label" parent="uiLayer/RunStatusHud/RunHBox/StatsVBox/HpRow"]
+texture_filter = 1
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "100/100"
+
+[node name="RunDivider" type="ColorRect" parent="uiLayer/RunStatusHud/RunHBox"]
+custom_minimum_size = Vector2(2, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.38, 0.25, 0.21, 0.85)
+
+[node name="ProgressVBox" type="VBoxContainer" parent="uiLayer/RunStatusHud/RunHBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BossProgressLabel" type="Label" parent="uiLayer/RunStatusHud/RunHBox/ProgressVBox"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.6, 0.16, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "MINIBOSS 0/2"
+
 [node name="MapGuidePanel" type="PanelContainer" parent="uiLayer" unique_id=1463151120]
+custom_minimum_size = Vector2(280, 174)
 layout_mode = 0
 offset_left = 786.0
 offset_top = 422.0
 offset_right = 1122.0
-offset_bottom = 594.0
+offset_bottom = 596.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Style_guide_panel")
 
@@ -300,4 +473,58 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = ExtResource("6_font_kecil")
 theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="InspectBox" type="VBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="InspectHeader" type="HBoxContainer" parent="uiLayer/MapGuidePanel/GuideVBox/InspectBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="InspectIcon" type="TextureRect" parent="uiLayer/MapGuidePanel/GuideVBox/InspectBox/InspectHeader"]
+texture_filter = 1
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InspectTypeLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/InspectBox/InspectHeader"]
+texture_filter = 1
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "BATTLE NODE"
+
+[node name="InspectDescLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/InspectBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.85, 0.71, 1)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="InspectStateLabel" type="Label" parent="uiLayer/MapGuidePanel/GuideVBox/InspectBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.28, 1)
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("6_font_kecil")
+theme_override_font_sizes/font_size = 14
+text = "REACHABLE"
 autowrap_mode = 3

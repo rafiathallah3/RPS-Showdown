@@ -265,3 +265,72 @@ Revealed node #%d!,Revealed node #%d!,Node #%d terbuka!
 That node is already revealed.,That node is already revealed.,Node itu sudah terbuka.
 LOCK IN,LOCK IN,KUNCI
 Lock in your hand (Space / Enter),Lock in your hand (Space / Enter),Kunci pilihanmu (Spasi / Enter)
+
+MATCHUPS [M],MATCHUPS [M],TANDINGAN [M]
+HAND MATCHUPS,HAND MATCHUPS,TANDINGAN TANGAN
+CLOSE  (ESC / M),CLOSE  (ESC / M),TUTUP  (ESC / M)
+LOCK IN  [SPACE],LOCK IN  [SPACE],KUNCI  [SPASI]
+SCAVENGED GEAR  (Q - R),SCAVENGED GEAR  (Q - R),BARANG RONGSOKAN  (Q - R)
+BLOCKED,BLOCKED,TERTAHAN
+IMMUNE,IMMUNE,KEBAL
+BLEED,BLEED,BERDARAH
+CAFF,CAFF,KAFEIN
+STUN,STUN,PINGSAN
+WEAK,WEAK,LEMAH
+SICK,SICK,SAKIT
+FAKE,FAKE,PALSU
+MULTI,MULTI,GANDA
+NO ITEM,NO ITEM,TANPA ITEM
+Takes bleed damage at the start of each round.,Takes bleed damage at the start of each round.,Menerima damage berdarah di awal setiap ronde.
+Next winning hit deals double damage.,Next winning hit deals double damage.,Serangan menang berikutnya memberi damage ganda.
+"Caffeinated: deals 3x damage, takes 2x damage.","Caffeinated: deals 3x damage, takes 2x damage.","Kafein: memberi 3x damage, menerima 2x damage."
+Stunned this round.,Stunned this round.,Pingsan pada ronde ini.
+Reduced attack damage for %d round(s).,Reduced attack damage for %d round(s).,Damage serangan berkurang selama %d ronde.
+Stomach ache ticks for %d round(s).,Stomach ache ticks for %d round(s).,Sakit perut aktif selama %d ronde.
+Fake Hand active for %d round(s).,Fake Hand active for %d round(s).,Tangan Palsu aktif selama %d ronde.
+Choose up to %d hands this round.,Choose up to %d hands this round.,Pilih hingga %d tangan di ronde ini.
+Bonus damage active for this fight.,Bonus damage active for this fight.,Bonus damage aktif untuk duel ini.
+Critical hit chance active.,Critical hit chance active.,Peluang serangan kritis aktif.
+Enemy takes bleed damage at round start.,Enemy takes bleed damage at round start.,Lawan menerima damage berdarah di awal ronde.
+Enemy deals double damage on next win.,Enemy deals double damage on next win.,Lawan memberi damage ganda saat menang berikutnya.
+Enemy is caffeinated.,Enemy is caffeinated.,Lawan dalam efek kafein.
+Enemy is stunned this round.,Enemy is stunned this round.,Lawan pingsan di ronde ini.
+Enemy attack damage reduced for %d round(s).,Enemy attack damage reduced for %d round(s).,Damage serangan lawan berkurang selama %d ronde.
+Enemy items disabled for %d round(s).,Enemy items disabled for %d round(s).,Item lawan nonaktif selama %d ronde.
+Enemy Fake Hand active.,Enemy Fake Hand active.,Tangan Palsu lawan aktif.
+Enemy bonus damage active.,Enemy bonus damage active.,Bonus damage lawan aktif.
+NO-HIT,NO-HIT,TANPA LUKA
+NODES,NODES,NODE
+MINIBOSS,MINIBOSS,MINIBOS
+TARGET,TARGET,TARGET
+Center on player (C),Center on player (C),Pusatkan ke pemain (C)
+NODE INSPECTOR,NODE INSPECTOR,INFO NODE
+UNKNOWN NODE,UNKNOWN NODE,NODE MISTERIUS
+Hidden encounter. Use Recon Lens to scout ahead.,Hidden encounter. Use Recon Lens to scout ahead.,Pertemuan tersembunyi. Pakai Lensa Intai untuk mengintip.
+TUTORIAL ROOM,TUTORIAL ROOM,RUANG TUTORIAL
+Practice the basics and grab starter gear.,Practice the basics and grab starter gear.,Latihan dasar dan ambil perlengkapan awal.
+FINAL BOSS,FINAL BOSS,BOS AKHIR
+MINI-BOSS,MINI-BOSS,MINI-BOS
+High-stakes boss room. Prepare your best relics.,High-stakes boss room. Prepare your best relics.,Ruang bos berbahaya. Siapkan relik terbaikmu.
+START NODE,START NODE,NODE AWAL
+Where your wasteland run begins.,Where your wasteland run begins.,Tempat perjalanan wasteland dimulai.
+BATTLE NODE,BATTLE NODE,NODE DUEL
+Duel a wasteland rival to advance and loot.,Duel a wasteland rival to advance and loot.,Duel lawan wasteland untuk maju dan menjarah.
+SAFE ZONE,SAFE ZONE,ZONA AMAN
+Quiet room to scavenge crates and lore.,Quiet room to scavenge crates and lore.,Ruang tenang untuk menjarah peti dan catatan.
+CHANCE NODE,CHANCE NODE,NODE PELUANG
+"Unpredictable crystal event. High risk, high reward.","Unpredictable crystal event. High risk, high reward.","Peristiwa kristal tak terduga. Risiko tinggi, hadiah besar."
+The final duel of the run.,The final duel of the run.,Duel terakhir di perjalanan ini.
+Tough rival guarding rarer wasteland loot.,Tough rival guarding rarer wasteland loot.,Lawan tangguh yang menjaga loot langka.
+LOCKED,LOCKED,TERKUNCI
+CLICK TO REVEAL,CLICK TO REVEAL,KLIK UNTUK BUKA
+CURRENT LOCATION,CURRENT LOCATION,LOKASI SAAT INI
+CLEARED,CLEARED,SELESAI
+REACHABLE — CLICK TO TRAVEL,REACHABLE — CLICK TO TRAVEL,TERJANGKAU — KLIK UNTUK PINDAH
+SELECTED,SELECTED,TERPILIH
+PLAY AS %s,PLAY AS %s,MAIN SEBAGAI %s
+READY FOR THE WASTELAND,READY FOR THE WASTELAND,SIAP MENGHADAPI WASTELAND
+Your choice is locked until the run ends.,Your choice is locked until the run ends.,Pilihanmu terkunci sampai perjalanan berakhir.
+FINISH A RUN WITHOUT LOSING ANY HP,FINISH A RUN WITHOUT LOSING ANY HP,SELESAIKAN RUN TANPA KEHILANGAN HP
+DEFEAT DEUS,DEFEAT DEUS,KALAHKAN DEUS
+SOME THINGS ARE BETTER LEFT BROKEN...,SOME THINGS ARE BETTER LEFT BROKEN...,BEBERAPA HAL LEBIH BAIK DIBIARKAN HANCUR...

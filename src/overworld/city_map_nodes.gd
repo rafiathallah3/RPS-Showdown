@@ -65,9 +65,12 @@ var _fade_kanan: TextureRect = null
 var _bilah_geser: HBoxContainer = null
 var _tombol_geser_kiri: Button = null
 var _tombol_geser_kanan: Button = null
+var _tombol_pusat_pemain: Button = null
 var _wadah_rel: CenterContainer = null
 var _rel_geser: Panel = null
 var _jempol_geser: Panel = null
+var _pin_rel_pemain: ColorRect = null
+var _pin_rel_bos: ColorRect = null
 var _gaya_jempol_normal: StyleBoxFlat = null
 var _gaya_jempol_aktif: StyleBoxFlat = null
 var _tween_geser: Tween = null
@@ -91,7 +94,30 @@ var _label_judul_panduan: Label = null
 var _garis_judul_panduan: ColorRect = null
 var _wadah_panduan_default: VBoxContainer = null
 var _wadah_status_aktif: VBoxContainer = null
+var _wadah_inspeksi: VBoxContainer = null
+var _ikon_inspeksi: TextureRect = null
+var _label_tipe_inspeksi: Label = null
+var _label_desk_inspeksi: Label = null
+var _label_status_inspeksi: Label = null
+var _node_diinspeksi: MapNodeData = null
+var _sb_hp_run: StyleBoxTexture = null
+var _tween_hp_run: Tween = null
+var _hp_run_terakhir: int = -1
 var _baris_panduan: Array[Dictionary] = []
+
+# Run Status HUD (atas kertas peta)
+var _panel_run_hud: PanelContainer = null
+var _portrait_run: TextureRect = null
+var _label_nama_run: Label = null
+var _badge_nohit: PanelContainer = null
+var _bar_hp_run: ProgressBar = null
+var _label_hp_run: Label = null
+var _label_progres_bos: Label = null
+var _sheet_portrait_run: Texture2D = null
+var _atlas_portrait_run := AtlasTexture.new()
+var _frame_portrait_run: int = 0
+var _waktu_portrait_run: float = 0.0
+var _status_alert_aktif: bool = false
 var _timer_status: SceneTreeTimer = null
 var _id_pesan_status: int = 0
 var bagian_siap: String = ""
@@ -104,6 +130,7 @@ func _ready() -> void:
 
 	_siapkan_inventory_ui()
 	_atur_tombol_inventory()
+	_siapkan_run_hud()
 	_siapkan_indikator_geser()
 	_siapkan_panel_panduan()
 
@@ -121,8 +148,10 @@ func _ready() -> void:
 	_pasang_latar_peta()
 	_siapkan_wadah_terpotong()
 	_atur_latar_peta(true)
+	_perbarui_run_hud()
 	_perbarui_label_tombol_inventory()
 	_tampilkan_panduan_default()
+	set_process(true)
 
 
 func _exit_tree() -> void:
@@ -143,7 +172,11 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
+	_perbarui_animasi_portrait_run(delta)
 	if _sedang_berpindah or (inventory_ui != null and inventory_ui.is_open):
+		return
+	var rentang: float = _geser_max_x - _geser_min_x
+	if rentang <= 1.0:
 		return
 	var arah_kiri: bool = Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT)
 	var arah_kanan: bool = Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)
@@ -204,6 +237,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode in [KEY_TAB, KEY_I]:
 			if inventory_ui != null and not inventory_ui.is_open:
 				_saat_toggle_inventory_ditekan()
+				get_viewport().set_input_as_handled()
+		elif event.keycode in [KEY_C, KEY_HOME]:
+			if inventory_ui == null or not inventory_ui.is_open:
+				_pusatkan_ke_pemain(false)
 				get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE and sedang_pilih_node_tersembunyi:
 			_batalkan_pilih_node()
@@ -282,7 +319,7 @@ func _sinkronkan_wadah_ke_area_peta() -> void:
 		wadah_node.position = _area_peta.position
 		wadah_node.size = _area_peta.size
 	# Pastikan urutan z-order: _clip_garis di bawah wadah_node, di atas _legenda.
-	var indeks_dasar: int = 3
+	var indeks_dasar: int = 4
 	if _clip_garis != null:
 		move_child(_clip_garis, mini(indeks_dasar, get_child_count() - 1))
 		indeks_dasar += 1
@@ -301,7 +338,140 @@ func _siapkan_inventory_ui() -> void:
 	inventory_ui.map_mode = true
 	inventory_ui.use_item_requested.connect(_saat_pakai_item_diminta)
 	inventory_ui.status_message.connect(_atur_status)
+	inventory_ui.visibility_changed.connect(func() -> void:
+		if inventory_ui != null and not inventory_ui.visible:
+			_fokuskan_node_tersedia.call_deferred())
 	lapisan_inventory.add_child(inventory_ui)
+
+
+func _siapkan_run_hud() -> void:
+	if lapisan_ui == null:
+		return
+	_panel_run_hud = lapisan_ui.get_node_or_null("RunStatusHud") as PanelContainer
+	if _panel_run_hud == null:
+		return
+	_portrait_run = _panel_run_hud.get_node_or_null("RunHBox/PortraitFrame/PortraitRect") as TextureRect
+	_label_nama_run = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/NameRow/CharNameLabel") as Label
+	_badge_nohit = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/NameRow/NoHitBadge") as PanelContainer
+	_bar_hp_run = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/HpRow/RunHPBar") as ProgressBar
+	if _bar_hp_run != null:
+		_sb_hp_run = StyleBoxTexture.new()
+		_sb_hp_run.texture = _buat_tekstur_hp_grayscale()
+		_sb_hp_run.texture_margin_left = 6.0
+		_sb_hp_run.texture_margin_right = 6.0
+		_bar_hp_run.add_theme_stylebox_override("fill", _sb_hp_run)
+	_label_hp_run = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/HpRow/HpValueLabel") as Label
+	_label_progres_bos = _panel_run_hud.get_node_or_null("RunHBox/ProgressVBox/BossProgressLabel") as Label
+
+
+func _buat_tekstur_hp_grayscale() -> ImageTexture:
+	var tex_asal: Texture2D = load("res://assets/ui/combat/v4/hp_isi.png")
+	if tex_asal == null:
+		return null
+	var img: Image = tex_asal.get_image().duplicate()
+	img.convert(Image.FORMAT_RGBA8)
+	var maks_r: float = 194.0 / 255.0
+	for y in range(img.get_height()):
+		for x in range(img.get_width()):
+			var c: Color = img.get_pixel(x, y)
+			if c.a > 0.0:
+				var v: float = clampf(c.r / maks_r, 0.0, 1.0)
+				img.set_pixel(x, y, Color(v, v, v, c.a))
+	return ImageTexture.create_from_image(img)
+
+
+func _warna_bar_hp_run(rasio: float) -> Color:
+	if rasio >= 0.80:
+		return Color(0.36, 0.78, 0.38, 1.0)
+	if rasio >= 0.35:
+		return Color(0.92, 0.56, 0.16, 1.0)
+	return Color(0.761, 0.231, 0.200, 1.0)
+
+
+func _warna_teks_hp_run(rasio: float) -> Color:
+	if rasio >= 0.80:
+		return Color(0.45, 0.84, 0.48, 1.0)
+	if rasio >= 0.35:
+		return Color(0.95, 0.72, 0.24, 1.0)
+	return Color(0.92, 0.22, 0.22, 1.0)
+
+
+func _perbarui_run_hud() -> void:
+	if _panel_run_hud == null:
+		return
+	var id_kar: String = GameState.karakter_aktif if GameState.karakter_aktif != "" else GameState.KARAKTER_AWAL
+	var info_kar: Dictionary = GameState.DATA_KARAKTER.get(id_kar, {})
+	if _label_nama_run != null:
+		_label_nama_run.text = str(info_kar.get("nama", id_kar)).to_upper()
+
+	if _portrait_run != null:
+		var tex: Texture2D = GameState.portrait_karakter(id_kar)
+		_sheet_portrait_run = null
+		_frame_portrait_run = 0
+		_waktu_portrait_run = 0.0
+		if tex != null and tex.get_width() > tex.get_height():
+			var h: float = float(tex.get_height())
+			_sheet_portrait_run = tex
+			_atlas_portrait_run.atlas = tex
+			_atlas_portrait_run.region = Rect2(0.0, 0.0, h, h)
+			_portrait_run.texture = _atlas_portrait_run
+		else:
+			_portrait_run.texture = tex
+
+	var hp_maks: int = GameState.ambil_max_hp_pemain()
+	var hp_skrg: int = GameState.ambil_hp_pemain_run()
+	var rasio_hp: float = float(hp_skrg) / maxf(float(hp_maks), 1.0)
+	var warna_bar: Color = _warna_bar_hp_run(rasio_hp)
+	var warna_teks: Color = _warna_teks_hp_run(rasio_hp)
+	if _bar_hp_run != null:
+		_bar_hp_run.min_value = 0.0
+		_bar_hp_run.max_value = float(hp_maks)
+		var perlu_tween: bool = _hp_run_terakhir >= 0 and _hp_run_terakhir != hp_skrg and is_inside_tree()
+		if perlu_tween:
+			if _tween_hp_run != null and _tween_hp_run.is_running():
+				_tween_hp_run.kill()
+			_tween_hp_run = create_tween().set_parallel(true)
+			_tween_hp_run.tween_property(_bar_hp_run, "value", float(hp_skrg), 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			if _sb_hp_run != null:
+				_tween_hp_run.tween_property(_sb_hp_run, "modulate_color", warna_bar, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			_bar_hp_run.value = float(hp_skrg)
+			if _sb_hp_run != null:
+				_sb_hp_run.modulate_color = warna_bar
+		_hp_run_terakhir = hp_skrg
+	if _label_hp_run != null:
+		_label_hp_run.text = "%d/%d" % [hp_skrg, hp_maks]
+		_label_hp_run.add_theme_color_override("font_color", warna_teks)
+
+	var total_miniboss: int = 0
+	for n: MapNodeData in GameState.peta_node:
+		if n.type == MapNodeData.Type.MINIBOSS:
+			total_miniboss += 1
+
+	if _badge_nohit != null:
+		_badge_nohit.visible = GameState.run_tanpa_luka and not GameState.daftar_lawan_kalah.is_empty()
+		var lbl_nh := _badge_nohit.get_node_or_null("NoHitLabel") as Label
+		if lbl_nh != null:
+			lbl_nh.text = tr("NO-HIT")
+
+	if _label_progres_bos != null:
+		if total_miniboss > 0 and GameState.miniboss_terkalahkan < total_miniboss:
+			_label_progres_bos.text = "%s %d/%d" % [tr("MINIBOSS"), GameState.miniboss_terkalahkan, total_miniboss]
+		else:
+			_label_progres_bos.text = "%s: DEUS" % tr("TARGET")
+
+
+func _perbarui_animasi_portrait_run(delta: float) -> void:
+	if _sheet_portrait_run == null:
+		return
+	_waktu_portrait_run += delta
+	var jumlah: int = floori(float(_sheet_portrait_run.get_width()) / _sheet_portrait_run.get_height())
+	var durasi: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_run % KotakDialog.DURASI_PORTRAIT.size()]
+	if _waktu_portrait_run >= durasi and jumlah > 0:
+		_waktu_portrait_run -= durasi
+		_frame_portrait_run = (_frame_portrait_run + 1) % jumlah
+		var h: float = float(_sheet_portrait_run.get_height())
+		_atlas_portrait_run.region = Rect2(_frame_portrait_run * h, 0.0, h, h)
 
 
 func _buat_gaya_panel_panduan(isi: Color, tepi: Color) -> StyleBoxFlat:
@@ -341,6 +511,12 @@ func _siapkan_panel_panduan() -> void:
 		_wadah_panduan_default = _panel_panduan.get_node_or_null("GuideVBox/DefaultGuideBox") as VBoxContainer
 		_wadah_status_aktif = _panel_panduan.get_node_or_null("GuideVBox/StatusBox") as VBoxContainer
 		label_status = _panel_panduan.get_node_or_null("GuideVBox/StatusBox/StatusLabel") as Label
+		_wadah_inspeksi = _panel_panduan.get_node_or_null("GuideVBox/InspectBox") as VBoxContainer
+		if _wadah_inspeksi != null:
+			_ikon_inspeksi = _wadah_inspeksi.get_node_or_null("InspectHeader/InspectIcon") as TextureRect
+			_label_tipe_inspeksi = _wadah_inspeksi.get_node_or_null("InspectHeader/InspectTypeLabel") as Label
+			_label_desk_inspeksi = _wadah_inspeksi.get_node_or_null("InspectDescLabel") as Label
+			_label_status_inspeksi = _wadah_inspeksi.get_node_or_null("InspectStateLabel") as Label
 		_baris_panduan.clear()
 		var peta_baris: Array = [
 			["RowDrag", "DRAG / A-D", "Scroll the map"],
@@ -480,13 +656,19 @@ func _perbarui_teks_panduan() -> void:
 		_tombol_geser_kiri.tooltip_text = tr("Scroll left")
 	if _tombol_geser_kanan != null:
 		_tombol_geser_kanan.tooltip_text = tr("Scroll right")
+	if _tombol_pusat_pemain != null:
+		_tombol_pusat_pemain.tooltip_text = tr("Center on player (C)")
 	if _wadah_panduan_default != null and _wadah_panduan_default.visible and _label_judul_panduan != null:
 		_label_judul_panduan.text = tr("MAP GUIDE").to_upper()
+	_perbarui_run_hud()
+	if _node_diinspeksi != null:
+		_tampilkan_inspeksi_node(_node_diinspeksi)
 
 
 func _tampilkan_panduan_default() -> void:
 	if _panel_panduan == null:
 		return
+	_status_alert_aktif = false
 	_panel_panduan.add_theme_stylebox_override("panel", _gaya_panduan_default)
 	if _label_judul_panduan != null:
 		_label_judul_panduan.text = tr("MAP GUIDE").to_upper()
@@ -497,7 +679,104 @@ func _tampilkan_panduan_default() -> void:
 		_wadah_panduan_default.visible = true
 	if _wadah_status_aktif != null:
 		_wadah_status_aktif.visible = false
-	_panel_panduan.reset_size()
+	if _wadah_inspeksi != null:
+		_wadah_inspeksi.visible = false
+
+
+func _tampilkan_inspeksi_node(data_node: MapNodeData, dari_hover: bool = true) -> void:
+	if _panel_panduan == null or _wadah_inspeksi == null or data_node == null:
+		return
+	if _status_alert_aktif and not sedang_pilih_node_tersembunyi:
+		if not dari_hover:
+			return
+		_status_alert_aktif = false
+		_id_pesan_status += 1
+	_node_diinspeksi = data_node
+	_panel_panduan.add_theme_stylebox_override("panel", _gaya_panduan_default)
+	if _label_judul_panduan != null:
+		_label_judul_panduan.text = tr("NODE INSPECTOR").to_upper()
+		_label_judul_panduan.add_theme_color_override("font_color", Color(0.95, 0.78, 0.28, 1.0))
+	if _garis_judul_panduan != null:
+		_garis_judul_panduan.color = Color(0.38, 0.25, 0.21, 1.0)
+	if _wadah_panduan_default != null:
+		_wadah_panduan_default.visible = false
+	if _wadah_status_aktif != null:
+		_wadah_status_aktif.visible = false
+	_wadah_inspeksi.visible = true
+
+	var sudah_selesai: bool = GameState.apakah_lawan_kalah("node_%d" % data_node.id)
+	var ada_bos: bool = GameState.DATA_BOS.has(data_node.bos)
+	var judul: String = tr("UNKNOWN NODE")
+	var desk: String = tr("Hidden encounter. Use Recon Lens to scout ahead.")
+	var nama_ikon: String = "hidden"
+
+	if data_node.revealed:
+		nama_ikon = _gambar_untuk_node(data_node)
+		if data_node.id == 1 and data_node.type == MapNodeData.Type.SAFEZONE:
+			judul = tr("TUTORIAL ROOM")
+			desk = tr("Practice the basics and grab starter gear.")
+		elif ada_bos:
+			var nama_bos: String = str(GameState.DATA_BOS[data_node.bos]["nama"]).to_upper()
+			var tipe_bos: String = tr("FINAL BOSS") if data_node.type == MapNodeData.Type.BOSS else tr("MINI-BOSS")
+			judul = "%s (%s)" % [nama_bos, tipe_bos]
+			desk = tr("High-stakes boss room. Prepare your best relics.")
+		else:
+			match data_node.type:
+				MapNodeData.Type.START:
+					judul = tr("START NODE")
+					desk = tr("Where your wasteland run begins.")
+				MapNodeData.Type.BATTLE:
+					judul = tr("BATTLE NODE")
+					desk = tr("Duel a wasteland rival to advance and loot.")
+				MapNodeData.Type.SAFEZONE:
+					judul = tr("SAFE ZONE")
+					desk = tr("Quiet room to scavenge crates and lore.")
+				MapNodeData.Type.CHANCE:
+					judul = tr("CHANCE NODE")
+					desk = tr("Unpredictable crystal event. High risk, high reward.")
+				MapNodeData.Type.BOSS:
+					judul = tr("FINAL BOSS")
+					desk = tr("The final duel of the run.")
+				MapNodeData.Type.MINIBOSS:
+					judul = tr("MINI-BOSS")
+					desk = tr("Tough rival guarding rarer wasteland loot.")
+
+	if _ikon_inspeksi != null:
+		_ikon_inspeksi.texture = load(FOLDER_PETA + "node_%s.png" % nama_ikon)
+	if _label_tipe_inspeksi != null:
+		_label_tipe_inspeksi.text = judul.to_upper()
+	if _label_desk_inspeksi != null:
+		_label_desk_inspeksi.text = desk
+
+	var teks_status: String = tr("LOCKED")
+	var warna_status := Color(0.55, 0.50, 0.46, 1.0)
+	var node_aktif_valid := GameState.node_saat_ini >= 0 and GameState.node_saat_ini < GameState.peta_node.size()
+	if sedang_pilih_node_tersembunyi and not data_node.revealed:
+		teks_status = tr("CLICK TO REVEAL")
+		warna_status = Color(0.95, 0.78, 0.28, 1.0)
+	elif data_node.id == GameState.node_saat_ini:
+		teks_status = tr("CURRENT LOCATION")
+		warna_status = Color(0.91, 0.85, 0.71, 1.0)
+	elif sudah_selesai:
+		teks_status = tr("CLEARED")
+		warna_status = Color(0.45, 0.84, 0.48, 1.0)
+	elif node_aktif_valid and data_node.id in GameState.peta_node[GameState.node_saat_ini].connections:
+		teks_status = tr("REACHABLE — CLICK TO TRAVEL")
+		warna_status = Color(0.95, 0.78, 0.28, 1.0)
+
+	if _label_status_inspeksi != null:
+		_label_status_inspeksi.text = teks_status
+		_label_status_inspeksi.add_theme_color_override("font_color", warna_status)
+
+
+func _tutup_inspeksi_node(data_node: MapNodeData) -> void:
+	if _node_diinspeksi != data_node:
+		return
+	_node_diinspeksi = null
+	if sedang_pilih_node_tersembunyi:
+		_atur_status(tr("Click a '?' node to reveal it. Press ESC to cancel."))
+	elif not _status_alert_aktif:
+		_tampilkan_panduan_default()
 
 
 func _saat_bahasa_berganti(_kode: String) -> void:
@@ -600,10 +879,32 @@ func _siapkan_indikator_geser() -> void:
 	_jempol_geser.add_theme_stylebox_override("panel", _gaya_jempol_normal)
 	_rel_geser.add_child(_jempol_geser)
 
+	_pin_rel_bos = ColorRect.new()
+	_pin_rel_bos.name = "BossTrackPin"
+	_pin_rel_bos.color = Color(0.86, 0.20, 0.22, 1.0)
+	_pin_rel_bos.size = Vector2(4.0, TINGGI_REL_GESER - 2.0)
+	_pin_rel_bos.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pin_rel_bos.visible = false
+	_rel_geser.add_child(_pin_rel_bos)
+
+	_pin_rel_pemain = ColorRect.new()
+	_pin_rel_pemain.name = "PlayerTrackPin"
+	_pin_rel_pemain.color = Color(1.0, 0.92, 0.60, 1.0)
+	_pin_rel_pemain.size = Vector2(4.0, TINGGI_REL_GESER - 2.0)
+	_pin_rel_pemain.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pin_rel_pemain.visible = false
+	_rel_geser.add_child(_pin_rel_pemain)
+
 	_tombol_geser_kanan = _buat_tombol_geser(false, tr("Scroll right"))
 	_tombol_geser_kanan.name = "ScrollRightButton"
 	_tombol_geser_kanan.pressed.connect(func() -> void: _geser_halus_ke(_geser_x - LANGKAH_GESER_PANAH))
 	_bilah_geser.add_child(_tombol_geser_kanan)
+
+	_tombol_pusat_pemain = _buat_tombol_geser(false, tr("Center on player (C)"))
+	_tombol_pusat_pemain.name = "LocatePlayerButton"
+	_tombol_pusat_pemain.icon = _buat_ikon_pusat_piksel()
+	_tombol_pusat_pemain.pressed.connect(func() -> void: _pusatkan_ke_pemain(false))
+	_bilah_geser.add_child(_tombol_pusat_pemain)
 
 
 func _perbarui_gaya_jempol() -> void:
@@ -662,6 +963,63 @@ func _buat_ikon_panah_piksel(arah_kiri: bool) -> ImageTexture:
 					for dx in range(skala):
 						img.set_pixel(x * skala + dx, y * skala + dy, Color.WHITE)
 	return ImageTexture.create_from_image(img)
+
+
+## Ikon bidik/lokasi piksel 7x7 diskala bulat 2x untuk tombol Locate Me.
+func _buat_ikon_pusat_piksel() -> ImageTexture:
+	var pola: Array[String] = [
+		"...1...",
+		".11111.",
+		".1...1.",
+		"11.1.11",
+		".1...1.",
+		".11111.",
+		"...1...",
+	]
+	var skala: int = 2
+	var img := Image.create(7 * skala, 7 * skala, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in range(7):
+		for x in range(7):
+			if pola[y][x] == "1":
+				for dy in range(skala):
+					for dx in range(skala):
+						img.set_pixel(x * skala + dx, y * skala + dy, Color.WHITE)
+	return ImageTexture.create_from_image(img)
+
+
+func _pusatkan_ke_pemain(instan: bool = false) -> void:
+	if GameState.peta_node.is_empty():
+		return
+	if GameState.node_saat_ini < 0 or GameState.node_saat_ini >= GameState.peta_node.size():
+		return
+	var x_node_aktif: float = jangkar_peta.x + GameState.peta_node[GameState.node_saat_ini].position.x * skala_peta
+	var target_x: float = _area_peta.size.x * 0.35 - x_node_aktif
+	if instan:
+		_terapkan_geser_x(target_x)
+	else:
+		_geser_halus_ke(target_x)
+
+
+func _pastikan_node_terlihat(data_node: MapNodeData) -> void:
+	if data_node == null or (_geser_max_x - _geser_min_x) <= 1.0:
+		return
+	var x_lokal: float = posisi_layar(data_node.position).x
+	var margin: float = 72.0
+	if x_lokal < margin:
+		_geser_halus_ke(_geser_x + (margin - x_lokal))
+	elif x_lokal > _area_peta.size.x - margin:
+		_geser_halus_ke(_geser_x - (x_lokal - (_area_peta.size.x - margin)))
+
+
+func _fokuskan_node_tersedia() -> void:
+	if _sedang_berpindah or (inventory_ui != null and inventory_ui.is_open):
+		return
+	for id_node in _tombol_node_map:
+		var btn: Button = _tombol_node_map[id_node]
+		if is_instance_valid(btn) and not btn.disabled and btn.focus_mode == Control.FOCUS_ALL:
+			btn.grab_focus()
+			return
 
 
 func _buat_tombol_geser(arah_kiri: bool, tip: String) -> Button:
@@ -746,7 +1104,7 @@ func _posisikan_indikator_geser() -> void:
 		)
 		_bilah_geser.size = Vector2(lebar_bilah, TINGGI_BILAH_GESER)
 		if _rel_geser != null:
-			var lebar_rel_target: float = maxf(lebar_bilah - 28.0 * 2.0 - 16.0, 48.0)
+			var lebar_rel_target: float = maxf(lebar_bilah - 28.0 * 3.0 - 24.0, 48.0)
 			_rel_geser.custom_minimum_size = Vector2(lebar_rel_target, TINGGI_REL_GESER)
 
 
@@ -808,7 +1166,6 @@ func _perbarui_indikator_geser(instan: bool = false) -> void:
 	if _tombol_geser_kanan != null:
 		_tombol_geser_kanan.disabled = not bisa_kanan
 		_tombol_geser_kanan.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if bisa_kanan else Control.CURSOR_ARROW
-	set_process(bisa_geser)
 
 	if bisa_geser and _jempol_geser != null and _rel_geser != null:
 		var lebar_rel_aktual: float = maxf(_rel_geser.size.x, _rel_geser.custom_minimum_size.x)
@@ -819,6 +1176,39 @@ func _perbarui_indikator_geser(instan: bool = false) -> void:
 		var x_jempol: float = 2.0 + floorf((lebar_rel_dalam - lebar_jempol) * rasio_pos)
 		_jempol_geser.position = Vector2(x_jempol, 2.0)
 		_jempol_geser.size = Vector2(lebar_jempol, maxf(TINGGI_REL_GESER - 4.0, 6.0))
+		_perbarui_pin_rel(lebar_rel_dalam)
+	else:
+		if _pin_rel_pemain != null:
+			_pin_rel_pemain.visible = false
+		if _pin_rel_bos != null:
+			_pin_rel_bos.visible = false
+
+
+func _perbarui_pin_rel(lebar_rel_dalam: float) -> void:
+	if GameState.peta_node.is_empty():
+		return
+	var min_x: float = GameState.peta_node[0].position.x
+	var max_x: float = min_x
+	var bos_x: float = -1.0
+	var ada_bos: bool = false
+	for n: MapNodeData in GameState.peta_node:
+		min_x = minf(min_x, n.position.x)
+		max_x = maxf(max_x, n.position.x)
+		if n.type == MapNodeData.Type.BOSS:
+			bos_x = n.position.x
+			ada_bos = true
+	var span: float = maxf(max_x - min_x, 1.0)
+	if _pin_rel_pemain != null and GameState.node_saat_ini >= 0 and GameState.node_saat_ini < GameState.peta_node.size():
+		var rasio_p: float = clampf((GameState.peta_node[GameState.node_saat_ini].position.x - min_x) / span, 0.0, 1.0)
+		_pin_rel_pemain.position = Vector2(2.0 + floorf((lebar_rel_dalam - 4.0) * rasio_p), 1.0)
+		_pin_rel_pemain.visible = true
+	if _pin_rel_bos != null:
+		if ada_bos:
+			var rasio_b: float = clampf((bos_x - min_x) / span, 0.0, 1.0)
+			_pin_rel_bos.position = Vector2(2.0 + floorf((lebar_rel_dalam - 4.0) * rasio_b), 1.0)
+			_pin_rel_bos.visible = true
+		else:
+			_pin_rel_bos.visible = false
 
 
 func _saat_tombol_keluar_ditekan() -> void:
@@ -846,6 +1236,7 @@ func _atur_status(teks: String) -> void:
 		_tampilkan_panduan_default()
 		return
 
+	_status_alert_aktif = true
 	_panel_panduan.add_theme_stylebox_override("panel", _gaya_panduan_alert)
 	if _label_judul_panduan != null:
 		var judul: String = tr("RECON LENS") if sedang_pilih_node_tersembunyi else tr("MAP NOTICE")
@@ -855,6 +1246,8 @@ func _atur_status(teks: String) -> void:
 		_garis_judul_panduan.color = Color(0.95, 0.78, 0.28, 0.85)
 	if _wadah_panduan_default != null:
 		_wadah_panduan_default.visible = false
+	if _wadah_inspeksi != null:
+		_wadah_inspeksi.visible = false
 	if _wadah_status_aktif != null:
 		_wadah_status_aktif.visible = true
 
@@ -867,7 +1260,6 @@ func _atur_status(teks: String) -> void:
 		_timer_status.timeout.connect(func() -> void:
 			if is_inside_tree() and id_saat_ini == _id_pesan_status and not sedang_pilih_node_tersembunyi:
 				_tampilkan_panduan_default())
-	_panel_panduan.reset_size()
 
 
 func _batalkan_pilih_node() -> void:
@@ -934,9 +1326,27 @@ func _atur_latar_peta(gambar_ulang: bool = true) -> void:
 	_latar.position = asal
 	_latar.size = ukuran
 
-	# Meja kanan (sebelah kertas peta): legenda 2x di tengah atas, kartu panduan tepat di bawahnya
+	# Meja kanan (sebelah kertas peta): tombol LEAVE di atas, legenda 2x di tengah, kartu panduan di bawahnya
 	var meja_x: float = asal.x + AREA_MEJA_KANAN_X * SKALA_LATAR
 	var lebar_meja: float = maxf(asal.x + ukuran.x - meja_x, 220.0)
+	if tombol_keluar != null:
+		var lebar_keluar: float = maxf(tombol_keluar.size.x, 208.0)
+		tombol_keluar.anchor_left = 0.0
+		tombol_keluar.anchor_right = 0.0
+		tombol_keluar.position = Vector2(floorf(meja_x + lebar_meja - lebar_keluar - 16.0), floorf(asal.y + 14.0))
+
+	if _tombol_tas != null:
+		_tombol_tas.position = (asal + Vector2(24.0, 22.0)).floor()
+
+	if _panel_run_hud != null:
+		var lebar_tas: float = maxf(_tombol_tas.size.x, _tombol_tas.custom_minimum_size.x) if _tombol_tas != null else 160.0
+		var x_hud: float = floorf(asal.x + 24.0 + lebar_tas + 14.0)
+		var batas_kanan_hud: float = floorf(meja_x - 16.0)
+		var lebar_hud: float = clampf(batas_kanan_hud - x_hud, 300.0, 560.0)
+		_panel_run_hud.position = Vector2(x_hud, floorf(asal.y + 24.0))
+		_panel_run_hud.custom_minimum_size = Vector2(lebar_hud, 82.0)
+		_panel_run_hud.size = Vector2(lebar_hud, 82.0)
+
 	var ukuran_legenda: Vector2 = _legenda.texture.get_size() * SKALA_LEGENDA
 	var y_legenda: float = floorf(asal.y + 102.0)
 	_legenda.position = Vector2(floorf(meja_x + (lebar_meja - ukuran_legenda.x) * 0.5), y_legenda)
@@ -947,9 +1357,8 @@ func _atur_latar_peta(gambar_ulang: bool = true) -> void:
 		var x_panduan: float = floorf(meja_x + (lebar_meja - lebar_panduan) * 0.5)
 		var y_panduan: float = floorf(_legenda.position.y + _legenda.size.y + 16.0)
 		_panel_panduan.position = Vector2(x_panduan, y_panduan)
-		_panel_panduan.custom_minimum_size = Vector2(lebar_panduan, 0.0)
-		_panel_panduan.size = Vector2(lebar_panduan, 0.0)
-		_panel_panduan.call_deferred("reset_size")
+		_panel_panduan.custom_minimum_size = Vector2(lebar_panduan, 174.0)
+		_panel_panduan.size = Vector2(lebar_panduan, 174.0)
 
 	_area_peta = Rect2(asal + AREA_NODE_LATAR.position * SKALA_LATAR, AREA_NODE_LATAR.size * SKALA_LATAR)
 	_sinkronkan_wadah_ke_area_peta()
@@ -1050,6 +1459,8 @@ func gambar_peta(reset_geser: bool = false) -> void:
 
 	_sinkronkan_offset_geser()
 	_perbarui_indikator_geser(reset_geser)
+	_perbarui_run_hud()
+	_fokuskan_node_tersedia.call_deferred()
 
 
 ## "path_walked" = sudah dilewati, "path_open" = bisa dituju sekarang, "path" = belum.
@@ -1101,16 +1512,13 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 
 	if data_node.revealed:
 		tile.texture = load(FOLDER_PETA + "node_%s.png" % _gambar_untuk_node(data_node))
-		if data_node.id == 1 and data_node.type == MapNodeData.Type.SAFEZONE:
-			tombol.tooltip_text = "Tutorial"
-		else:
-			tombol.tooltip_text = GameState.DATA_BOS[data_node.bos]["nama"] if ada_bos else _ambil_label_tipe(data_node.type)
-	else:
-		tombol.tooltip_text = "?"
 	tile.size = ukuran_node
 	tombol.add_child(tile)
 	if data_node.revealed and ada_bos:
 		_label_node(tombol, GameState.DATA_BOS[data_node.bos]["nama"].to_upper(), data_node.type == MapNodeData.Type.BOSS)
+
+	tombol.mouse_entered.connect(_tampilkan_inspeksi_node.bind(data_node))
+	tombol.mouse_exited.connect(_tutup_inspeksi_node.bind(data_node))
 
 	var bisa_dipilih: bool = false
 	if sedang_pilih_node_tersembunyi:
@@ -1131,6 +1539,7 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 			tombol.disabled = true
 
 	if bisa_dipilih:
+		tombol.focus_mode = Control.FOCUS_ALL
 		var warna_tile_aktif := Color(1.15, 1.12, 1.05)
 		tile.modulate = warna_tile_aktif
 		var cincin := _tekstur_peta("ring_open")
@@ -1138,12 +1547,23 @@ func buat_tombol_node(data_node: MapNodeData) -> void:
 		cincin.modulate = Color(1.35, 1.28, 1.1, 1.0)
 		tombol.add_child(cincin)
 		tombol.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tombol.mouse_entered.connect(func() -> void:
+		var sorot_masuk := func() -> void:
 			cincin.texture = load(FOLDER_PETA + "ring_hover.png")
-			tile.modulate = Color(1.32, 1.28, 1.18))
-		tombol.mouse_exited.connect(func() -> void:
+			tile.modulate = Color(1.32, 1.28, 1.18)
+		var sorot_keluar := func() -> void:
+			if not tombol.has_focus():
+				cincin.texture = load(FOLDER_PETA + "ring_open.png")
+				tile.modulate = warna_tile_aktif
+		tombol.mouse_entered.connect(sorot_masuk)
+		tombol.mouse_exited.connect(sorot_keluar)
+		tombol.focus_entered.connect(func() -> void:
+			sorot_masuk.call()
+			_tampilkan_inspeksi_node(data_node, false)
+			_pastikan_node_terlihat(data_node))
+		tombol.focus_exited.connect(func() -> void:
 			cincin.texture = load(FOLDER_PETA + "ring_open.png")
-			tile.modulate = warna_tile_aktif)
+			tile.modulate = warna_tile_aktif
+			_tutup_inspeksi_node(data_node))
 		var kedip := cincin.create_tween().set_loops()
 		kedip.tween_property(cincin, "modulate:a", 0.7, 0.45)
 		kedip.tween_property(cincin, "modulate:a", 1.0, 0.45)
@@ -1202,17 +1622,20 @@ func _saat_target_reveal_ditekan(node_id: int) -> void:
 	if not sedang_pilih_node_tersembunyi or _sudah_geser_cukup:
 		return
 
-	if GameState.buka_satu_node(node_id):
-		if bagian_siap != "" and indeks_siap >= 0:
-			GameState.hapus_item_slot(bagian_siap, indeks_siap)
+	var berhasil: bool = GameState.buka_satu_node(node_id)
+	if berhasil and bagian_siap != "" and indeks_siap >= 0:
+		GameState.hapus_item_slot(bagian_siap, indeks_siap)
+
+	sedang_pilih_node_tersembunyi = false
+	bagian_siap = ""
+	indeks_siap = -1
+
+	if berhasil:
 		Sfx.mainkan("peta_lensa_recon")
 		_atur_status(tr("Revealed node #%d!") % node_id)
 	else:
 		_atur_status(tr("That node is already revealed."))
 
-	sedang_pilih_node_tersembunyi = false
-	bagian_siap = ""
-	indeks_siap = -1
 	_perbarui_label_tombol_inventory()
 	gambar_peta(false)
 

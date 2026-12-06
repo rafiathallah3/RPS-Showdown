@@ -130,10 +130,23 @@ func _saat_node_masuk(node: Node) -> void:
 func _mulai() -> void:
 	if not is_instance_valid(_scene_target):
 		return
-	get_tree().paused = true  # timer ronde berhenti selama tutorial
-	while Transisi.sedang_transisi:  # tunggu layar transisi selesai terbuka
+	if _mode_aktif == "peta":
+		while is_instance_valid(_scene_target) and (
+			Transisi.sedang_transisi
+			or not GameState.run_aktif
+			or KarakterMenu.sedang_terbuka()
+		):
+			await get_tree().process_frame
+		if not is_instance_valid(_scene_target):
+			_scene_target = null
+			return
 		await get_tree().process_frame
-	await get_tree().process_frame
+		get_tree().paused = true
+	else:
+		get_tree().paused = true  # timer ronde berhenti selama tutorial
+		while Transisi.sedang_transisi:  # tunggu layar transisi selesai terbuka
+			await get_tree().process_frame
+		await get_tree().process_frame
 	if not is_instance_valid(_scene_target):
 		get_tree().paused = false
 		_scene_target = null
