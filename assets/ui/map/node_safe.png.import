@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cldewsf13wmlc"
-path="res://.godot/imported/node_safe.png-f124f675a3d0ac7d0aa33c659500ebc7.ctex"
+path="res://.godot/imported/node_safe.png-d19cb66ab761ee2058d0ab33d0122e73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/map/node_safe.png"
-dest_files=["res://.godot/imported/node_safe.png-f124f675a3d0ac7d0aa33c659500ebc7.ctex"]
+source_file="res://assets/ui/map/node_safe.png"
+dest_files=["res://.godot/imported/node_safe.png-d19cb66ab761ee2058d0ab33d0122e73.ctex"]
 
 [params]
 

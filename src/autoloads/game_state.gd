@@ -30,10 +30,20 @@ const DATA_BOS: Dictionary = {
 	"deus": {"nama": "Deus", "mini": false, "sheet": "res://assets/sprites/characters/overworld/deus_sheet.png"},
 }
 const DIR_PORTRAIT: String = "res://assets/sprites/characters/portraits/"
-const PORTRAIT_KHUSUS: Dictionary = {
-	"cataclysm": DIR_PORTRAIT + "Cataclysm_Portrait-Sheet.png",
+const PORTRAIT_DIALOGUE: Dictionary = {
+	"cataclysm": DIR_PORTRAIT + "Cataclysm_Portrait_Dialogue_idle_sheet.png",
+	"deus": DIR_PORTRAIT + "Deus_Portrait_Dialogue_idle_sheet.png",
+	"hobo": DIR_PORTRAIT + "Hobo_Potrait_Dialogue_idle_sheet.png",
+	"iman": DIR_PORTRAIT + "Iman_Portrait_Dialogue_idle_sheet.png",
+	"malik": DIR_PORTRAIT + "Malik_Portrait_Dialogue_idle_sheet.png",
+	"valentine": DIR_PORTRAIT + "Valentine_Potrait_Dialogue_idle_sheet.png",
 }
-const PORTRAIT_HADAP_KIRI: Array[String] = ["cataclysm"]
+const PORTRAIT_FIGHT: Dictionary = {
+	"cataclysm": DIR_PORTRAIT + "Cataclysm_Portrait_Fight_Sheet.png",
+	"iman": DIR_PORTRAIT + "Iman_Portrait_Fight_idle_sheet.png",
+	"valentine": DIR_PORTRAIT + "Valentine_Portrait_Fight_idle_sheet.png",
+}
+const PORTRAIT_FIGHT_HADAP_KIRI: Array[String] = ["cataclysm", "valentine"]
 
 ## Urutan = urutan di menu pilih karakter. Hobo & Valentine terbuka dari awal.
 ## "syarat" = petunjuk cara membuka (tampil di kartu terkunci).
@@ -702,8 +712,10 @@ func bos_aktif() -> String:
 	return peta_node[node_bos_aktif].bos
 
 
-func portrait_hadap_kiri(id_karakter: String) -> bool:
-	return id_karakter in PORTRAIT_HADAP_KIRI
+func portrait_hadap_kiri(id_karakter: String, mode: String = "dialogue") -> bool:
+	if mode == "fight":
+		return id_karakter in PORTRAIT_FIGHT_HADAP_KIRI
+	return false
 
 
 func kurangi_durabilitas_item(item: ItemData, bagian: String = "equipped") -> bool:
@@ -723,20 +735,31 @@ func kurangi_durabilitas_item(item: ItemData, bagian: String = "equipped") -> bo
 	return hancur
 
 
-func portrait_karakter(id_karakter: String) -> Texture2D:
-	if _cache_portrait.has(id_karakter):
-		return _cache_portrait[id_karakter]
+func portrait_karakter(id_karakter: String, mode: String = "dialogue") -> Texture2D:
+	var kunci_cache: String = "%s:%s" % [mode, id_karakter]
+	if _cache_portrait.has(kunci_cache):
+		return _cache_portrait[kunci_cache]
 	var kandidat: Array[String] = []
-	if PORTRAIT_KHUSUS.has(id_karakter):
-		kandidat.append(str(PORTRAIT_KHUSUS[id_karakter]))
+	if mode == "fight" and PORTRAIT_FIGHT.has(id_karakter):
+		kandidat.append(str(PORTRAIT_FIGHT[id_karakter]))
+	if PORTRAIT_DIALOGUE.has(id_karakter):
+		kandidat.append(str(PORTRAIT_DIALOGUE[id_karakter]))
+	var nama_kap: String = id_karakter.capitalize()
+	if mode == "fight":
+		kandidat.append(DIR_PORTRAIT + nama_kap + "_Portrait_Fight_idle_sheet.png")
+		kandidat.append(DIR_PORTRAIT + nama_kap + "_Portrait_Fight_Sheet.png")
+		kandidat.append(DIR_PORTRAIT + nama_kap + "_Portrait_Fight.png")
+	kandidat.append(DIR_PORTRAIT + nama_kap + "_Portrait_Dialogue_idle_sheet.png")
+	kandidat.append(DIR_PORTRAIT + nama_kap + "_Potrait_Dialogue_idle_sheet.png")
+	kandidat.append(DIR_PORTRAIT + nama_kap + "_Portrait_Dialogue.png")
 	kandidat.append(DIR_PORTRAIT + id_karakter + "_idle_sheet.png")
 	kandidat.append(DIR_PORTRAIT + id_karakter + ".png")
 	for path in kandidat:
 		if ResourceLoader.exists(path):
 			var tex: Texture2D = load(path)
-			_cache_portrait[id_karakter] = tex
+			_cache_portrait[kunci_cache] = tex
 			return tex
-	_cache_portrait[id_karakter] = null
+	_cache_portrait[kunci_cache] = null
 	return null
 
 

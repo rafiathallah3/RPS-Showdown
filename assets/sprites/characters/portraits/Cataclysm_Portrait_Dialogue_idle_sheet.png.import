@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bldpxn406pf22"
-path="res://.godot/imported/malik_idle_sheet.png-6e747fef2537b93c12cab9f8b4375f84.ctex"
+uid="uid://ovoiost4y34r"
+path="res://.godot/imported/Cataclysm_Portrait_Dialogue_idle_sheet.png-52915503f5a9ec4b1104981f896c62de.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/malik_idle_sheet.png"
-dest_files=["res://.godot/imported/malik_idle_sheet.png-6e747fef2537b93c12cab9f8b4375f84.ctex"]
+source_file="res://assets/sprites/characters/portraits/Cataclysm_Portrait_Dialogue_idle_sheet.png"
+dest_files=["res://.godot/imported/Cataclysm_Portrait_Dialogue_idle_sheet.png-52915503f5a9ec4b1104981f896c62de.ctex"]
 
 [params]
 

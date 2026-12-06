@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ovoiost4y34r"
-path="res://.godot/imported/cataclysm_idle_sheet.png-3d3984e56b4e07ad2488017dab135a50.ctex"
+uid="uid://dv76t3c8k8av7"
+path="res://.godot/imported/Cataclysm_Portrait_Fight_Sheet.png-45c2a8c76620bd7e5259231e7efc9a19.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/cataclysm_idle_sheet.png"
-dest_files=["res://.godot/imported/cataclysm_idle_sheet.png-3d3984e56b4e07ad2488017dab135a50.ctex"]
+source_file="res://assets/sprites/characters/portraits/Cataclysm_Portrait_Fight_Sheet.png"
+dest_files=["res://.godot/imported/Cataclysm_Portrait_Fight_Sheet.png-45c2a8c76620bd7e5259231e7efc9a19.ctex"]
 
 [params]
 

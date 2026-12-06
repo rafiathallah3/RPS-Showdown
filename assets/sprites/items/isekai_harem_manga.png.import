@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cavecmho46inb"
-path="res://.godot/imported/isekai_harem_manga.png-06c9d4cb784df62270a65b0a145f0f7d.ctex"
+path="res://.godot/imported/isekai_harem_manga.png-4e34ff997f049434031562ce0a29fa7d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/isekai_harem_manga.png"
-dest_files=["res://.godot/imported/isekai_harem_manga.png-06c9d4cb784df62270a65b0a145f0f7d.ctex"]
+source_file="res://assets/sprites/items/isekai_harem_manga.png"
+dest_files=["res://.godot/imported/isekai_harem_manga.png-4e34ff997f049434031562ce0a29fa7d.ctex"]
 
 [params]
 

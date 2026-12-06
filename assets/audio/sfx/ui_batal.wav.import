@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://dkbco1ogc1o1j"
-path="res://.godot/imported/ui_batal.wav-1a36f7da7ab0945767e2706b01768ce0.sample"
+path="res://.godot/imported/ui_batal.wav-9a2eb049e38a0f9453433539e04344a6.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/ui_batal.wav"
-dest_files=["res://.godot/imported/ui_batal.wav-1a36f7da7ab0945767e2706b01768ce0.sample"]
+source_file="res://assets/audio/sfx/ui_batal.wav"
+dest_files=["res://.godot/imported/ui_batal.wav-9a2eb049e38a0f9453433539e04344a6.sample"]
 
 [params]
 

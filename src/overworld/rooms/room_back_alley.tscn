@@ -19,119 +19,119 @@ accent_color = Color(0.74, 0.56, 0.16, 1)
 is_dark_room = true
 ambient_darkness = Color(0.13, 0.13, 0.17, 1)
 
-[node name="AsphaltPatch1" type="ColorRect" parent="Decor" index="0" unique_id=1311221542]
+[node name="AsphaltPatch1" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="0" unique_id=1311221542]
 offset_left = 56.0
 offset_top = 86.0
 offset_right = 216.0
 offset_bottom = 214.0
 color = Color(0.11, 0.12, 0.15, 0.9)
 
-[node name="AsphaltPatch2" type="ColorRect" parent="Decor" index="1" unique_id=1237222315]
+[node name="AsphaltPatch2" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="1" unique_id=1237222315]
 offset_left = 264.0
 offset_top = 236.0
 offset_right = 424.0
 offset_bottom = 384.0
 color = Color(0.11, 0.12, 0.15, 0.9)
 
-[node name="LaneStripe1" type="ColorRect" parent="Decor" index="2"]
+[node name="LaneStripe1" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="2" unique_id=277817324]
 offset_left = 232.0
 offset_top = 64.0
 offset_right = 248.0
 offset_bottom = 132.0
 color = Color(0.62, 0.48, 0.16, 0.42)
 
-[node name="LaneStripe2" type="ColorRect" parent="Decor" index="3"]
+[node name="LaneStripe2" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="3" unique_id=2014212370]
 offset_left = 232.0
 offset_top = 186.0
 offset_right = 248.0
 offset_bottom = 254.0
 color = Color(0.62, 0.48, 0.16, 0.35)
 
-[node name="StormDrainOuter" type="ColorRect" parent="Decor" index="4"]
+[node name="StormDrainOuter" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="4" unique_id=1750779959]
 offset_left = 148.0
 offset_top = 216.0
 offset_right = 192.0
 offset_bottom = 248.0
 color = Color(0.22, 0.18, 0.15, 1)
 
-[node name="StormDrainBar1" type="ColorRect" parent="Decor" index="5"]
+[node name="StormDrainBar1" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="5" unique_id=1746172369]
 offset_left = 154.0
 offset_top = 222.0
 offset_right = 186.0
 offset_bottom = 226.0
 color = Color(0.05, 0.05, 0.06, 1)
 
-[node name="StormDrainBar2" type="ColorRect" parent="Decor" index="6"]
+[node name="StormDrainBar2" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="6" unique_id=437347145]
 offset_left = 154.0
 offset_top = 230.0
 offset_right = 186.0
 offset_bottom = 234.0
 color = Color(0.05, 0.05, 0.06, 1)
 
-[node name="StormDrainBar3" type="ColorRect" parent="Decor" index="7"]
+[node name="StormDrainBar3" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="7" unique_id=861621304]
 offset_left = 154.0
 offset_top = 238.0
 offset_right = 186.0
 offset_bottom = 242.0
 color = Color(0.05, 0.05, 0.06, 1)
 
-[node name="OilPuddle" type="ColorRect" parent="Decor" index="8"]
+[node name="OilPuddle" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="8" unique_id=1795907376]
 offset_left = 292.0
 offset_top = 92.0
 offset_right = 374.0
 offset_bottom = 138.0
 color = Color(0.07, 0.09, 0.11, 0.78)
 
-[node name="OilSheen" type="ColorRect" parent="Decor" index="9"]
+[node name="OilSheen" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="9" unique_id=108552130]
 offset_left = 308.0
 offset_top = 102.0
 offset_right = 342.0
 offset_bottom = 112.0
 color = Color(0.22, 0.34, 0.36, 0.32)
 
-[node name="BrickRubbleNW" type="ColorRect" parent="Decor" index="10"]
+[node name="BrickRubbleNW" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="10" unique_id=750160756]
 offset_left = 36.0
 offset_top = 40.0
 offset_right = 112.0
 offset_bottom = 66.0
 color = Color(0.26, 0.14, 0.11, 0.65)
 
-[node name="BrickChunk1" type="ColorRect" parent="Decor" index="11"]
+[node name="BrickChunk1" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="11" unique_id=1004367483]
 offset_left = 48.0
 offset_top = 46.0
 offset_right = 62.0
 offset_bottom = 54.0
 color = Color(0.38, 0.18, 0.13, 0.9)
 
-[node name="BrickChunk2" type="ColorRect" parent="Decor" index="12"]
+[node name="BrickChunk2" type="ColorRect" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="12" unique_id=2100608366]
 offset_left = 78.0
 offset_top = 52.0
 offset_right = 90.0
 offset_bottom = 60.0
 color = Color(0.34, 0.16, 0.12, 0.85)
 
-[node name="AlleyChestNorth" parent="Interactables" index="1" unique_id=2011313386 instance=ExtResource("2_chest")]
+[node name="AlleyChestNorth" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="1" unique_id=2011313386 instance=ExtResource("2_chest")]
 position = Vector2(59, 128)
 chest_id = "alley_chest_north"
 loot = Array[ExtResource("9_item_script")]([ExtResource("5_bat"), ExtResource("6_knife"), ExtResource("7_esteh")])
 
-[node name="AlleyChestEast" parent="Interactables" index="2" unique_id=274017632 instance=ExtResource("2_chest")]
+[node name="AlleyChestEast" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="2" unique_id=274017632 instance=ExtResource("2_chest")]
 position = Vector2(360, 170)
 chest_id = "alley_chest_east"
 loot = Array[ExtResource("9_item_script")]([ExtResource("8_hourglass"), ExtResource("5_bat")])
 
-[node name="LooseKnife" parent="Interactables" index="3" unique_id=1991922949 instance=ExtResource("3_item")]
+[node name="LooseKnife" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="3" unique_id=1991922949 instance=ExtResource("3_item")]
 position = Vector2(340, 330)
 item_data = ExtResource("6_knife")
 persistence_key = "back_alley:loose_knife"
 
-[node name="LoreAlleyWarning" parent="Interactables" index="4" unique_id=196556920 instance=ExtResource("4_lore")]
+[node name="LoreAlleyWarning" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="4" unique_id=196556920 instance=ExtResource("4_lore")]
 position = Vector2(230, 280)
 lore_id = "alley_warning"
 lore_title = "Chalk-Smudged Flyer"
 lore_body = "Rule #1 of the Back Alley: never throw Rock twice against the locals. They count your knuckles before you even raise your hand."
 
-[node name="LoreSupplyStash" parent="Interactables" index="5" unique_id=1282786844 instance=ExtResource("4_lore")]
+[node name="LoreSupplyStash" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="5" unique_id=1282786844 instance=ExtResource("4_lore")]
 position = Vector2(110, 310)
 lore_id = "alley_stash"
 lore_title = "Courier's Receipt"

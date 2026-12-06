@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1fq2diurt14y"
-path="res://.godot/imported/kandil_sheet.png-a9eb2e47f763ad673b60553c48406241.ctex"
+path="res://.godot/imported/kandil_sheet.png-d812d71f23f8c3e5212fe818a57456f2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/boss_rooms/valentine/kandil_sheet.png"
-dest_files=["res://.godot/imported/kandil_sheet.png-a9eb2e47f763ad673b60553c48406241.ctex"]
+source_file="res://assets/sprites/boss_rooms/valentine/kandil_sheet.png"
+dest_files=["res://.godot/imported/kandil_sheet.png-d812d71f23f8c3e5212fe818a57456f2.ctex"]
 
 [params]
 

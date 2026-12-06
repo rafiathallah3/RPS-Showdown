@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4ex4ntt4l1nj"
-path="res://.godot/imported/iman.png-3dfa715f633336f6050e34370f2079d6.ctex"
+uid="uid://cb04v2v4o1bgt"
+path="res://.godot/imported/Iman_Portrait_Dialogue_idle_sheet.png-2c3a57d1b173f59bdf850a9344d21072.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/iman.png"
-dest_files=["res://.godot/imported/iman.png-3dfa715f633336f6050e34370f2079d6.ctex"]
+source_file="res://assets/sprites/characters/portraits/Iman_Portrait_Dialogue_idle_sheet.png"
+dest_files=["res://.godot/imported/Iman_Portrait_Dialogue_idle_sheet.png-2c3a57d1b173f59bdf850a9344d21072.ctex"]
 
 [params]
 

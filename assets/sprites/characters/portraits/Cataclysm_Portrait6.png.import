@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvosh854oxwkb"
-path="res://.godot/imported/Cataclysm_Portrait6.png-a74f6a5fbe064b4cb2ad19269d96b352.ctex"
+path="res://.godot/imported/Cataclysm_Portrait6.png-57f8398286e6adfef46ea835468b4296.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/Cataclysm_Portrait6.png"
-dest_files=["res://.godot/imported/Cataclysm_Portrait6.png-a74f6a5fbe064b4cb2ad19269d96b352.ctex"]
+source_file="res://assets/sprites/characters/portraits/Cataclysm_Portrait6.png"
+dest_files=["res://.godot/imported/Cataclysm_Portrait6.png-57f8398286e6adfef46ea835468b4296.ctex"]
 
 [params]
 

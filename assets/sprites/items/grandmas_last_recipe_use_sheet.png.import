@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://br2dnws3qi8pm"
-path="res://.godot/imported/grandmas_last_recipe_use_sheet.png-7520e919736fe388f228e553b03d2e05.ctex"
+path="res://.godot/imported/grandmas_last_recipe_use_sheet.png-fc5389196cb34d64f2bd10fe87077923.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/grandmas_last_recipe_use_sheet.png"
-dest_files=["res://.godot/imported/grandmas_last_recipe_use_sheet.png-7520e919736fe388f228e553b03d2e05.ctex"]
+source_file="res://assets/sprites/items/grandmas_last_recipe_use_sheet.png"
+dest_files=["res://.godot/imported/grandmas_last_recipe_use_sheet.png-fc5389196cb34d64f2bd10fe87077923.ctex"]
 
 [params]
 

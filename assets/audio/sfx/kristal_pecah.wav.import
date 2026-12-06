@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://cjgrn7tsudrwk"
-path="res://.godot/imported/kristal_pecah.wav-611fb404066748a691957d5d39903d69.sample"
+path="res://.godot/imported/kristal_pecah.wav-3083762391da6d8b9f00377db6e06666.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/kristal_pecah.wav"
-dest_files=["res://.godot/imported/kristal_pecah.wav-611fb404066748a691957d5d39903d69.sample"]
+source_file="res://assets/audio/sfx/kristal_pecah.wav"
+dest_files=["res://.godot/imported/kristal_pecah.wav-3083762391da6d8b9f00377db6e06666.sample"]
 
 [params]
 

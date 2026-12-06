@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd528kx05pxj5"
-path="res://.godot/imported/dinding.png-3242fc88a2e28c3329b2438595c5f165.ctex"
+path="res://.godot/imported/dinding.png-29f9e9b4661fd0ea18993847d4ab7c9f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/rooms/chance_room/dinding.png"
-dest_files=["res://.godot/imported/dinding.png-3242fc88a2e28c3329b2438595c5f165.ctex"]
+source_file="res://assets/sprites/rooms/chance_room/dinding.png"
+dest_files=["res://.godot/imported/dinding.png-29f9e9b4661fd0ea18993847d4ab7c9f.ctex"]
 
 [params]
 

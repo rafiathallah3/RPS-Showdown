@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfqs0j32o0smh"
-path="res://.godot/imported/cataclysm.png-32af6d4241edcd54cf2995ac38759413.ctex"
+uid="uid://c1s2b2xhdfb50"
+path="res://.godot/imported/Valentine_Potrait_Dialogue_idle_sheet.png-492b7fa9e82bd7fc0ef138ca06e78460.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/cataclysm.png"
-dest_files=["res://.godot/imported/cataclysm.png-32af6d4241edcd54cf2995ac38759413.ctex"]
+source_file="res://assets/sprites/characters/portraits/Valentine_Potrait_Dialogue_idle_sheet.png"
+dest_files=["res://.godot/imported/Valentine_Potrait_Dialogue_idle_sheet.png-492b7fa9e82bd7fc0ef138ca06e78460.ctex"]
 
 [params]
 

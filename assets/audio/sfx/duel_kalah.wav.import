@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://6pcsywi8nuxg"
-path="res://.godot/imported/duel_kalah.wav-6e7314fb34029b5fb3938d440677d0a0.sample"
+path="res://.godot/imported/duel_kalah.wav-1420fde92b9e5ce9e7d8839f78886db5.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/duel_kalah.wav"
-dest_files=["res://.godot/imported/duel_kalah.wav-6e7314fb34029b5fb3938d440677d0a0.sample"]
+source_file="res://assets/audio/sfx/duel_kalah.wav"
+dest_files=["res://.godot/imported/duel_kalah.wav-1420fde92b9e5ce9e7d8839f78886db5.sample"]
 
 [params]
 

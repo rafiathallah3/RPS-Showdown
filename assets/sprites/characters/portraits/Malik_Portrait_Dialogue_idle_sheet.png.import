@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cb04v2v4o1bgt"
-path="res://.godot/imported/iman_idle_sheet.png-9fa1df565a80db3852aa118099b909a8.ctex"
+uid="uid://bldpxn406pf22"
+path="res://.godot/imported/Malik_Portrait_Dialogue_idle_sheet.png-06233101fda10938595c2fd5f19753da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/iman_idle_sheet.png"
-dest_files=["res://.godot/imported/iman_idle_sheet.png-9fa1df565a80db3852aa118099b909a8.ctex"]
+source_file="res://assets/sprites/characters/portraits/Malik_Portrait_Dialogue_idle_sheet.png"
+dest_files=["res://.godot/imported/Malik_Portrait_Dialogue_idle_sheet.png-06233101fda10938595c2fd5f19753da.ctex"]
 
 [params]
 

@@ -28,7 +28,6 @@
 [ext_resource type="Texture2D" uid="uid://j1mx3kpn6db1" path="res://assets/ui/main_menu/slider_grabber_hi_x3.png" id="26_grab_hi"]
 [ext_resource type="Texture2D" uid="uid://c1rxdm5ymhqw4" path="res://assets/ui/main_menu/toggle_on_x3.png" id="27_on"]
 [ext_resource type="Texture2D" uid="uid://ct2eran61w3gk" path="res://assets/ui/main_menu/toggle_off_x3.png" id="28_off"]
-[ext_resource type="Texture2D" uid="uid://cl4iyncf4j6rb" path="res://assets/PRABOWO.jpg" id="29_vmxns"]
 
 [sub_resource type="StyleBoxEmpty" id="Style_empty"]
 
@@ -375,7 +374,3 @@ script = ExtResource("2_btn")
 normal_texture = ExtResource("19_back_n")
 hover_sheet = ExtResource("20_back_h")
 pressed_sheet = ExtResource("21_back_p")
-
-[node name="Prabowo" type="Sprite2D" parent="." unique_id=555537736]
-position = Vector2(211, 352)
-texture = ExtResource("29_vmxns")

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cifkef1r4c643"
-path="res://.godot/imported/Deus_Gun.png-db3123409ca50cf7a9f570e20f2f1472.ctex"
+path="res://.godot/imported/Deus_Gun.png-c20d6b5f87bb7d1f3cdb91d8689b556d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Deus_Gun.png"
-dest_files=["res://.godot/imported/Deus_Gun.png-db3123409ca50cf7a9f570e20f2f1472.ctex"]
+source_file="res://assets/sprites/Deus_Gun.png"
+dest_files=["res://.godot/imported/Deus_Gun.png-c20d6b5f87bb7d1f3cdb91d8689b556d.ctex"]
 
 [params]
 

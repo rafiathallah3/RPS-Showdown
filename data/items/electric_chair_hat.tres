@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bovtdemjuktx7"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_item"]
-[ext_resource type="Texture2D" uid="uid://dexh4dfto861o" path="res://assets/sprites/items/electric_chair_hat.png" id="2_icon"]
 [ext_resource type="Resource" uid="uid://b8e0kfiqjhmt8" path="res://data/tiers/epic.tres" id="3_tier"]
 [ext_resource type="Script" uid="uid://cofe74guoep0g" path="res://src/upgrader/item_effect.gd" id="4_effect"]
 
@@ -12,12 +11,15 @@ short_label = "1HP +50%"
 value = 0.5
 duration_rounds = -1
 
+[sub_resource type="Resource" id="Resource_astqa"]
+metadata/__load_path__ = "res://assets/sprites/items/electric_chair_hat.png"
+
 [resource]
 script = ExtResource("1_item")
 id = "E05"
 display_name = "Electric Chair Hat"
 description = "(ACTIVATES ONLY ONCE) When your HP reaches <= 0, revive with 1 HP, and you have 50% increase to ALL stats."
-icon = ExtResource("2_icon")
+icon = SubResource("Resource_astqa")
 tier = ExtResource("3_tier")
 item_type = 1
 effect = SubResource("ItemEffect_1")

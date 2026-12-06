@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://fsslxd6kghbb"
-path="res://.godot/imported/malik_1_sheet.png-580cda95ebc6c08aa5345e96822de2c7.ctex"
+path="res://.godot/imported/malik_1_sheet.png-663402afe029545236f8101f9425099e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/cutscene_akhir/malik_1_sheet.png"
-dest_files=["res://.godot/imported/malik_1_sheet.png-580cda95ebc6c08aa5345e96822de2c7.ctex"]
+source_file="res://assets/ui/cutscene_akhir/malik_1_sheet.png"
+dest_files=["res://.godot/imported/malik_1_sheet.png-663402afe029545236f8101f9425099e.ctex"]
 
 [params]
 

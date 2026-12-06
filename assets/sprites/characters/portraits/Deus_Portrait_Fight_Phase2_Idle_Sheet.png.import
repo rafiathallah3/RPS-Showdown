@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv76t3c8k8av7"
-path="res://.godot/imported/Cataclysm_Portrait-Sheet.png-81b45d5d811d2d0a18502a2ce9c11bc5.ctex"
+uid="uid://sad5ndjwoljk"
+path="res://.godot/imported/Deus_Portrait_Fight_Phase2_Idle_Sheet.png-06d4296bdf3892eca30f2dcc208f7210.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/Cataclysm_Portrait-Sheet.png"
-dest_files=["res://.godot/imported/Cataclysm_Portrait-Sheet.png-81b45d5d811d2d0a18502a2ce9c11bc5.ctex"]
+source_file="res://assets/sprites/characters/portraits/Deus_Portrait_Fight_Phase2_Idle_Sheet.png"
+dest_files=["res://.godot/imported/Deus_Portrait_Fight_Phase2_Idle_Sheet.png-06d4296bdf3892eca30f2dcc208f7210.ctex"]
 
 [params]
 

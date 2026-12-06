@@ -44,8 +44,14 @@ const DEUS_PAPER_P2_PATH: String = "res://assets/sprites/Deus_Paper_Phase2-Sheet
 const DEUS_SCISSORS_P2_PATH: String = "res://assets/sprites/Deus_Scissors_Phase2sheet.png"
 const DEUS_BEAST_P2_PATH: String = "res://assets/sprites/Deus_Beast_Phase2-Sheet.png"
 const DEUS_GUN_PATH: String = "res://assets/sprites/Deus_Gun.png"
-const DEUS_PORTRAIT_P1_PATH: String = "res://assets/sprites/characters/portraits/deus_idle_sheet.png"
-const DEUS_PORTRAIT_P2_PATH: String = "res://assets/sprites/characters/portraits/DeusGhossan-Sheet.png"
+const DEUS_PORTRAIT_P1_PATH: String = "res://assets/sprites/characters/portraits/Deus_Portrait_Dialogue_idle_sheet.png"
+const DEUS_PORTRAIT_P2_PATH: String = "res://assets/sprites/characters/portraits/Deus_Portrait_Fight_Phase2_Idle_Sheet.png"
+const PORTRAIT_GRID_2X2_FRAMES: Array[Rect2] = [
+	Rect2(0.0, 0.0, 64.0, 64.0),
+	Rect2(64.0, 0.0, 64.0, 64.0),
+	Rect2(0.0, 64.0, 64.0, 64.0),
+	Rect2(64.0, 64.0, 64.0, 64.0),
+]
 const DEUS_PORTRAIT_P2_FRAMES: Array[Rect2] = [
 	Rect2(0.0, 0.0, 64.0, 64.0),
 	Rect2(64.0, 0.0, 64.0, 64.0),
@@ -80,9 +86,9 @@ const SET_LENGAN: Dictionary = {
 	"deus": {
 		CombatRules.Pilihan.BATU: "res://assets/sprites/Deus_Rock.png",
 		CombatRules.Pilihan.KERTAS: "res://assets/sprites/Deus_Hands.png",
-		CombatRules.Pilihan.GUNTING: DEUS_SCISSORS_P2_PATH,
+		CombatRules.Pilihan.GUNTING: "res://assets/sprites/Deus_Scissors.png",
 		CombatRules.Pilihan.SENJATA: DEUS_GUN_PATH,
-		CombatRules.Pilihan.BUAS: DEUS_BEAST_P2_PATH,
+		CombatRules.Pilihan.BUAS: "res://assets/sprites/Deus_Beast.png",
 	},
 }
 
@@ -263,6 +269,8 @@ var _tween_warna_hp_lawan: Tween = null
 
 var _sheet_portrait_pemain: Texture2D = null
 var _atlas_portrait_pemain := AtlasTexture.new()
+var _frames_portrait_pemain: Array[Rect2] = []
+var _fps_portrait_pemain: float = 0.0
 var _frame_portrait_pemain: int = 0
 var _waktu_portrait_pemain: float = 0.0
 
@@ -2082,17 +2090,19 @@ func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void
 	if id_efektif == "deus" and not _deus_fase2_aktif and ResourceLoader.exists(DEUS_PORTRAIT_P1_PATH):
 		tex = load(DEUS_PORTRAIT_P1_PATH) as Texture2D
 	if tex == null:
-		tex = GameState.portrait_karakter(id_efektif)
+		tex = GameState.portrait_karakter(id_efektif, "fight")
 	if tex == null:
 		id_efektif = "iman" if adalah_pemain else "cataclysm"
-		tex = GameState.portrait_karakter(id_efektif)
+		tex = GameState.portrait_karakter(id_efektif, "fight")
 	var target_rect: TextureRect = portrait_pemain if adalah_pemain else portrait_lawan
-	var flip_dasar: bool = GameState.portrait_hadap_kiri(id_efektif)
+	var flip_dasar: bool = GameState.portrait_hadap_kiri(id_efektif, "fight")
 	target_rect.flip_h = ((not adalah_pemain) != flip_dasar)
 	if adalah_pemain:
 		_sheet_portrait_pemain = null
 		_frame_portrait_pemain = 0
 		_waktu_portrait_pemain = 0.0
+		_frames_portrait_pemain.clear()
+		_fps_portrait_pemain = 0.0
 	else:
 		_sheet_portrait_lawan = null
 		_frame_portrait_lawan = 0
@@ -2102,7 +2112,22 @@ func _pasang_portrait_karakter(id_karakter: String, adalah_pemain: bool) -> void
 	if tex == null:
 		target_rect.texture = null
 		return
-	if tex.get_width() > tex.get_height():
+	if tex.get_width() == 128 and tex.get_height() == 128:
+		if adalah_pemain:
+			_sheet_portrait_pemain = tex
+			_frames_portrait_pemain = PORTRAIT_GRID_2X2_FRAMES.duplicate()
+			_fps_portrait_pemain = DEUS_PORTRAIT_P2_FPS
+			_atlas_portrait_pemain.atlas = tex
+			_atlas_portrait_pemain.region = _frames_portrait_pemain[0]
+			target_rect.texture = _atlas_portrait_pemain
+		else:
+			_sheet_portrait_lawan = tex
+			_frames_portrait_lawan = PORTRAIT_GRID_2X2_FRAMES.duplicate()
+			_fps_portrait_lawan = DEUS_PORTRAIT_P2_FPS
+			_atlas_portrait_lawan.atlas = tex
+			_atlas_portrait_lawan.region = _frames_portrait_lawan[0]
+			target_rect.texture = _atlas_portrait_lawan
+	elif tex.get_width() > tex.get_height():
 		var h: float = float(tex.get_height())
 		if adalah_pemain:
 			_sheet_portrait_pemain = tex
@@ -2138,13 +2163,20 @@ func _pasang_portrait_deus_fase2() -> void:
 func _perbarui_animasi_portrait(delta: float) -> void:
 	if _sheet_portrait_pemain != null:
 		_waktu_portrait_pemain += delta
-		var jumlah_p: int = floori(float(_sheet_portrait_pemain.get_width()) / _sheet_portrait_pemain.get_height())
-		var durasi_p: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_pemain % KotakDialog.DURASI_PORTRAIT.size()]
-		if _waktu_portrait_pemain >= durasi_p and jumlah_p > 0:
-			_waktu_portrait_pemain -= durasi_p
-			_frame_portrait_pemain = (_frame_portrait_pemain + 1) % jumlah_p
-			var hp_h: float = float(_sheet_portrait_pemain.get_height())
-			_atlas_portrait_pemain.region = Rect2(_frame_portrait_pemain * hp_h, 0.0, hp_h, hp_h)
+		if not _frames_portrait_pemain.is_empty() and _fps_portrait_pemain > 0.0:
+			var durasi_grid_p: float = 1.0 / _fps_portrait_pemain
+			if _waktu_portrait_pemain >= durasi_grid_p:
+				_waktu_portrait_pemain -= durasi_grid_p
+				_frame_portrait_pemain = (_frame_portrait_pemain + 1) % _frames_portrait_pemain.size()
+				_atlas_portrait_pemain.region = _frames_portrait_pemain[_frame_portrait_pemain]
+		else:
+			var jumlah_p: int = floori(float(_sheet_portrait_pemain.get_width()) / _sheet_portrait_pemain.get_height())
+			var durasi_p: float = KotakDialog.DURASI_PORTRAIT[_frame_portrait_pemain % KotakDialog.DURASI_PORTRAIT.size()]
+			if _waktu_portrait_pemain >= durasi_p and jumlah_p > 0:
+				_waktu_portrait_pemain -= durasi_p
+				_frame_portrait_pemain = (_frame_portrait_pemain + 1) % jumlah_p
+				var hp_h: float = float(_sheet_portrait_pemain.get_height())
+				_atlas_portrait_pemain.region = Rect2(_frame_portrait_pemain * hp_h, 0.0, hp_h, hp_h)
 
 	if _sheet_portrait_lawan != null:
 		_waktu_portrait_lawan += delta

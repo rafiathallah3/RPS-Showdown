@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://d1i5wlb1bohub"
-path="res://.godot/imported/Deus_Rock_Phase2.aseprite-cd44742924177a15a6ac4abc6c27fcc5.res"
+path="res://.godot/imported/Deus_Rock_Phase2.aseprite-b018dd765e9e2879c22b4813c63c61c7.res"
 
 [deps]
 
-source_file="res://Assets/sprites/Deus_Rock_Phase2.aseprite"
-dest_files=["res://.godot/imported/Deus_Rock_Phase2.aseprite-cd44742924177a15a6ac4abc6c27fcc5.res"]
+source_file="res://assets/sprites/Deus_Rock_Phase2.aseprite"
+dest_files=["res://.godot/imported/Deus_Rock_Phase2.aseprite-b018dd765e9e2879c22b4813c63c61c7.res"]
 
 [params]
 

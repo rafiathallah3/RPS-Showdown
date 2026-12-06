@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ctoma1pgmnw80"
-path="res://.godot/imported/btn_no_normal.png-72815302de7f3a5e1bf7321d247d8112.ctex"
+path="res://.godot/imported/btn_no_normal.png-b85e30734cad666c5aa53b2334c82dc8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/i18n/id/pause/btn_no_normal.png"
-dest_files=["res://.godot/imported/btn_no_normal.png-72815302de7f3a5e1bf7321d247d8112.ctex"]
+source_file="res://assets/ui/i18n/id/pause/btn_no_normal.png"
+dest_files=["res://.godot/imported/btn_no_normal.png-b85e30734cad666c5aa53b2334c82dc8.ctex"]
 
 [params]
 

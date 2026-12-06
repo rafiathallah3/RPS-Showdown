@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://m5l2q43jk7u2"
-path="res://.godot/imported/deus.png-d44196f6fbcef936efd67bcd69a229be.ctex"
+uid="uid://ckchfle4uwpvh"
+path="res://.godot/imported/Cataclysm_Portrait_Fight.png-8da7368666a2fc042851863cfd5a0429.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/deus.png"
-dest_files=["res://.godot/imported/deus.png-d44196f6fbcef936efd67bcd69a229be.ctex"]
+source_file="res://assets/sprites/characters/portraits/Cataclysm_Portrait_Fight.png"
+dest_files=["res://.godot/imported/Cataclysm_Portrait_Fight.png-8da7368666a2fc042851863cfd5a0429.ctex"]
 
 [params]
 
