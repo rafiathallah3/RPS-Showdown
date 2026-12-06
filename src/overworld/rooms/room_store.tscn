@@ -1,0 +1,198 @@
+[gd_scene format=3 uid="uid://cxu1wlodgt1gr"]
+
+[ext_resource type="PackedScene" uid="uid://dnleu522s1x3r" path="res://src/overworld/rooms/square_room_base.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://cls1mdo872twg" path="res://src/overworld/rooms/room_store.gd" id="2_store_script"]
+[ext_resource type="Texture2D" uid="uid://cf31ab0ypnrqv" path="res://assets/sprites/rooms/Store_room/Topdown_shop.png" id="3_store_tex"]
+[ext_resource type="Script" uid="uid://hce2sb3bxus7" path="res://src/overworld/interactables/room_station.gd" id="4_station_script"]
+[ext_resource type="Texture2D" uid="uid://boj0hv43or2fx" path="res://assets/sprites/characters/overworld/Trader_topdown.png" id="5_trader_tex"]
+[ext_resource type="PackedScene" uid="uid://cy8eu2crtxc1a" path="res://sandbox/test_shop.tscn" id="6_shop_scene"]
+[ext_resource type="PackedScene" uid="uid://cx8q2iamwt03y" path="res://sandbox/test_upgrader.tscn" id="7_upgrader_scene"]
+
+[sub_resource type="RectangleShape2D" id="Rect_ShopkeeperInteract"]
+size = Vector2(180, 76)
+
+[sub_resource type="RectangleShape2D" id="Rect_UpgraderInteract"]
+size = Vector2(136, 72)
+
+[sub_resource type="RectangleShape2D" id="Rect_TopLeftFridge"]
+size = Vector2(164, 146)
+
+[sub_resource type="RectangleShape2D" id="Rect_TopMiddleShelf"]
+size = Vector2(192, 162)
+
+[sub_resource type="RectangleShape2D" id="Rect_TopMidRightShelf"]
+size = Vector2(190, 144)
+
+[sub_resource type="RectangleShape2D" id="Rect_TopRightPCWall"]
+size = Vector2(138, 152)
+
+[sub_resource type="RectangleShape2D" id="Rect_WestUpperWall"]
+size = Vector2(74, 200)
+
+[sub_resource type="RectangleShape2D" id="Rect_WestBumpWall"]
+size = Vector2(84, 80)
+
+[sub_resource type="RectangleShape2D" id="Rect_WestLowerWall"]
+size = Vector2(42, 136)
+
+[sub_resource type="RectangleShape2D" id="Rect_EastPCWall"]
+size = Vector2(40, 284)
+
+[sub_resource type="RectangleShape2D" id="Rect_EastBoxes"]
+size = Vector2(84, 88)
+
+[sub_resource type="RectangleShape2D" id="Rect_EastLowerCutout"]
+size = Vector2(108, 88)
+
+[sub_resource type="RectangleShape2D" id="Rect_SouthLeftWall"]
+size = Vector2(358, 76)
+
+[sub_resource type="RectangleShape2D" id="Rect_SouthRightCounter"]
+size = Vector2(178, 120)
+
+[sub_resource type="RectangleShape2D" id="Rect_DoorwayBottomCap"]
+size = Vector2(146, 28)
+
+[sub_resource type="RectangleShape2D" id="Rect_ShopkeeperCounterMain"]
+size = Vector2(192, 54)
+
+[sub_resource type="RectangleShape2D" id="Rect_ShopkeeperCounterLip"]
+size = Vector2(28, 44)
+
+[sub_resource type="RectangleShape2D" id="Rect_AisleShelfLeft"]
+size = Vector2(124, 64)
+
+[sub_resource type="RectangleShape2D" id="Rect_AisleShelfMid"]
+size = Vector2(128, 76)
+
+[sub_resource type="RectangleShape2D" id="Rect_UpgraderPCDesk"]
+size = Vector2(130, 64)
+
+[node name="RoomStore" unique_id=1392142483 instance=ExtResource("1_base")]
+script = ExtResource("2_store_script")
+room_id = "store_room"
+room_title = "Store Room"
+accent_color = Color(0.24, 0.72, 0.36, 1)
+randomize_chest_positions = false
+
+[node name="StoreLayout" type="Sprite2D" parent="Decor" parent_id_path=PackedInt32Array(153624127) index="0" unique_id=415926299]
+texture_filter = 1
+scale = Vector2(2, 2)
+texture = ExtResource("3_store_tex")
+centered = false
+region_enabled = true
+region_rect = Rect2(14, 338, 378, 234)
+
+[node name="RoomExit" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="0" unique_id=465231096]
+position = Vector2(424, 442)
+
+[node name="Shopkeeper" type="Area2D" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="1" unique_id=265557886]
+position = Vector2(318, 198)
+script = ExtResource("4_station_script")
+station_scene = ExtResource("6_shop_scene")
+station_id = "barter_shop"
+prompt_text = "Trade with Shopkeeper"
+
+[node name="TraderSprite" type="Sprite2D" parent="Interactables/Shopkeeper" index="0" unique_id=344402419]
+texture_filter = 1
+position = Vector2(56, -21)
+scale = Vector2(2, 2)
+texture = ExtResource("5_trader_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/Shopkeeper" index="1" unique_id=2073012420]
+position = Vector2(16, 48)
+shape = SubResource("Rect_ShopkeeperInteract")
+
+[node name="UpgraderStation" type="Area2D" parent="Interactables" parent_id_path=PackedInt32Array(960544139) index="2" unique_id=2105331018]
+position = Vector2(676, 196)
+script = ExtResource("4_station_script")
+station_scene = ExtResource("7_upgrader_scene")
+station_id = "upgrader"
+prompt_text = "Use Upgrader"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interactables/UpgraderStation" index="0" unique_id=1139998518]
+position = Vector2(0, 32)
+shape = SubResource("Rect_UpgraderInteract")
+
+[node name="Player" parent="." index="6" unique_id=1572896258]
+position = Vector2(424, 386)
+
+[node name="AtmosphereOverlay" parent="HUD" parent_id_path=PackedInt32Array(1832491780) index="0" unique_id=286927775]
+offset_left = 19.0
+offset_top = -5.0
+offset_right = 19.0
+offset_bottom = -5.0
+
+[node name="StoreCollisions" type="StaticBody2D" parent="." index="9" unique_id=180472780]
+
+[node name="TopLeftFridge" type="CollisionShape2D" parent="StoreCollisions" index="0" unique_id=1091814686]
+position = Vector2(154, 73)
+shape = SubResource("Rect_TopLeftFridge")
+
+[node name="TopMiddleShelf" type="CollisionShape2D" parent="StoreCollisions" index="1" unique_id=567477427]
+position = Vector2(332, 81)
+shape = SubResource("Rect_TopMiddleShelf")
+
+[node name="TopMidRightShelf" type="CollisionShape2D" parent="StoreCollisions" index="2" unique_id=1430340029]
+position = Vector2(523, 72)
+shape = SubResource("Rect_TopMidRightShelf")
+
+[node name="TopRightPCWall" type="CollisionShape2D" parent="StoreCollisions" index="3" unique_id=887646157]
+position = Vector2(687, 76)
+shape = SubResource("Rect_TopRightPCWall")
+
+[node name="WestUpperWall" type="CollisionShape2D" parent="StoreCollisions" index="4" unique_id=1096961660]
+position = Vector2(37, 100)
+shape = SubResource("Rect_WestUpperWall")
+
+[node name="WestBumpWall" type="CollisionShape2D" parent="StoreCollisions" index="5" unique_id=1991282325]
+position = Vector2(42, 232)
+shape = SubResource("Rect_WestBumpWall")
+
+[node name="WestLowerWall" type="CollisionShape2D" parent="StoreCollisions" index="6" unique_id=1577608462]
+position = Vector2(21, 340)
+shape = SubResource("Rect_WestLowerWall")
+
+[node name="EastPCWall" type="CollisionShape2D" parent="StoreCollisions" index="7" unique_id=1421401979]
+position = Vector2(756, 202)
+shape = SubResource("Rect_EastPCWall")
+
+[node name="EastBoxes" type="CollisionShape2D" parent="StoreCollisions" index="8" unique_id=202639907]
+position = Vector2(702, 280)
+shape = SubResource("Rect_EastBoxes")
+
+[node name="EastLowerCutout" type="CollisionShape2D" parent="StoreCollisions" index="9" unique_id=483782573]
+position = Vector2(702, 376)
+shape = SubResource("Rect_EastLowerCutout")
+
+[node name="SouthLeftWall" type="CollisionShape2D" parent="StoreCollisions" index="10" unique_id=2117823741]
+position = Vector2(179, 430)
+shape = SubResource("Rect_SouthLeftWall")
+
+[node name="SouthRightCounter" type="CollisionShape2D" parent="StoreCollisions" index="11" unique_id=1361499131]
+position = Vector2(579, 408)
+shape = SubResource("Rect_SouthRightCounter")
+
+[node name="DoorwayBottomCap" type="CollisionShape2D" parent="StoreCollisions" index="12" unique_id=1797041454]
+position = Vector2(425, 470)
+shape = SubResource("Rect_DoorwayBottomCap")
+
+[node name="ShopkeeperCounterMain" type="CollisionShape2D" parent="StoreCollisions" index="13" unique_id=207048480]
+position = Vector2(332, 233)
+shape = SubResource("Rect_ShopkeeperCounterMain")
+
+[node name="ShopkeeperCounterLip" type="CollisionShape2D" parent="StoreCollisions" index="14" unique_id=14823496]
+position = Vector2(414, 188)
+shape = SubResource("Rect_ShopkeeperCounterLip")
+
+[node name="AisleShelfLeft" type="CollisionShape2D" parent="StoreCollisions" index="15" unique_id=1382707914]
+position = Vector2(134, 328)
+shape = SubResource("Rect_AisleShelfLeft")
+
+[node name="AisleShelfMid" type="CollisionShape2D" parent="StoreCollisions" index="16" unique_id=817299814]
+position = Vector2(280, 336)
+shape = SubResource("Rect_AisleShelfMid")
+
+[node name="UpgraderPCDesk" type="CollisionShape2D" parent="StoreCollisions" index="17" unique_id=92718069]
+position = Vector2(677, 184)
+shape = SubResource("Rect_UpgraderPCDesk")

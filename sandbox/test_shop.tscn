@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://cy8eu2crtxc1a"]
 
-[ext_resource type="Texture2D" uid="uid://bb4l85pxtmrq6" path="res://assets/ui/combat/icon_paper.png" id="1_ce6ot"]
 [ext_resource type="Script" uid="uid://tj8ianam0tqp" path="res://sandbox/barter_shop.gd" id="1_x42j0"]
 
 [node name="TestShop" type="Control" unique_id=410198936]
@@ -164,7 +163,3 @@ vertical_scroll_mode = 0
 [node name="InventoryBox" type="HBoxContainer" parent="InventoryScroll" unique_id=1129657602]
 layout_mode = 2
 theme_override_constants/separation = 16
-
-[node name="IconPaper" type="Sprite2D" parent="." unique_id=501208577]
-position = Vector2(725, 556)
-texture = ExtResource("1_ce6ot")

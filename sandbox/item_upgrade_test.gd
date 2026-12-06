@@ -14,7 +14,8 @@ extends Control
 @onready var add_rare_button: Button = $TestControls/AddRareButton
 @onready var reset_button: Button = $TestControls/ResetButton
 
-var inventory: Array[ItemData] = []
+var inventory: Array[ItemData]:
+	get: return GameState.inventory
 var upgradeable_tiers: Array[TierData] = []
 var target_tier: TierData
 var selected_indices: Array[int] = []
@@ -22,6 +23,7 @@ var pending_won: bool = false
 var pending_reward: ItemData = null
 var pending_roll: float = 0.0
 var pending_chance: float = 0.0
+var _sedang_transaksi: bool = false
 
 func _ready() -> void:
 	# Uses your existing .tres items automatically if All Items is left empty in the Inspector
@@ -29,13 +31,41 @@ func _ready() -> void:
 		_load_items("res://data/items/")
 		
 	_setup_tiers()
-	_reset_inventory()
+	# Hanya isi starter test item jika dijalankan standalone (F6) dan belum ada item
+	if get_tree().current_scene == self and _hitung_item_valid() == 0:
+		_reset_inventory()
 	tier_option.item_selected.connect(_on_tier_selected)
 	spin_button.pressed.connect(_on_spin_pressed)
 	wheel.spin_finished.connect(_on_spin_finished)
 	add_common_button.pressed.connect(_on_add_common_pressed)
 	add_rare_button.pressed.connect(_on_add_rare_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
+	if not GameState.inventory_berubah.is_connected(_on_game_inventory_changed):
+		GameState.inventory_berubah.connect(_on_game_inventory_changed)
+	_refresh_ui()
+
+
+func _exit_tree() -> void:
+	if GameState.inventory_berubah.is_connected(_on_game_inventory_changed):
+		GameState.inventory_berubah.disconnect(_on_game_inventory_changed)
+
+
+func _is_valid_inventory_item(item: ItemData) -> bool:
+	return item != null and item.tier != null and not item.is_map_only() and not InventoryState.adalah_item_reveal(item)
+
+
+func _hitung_item_valid() -> int:
+	var jumlah := 0
+	for item in inventory:
+		if _is_valid_inventory_item(item):
+			jumlah += 1
+	return jumlah
+
+
+func _on_game_inventory_changed(_item: ItemData) -> void:
+	if _sedang_transaksi or wheel.is_spin:
+		return
+	selected_indices.clear()
 	_refresh_ui()
 	
 func _load_items(folder_path: String) -> void: 
@@ -74,12 +104,16 @@ func _setup_tiers() -> void:
 		target_tier = upgradeable_tiers[0]
 
 func _reset_inventory() -> void:
-	inventory.clear()
+	_sedang_transaksi = true
+	for i in range(inventory.size() - 1, -1, -1):
+		if _is_valid_inventory_item(inventory[i]):
+			GameState.hapus_item_di(i)
 	selected_indices.clear()
 	var commons := _get_items_by_rank(_get_lowest_rank())
 	if not commons.is_empty():
 		for i in range(4):
-			inventory.append(commons[i % commons.size()])
+			GameState.tambah_item(commons[i % commons.size()])
+	_sedang_transaksi = false
 	result_label.text = "Select lower-tier items below, then spin!"
 
 func _get_lowest_rank() -> int:
@@ -108,8 +142,12 @@ func _get_items_by_tier(tier: TierData) -> Array[ItemData]:
 func _refresh_ui() -> void:
 	for child in inventory_box.get_children():
 		child.queue_free()
+	var ada_item := false
 	for i in range(inventory.size()):
 		var item := inventory[i]
+		if not _is_valid_inventory_item(item):
+			continue
+		ada_item = true
 		var is_eligible := (target_tier != null) and (item.get_tier_rank() < target_tier.rank)
 		var is_selected := i in selected_indices
 		var slot := VBoxContainer.new()
@@ -136,6 +174,12 @@ func _refresh_ui() -> void:
 		slot.add_child(name_lbl)
 		slot.add_child(meta_lbl)
 		inventory_box.add_child(slot)
+	if not ada_item:
+		var kosong_lbl := Label.new()
+		kosong_lbl.text = "No items in your bag to upgrade."
+		kosong_lbl.add_theme_font_size_override("font_size", 16)
+		kosong_lbl.add_theme_color_override("font_color", Color(0.75, 0.78, 0.85, 1))
+		inventory_box.add_child(kosong_lbl)
 	_update_chance_and_info()
 
 func _update_chance_and_info() -> void:
@@ -183,12 +227,14 @@ func _on_spin_pressed() -> void:
 	pending_roll = randf()
 	pending_won = pending_roll < pending_chance
 	pending_reward = pool.pick_random() if pending_won else null
-	# Remove sacrificed items back-to-front so indices don't shift
+	# Remove sacrificed items back-to-front from GameState inventory
+	_sedang_transaksi = true
 	selected_indices.sort()
 	selected_indices.reverse()
 	for idx in selected_indices:
-		inventory.remove_at(idx)
+		GameState.hapus_item_di(idx)
 	selected_indices.clear()
+	_sedang_transaksi = false
 	# Lock controls while spinning
 	spin_button.disabled = true
 	tier_option.disabled = true
@@ -204,7 +250,9 @@ func _on_spin_pressed() -> void:
 
 func _on_spin_finished() -> void:
 	if pending_won and pending_reward != null:
-		inventory.append(pending_reward)
+		_sedang_transaksi = true
+		GameState.tambah_item(pending_reward)
+		_sedang_transaksi = false
 		result_label.text = "SUCCESS! Got [%s] %s!\n(Rolled %.1f%% vs %.1f%%)" % [
 			pending_reward.get_tier_name(), pending_reward.display_name,
 			pending_roll * 100.0, pending_chance * 100.0
@@ -222,15 +270,13 @@ func _on_spin_finished() -> void:
 func _on_add_common_pressed() -> void:
 	var commons := _get_items_by_rank(_get_lowest_rank())
 	if not commons.is_empty():
-		inventory.append(commons.pick_random())
-		_refresh_ui()
+		GameState.tambah_item(commons.pick_random())
 
 func _on_add_rare_pressed() -> void:
 	if not upgradeable_tiers.is_empty():
 		var pool := _get_items_by_tier(upgradeable_tiers[0])
 		if not pool.is_empty():
-			inventory.append(pool.pick_random())
-			_refresh_ui()
+			GameState.tambah_item(pool.pick_random())
 
 func _on_reset_pressed() -> void:
 	_reset_inventory()

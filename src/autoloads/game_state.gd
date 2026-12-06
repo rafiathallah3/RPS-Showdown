@@ -20,6 +20,7 @@ const SCENE_RUANG_EKSPLORASI: Array[String] = [
 	"res://src/overworld/rooms/room_back_alley.tscn",
 	"res://src/overworld/rooms/room_abandoned_shop.tscn",
 	"res://src/overworld/rooms/room_rooftop_courtyard.tscn",
+	"res://src/overworld/rooms/room_store.tscn",
 ]
 
 const DATA_BOS: Dictionary = {

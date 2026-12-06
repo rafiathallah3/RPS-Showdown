@@ -18,6 +18,9 @@ class ShopOffer:
 @export var all_items: Array[ItemData] = []
 @export var item_shelf_size: int = 6
 @export var bulk_trade_count: int = 4
+@export var min_epics: int = 1
+@export var max_epics: int = 2
+@export_range(0.0, 1.0, 0.05) var legendary_chance: float = 0.10  
 
 @onready var shelf_grid: GridContainer = $ShelfGrid
 @onready var dialog_label: Label = $ShopkeeperPanel/DialogLabel
@@ -32,18 +35,22 @@ class ShopOffer:
 @onready var reset_button: Button = $TestControls/ResetButton
 
 var sorted_tiers: Array[TierData] = []
-var inventory: Array[ItemData] = []
+var inventory: Array[ItemData]:
+	get: return GameState.inventory
 var shelf_offers: Array[ShopOffer] = []
 
 var selected_shelf_idx: int = -1
 var selected_inventory_indices: Array[int] = []
 var greeting: String = "Howdy! Fancy any of my wares?"
+var _sedang_transaksi: bool = false
 
 func _ready() -> void: 
 	if all_items.is_empty():
 		_load_items_from_folder("res://data/items")
 	_setup_tiers()
-	_reset_inventory()
+	# Hanya isi starter test item jika dijalankan standalone (F6) dan belum ada item tradeable
+	if get_tree().current_scene == self and _hitung_item_tradeable() == 0:
+		_reset_inventory()
 	_restock_shelf()
 	
 	trade_button.pressed.connect(_on_trade_pressed)
@@ -51,6 +58,32 @@ func _ready() -> void:
 	add_common_button.pressed.connect(_on_add_common_pressed)
 	add_rare_button.pressed.connect(_on_add_rare_pressed)
 	reset_button.pressed.connect(_on_reset_pressed)
+	if not GameState.inventory_berubah.is_connected(_on_game_inventory_changed):
+		GameState.inventory_berubah.connect(_on_game_inventory_changed)
+	_refresh_all()
+
+
+func _exit_tree() -> void:
+	if GameState.inventory_berubah.is_connected(_on_game_inventory_changed):
+		GameState.inventory_berubah.disconnect(_on_game_inventory_changed)
+
+
+func _is_tradeable_item(item: ItemData) -> bool:
+	return item != null and item.tier != null and not item.is_map_only() and not InventoryState.adalah_item_reveal(item)
+
+
+func _hitung_item_tradeable() -> int:
+	var jumlah := 0
+	for item in inventory:
+		if _is_tradeable_item(item):
+			jumlah += 1
+	return jumlah
+
+
+func _on_game_inventory_changed(_item: ItemData) -> void:
+	if _sedang_transaksi:
+		return
+	selected_inventory_indices.clear()
 	_refresh_all()
 	
 func _load_items_from_folder(folder_path: String) -> void:
@@ -98,32 +131,83 @@ func _get_items_by_tier(tier: TierData) -> Array[ItemData]:
 		if item != null and item.tier != null and item.tier.id == tier.id: 
 			result.append(item)
 	return result
+
+func _get_tier_by_id(tier_id: String) -> TierData:
+	for tier in sorted_tiers:
+		if tier.id == tier_id and tier.drop_weight > 0.0:
+			return tier
+	return null
+	
+func _pick_unique_from_tier(tier: TierData, used_ids: Dictionary) -> ItemData:
+	var pool := _get_items_by_tier(tier)
+	if pool.is_empty():
+		return null
+	var unused: Array[ItemData] = []
+	for item in pool:
+		if not used_ids.has(item.id):
+			unused.append(item)
+	var chosen: ItemData = unused.pick_random() if not unused.is_empty() else pool.pick_random()
+	used_ids[chosen.id] = true
+	return chosen
 	
 #-- Offer generation 
-func _restock_shelf() -> void: 
+func _restock_shelf() -> void:
 	shelf_offers.clear()
 	selected_shelf_idx = -1
 	selected_inventory_indices.clear()
-	
 	if all_items.is_empty():
-		return 
-	for i in range(item_shelf_size):
-		var shop_item := _pick_weighted_shop_item()
-		if shop_item != null:
-			shelf_offers.append(_offer_for_item(shop_item))
-		
+		return
+	var common_tier := _get_tier_by_id("common")
+	var rare_tier := _get_tier_by_id("rare")
+	var epic_tier := _get_tier_by_id("epic")
+	var legendary_tier := _get_tier_by_id("legendary")
+	var chosen_items: Array[ItemData] = []
+	var used_ids: Dictionary = {}
+	# 1. Occasional Legendary (0 or 1 max)
+	var has_legendary := false
+	if legendary_tier != null and randf() < legendary_chance:
+		var leg_item := _pick_unique_from_tier(legendary_tier, used_ids)
+		if leg_item != null:
+			chosen_items.append(leg_item)
+			has_legendary = true
+	# 2. 1 to 2 Epics (cap at 1 if a Legendary rolled, so Common/Rare stays >= 4 of 6 slots)
+	if epic_tier != null:
+		var epic_cap := 1 if has_legendary else max_epics
+		var epic_count := randi_range(mini(min_epics, epic_cap), epic_cap)
+		for i in range(epic_count):
+			if chosen_items.size() >= item_shelf_size:
+				break
+			var epic_item := _pick_unique_from_tier(epic_tier, used_ids)
+			if epic_item != null:
+				chosen_items.append(epic_item)
+	# 3. Fill remaining majority slots (4–5 slots) with Common & Rare weighted by drop_weight
+	var base_tiers: Array[TierData] = []
+	if common_tier != null:
+		base_tiers.append(common_tier)
+	if rare_tier != null:
+		base_tiers.append(rare_tier)
+	while chosen_items.size() < item_shelf_size:
+		var picked_tier := _pick_weighted_from_list(base_tiers)
+		if picked_tier == null:
+			break
+		var base_item := _pick_unique_from_tier(picked_tier, used_ids)
+		if base_item != null:
+			chosen_items.append(base_item)
+	# Shuffle so Epic/Legendary don't always appear in the same top-left slots
+	chosen_items.shuffle()
+	for shop_item in chosen_items:
+		shelf_offers.append(_offer_for_item(shop_item))
 	dialog_label.text = greeting
 	
-func _pick_weighted_tier() -> TierData:
+func _pick_weighted_from_list(tier_list: Array[TierData]) -> TierData:
 	var valid_tiers: Array[TierData] = []
 	var total_weight := 0.0
-	for tier in sorted_tiers:
-		if tier.drop_weight > 0.0 and not _get_items_by_tier(tier).is_empty():
+	for tier in tier_list:
+		if tier != null and tier.drop_weight > 0.0 and not _get_items_by_tier(tier).is_empty():
 			valid_tiers.append(tier)
 			total_weight += tier.drop_weight
 	if valid_tiers.is_empty():
 		return null
-	
 	var roll := randf() * total_weight
 	var running := 0.0
 	for tier in valid_tiers:
@@ -131,12 +215,6 @@ func _pick_weighted_tier() -> TierData:
 		if roll <= running:
 			return tier
 	return valid_tiers.back()
-
-func _pick_weighted_shop_item() -> ItemData:
-	var chosen_tier := _pick_weighted_tier()
-	if chosen_tier == null:
-		return null
-	return _get_items_by_tier(chosen_tier).pick_random()
 	
 func _offer_for_item(shop_item: ItemData) -> ShopOffer: 
 	var offer := ShopOffer.new()
@@ -144,9 +222,19 @@ func _offer_for_item(shop_item: ItemData) -> ShopOffer:
 	
 	var lower_tier := _get_lower_tier(shop_item.tier)
 	var matching_owned: Array[ItemData] = []
-	for owned in inventory: 
-		if owned != null and owned.tier != null and shop_item.tier != null: 
-			if owned.tier.id == shop_item.tier.id and owned.id != shop_item.id: 
+	var seen_owned_ids: Dictionary = {}
+	for owned in inventory:
+<<<<<<< Updated upstream
+		if _is_tradeable_item(owned) and shop_item.tier != null:
+=======
+		if owned != null and owned.tier != null and shop_item.tier != null:
+>>>>>>> Stashed changes
+			if seen_owned_ids.has(owned.id):
+				continue
+			var is_same_tier := (owned.tier.id == shop_item.tier.id and owned.id != shop_item.id)
+			var is_one_tier_lower := (shop_item.tier.id == "rare" and lower_tier != null and owned.tier.id == lower_tier.id)
+			if is_same_tier or is_one_tier_lower:
+				seen_owned_ids[owned.id] = true
 				matching_owned.append(owned)
 				
 	var possible_types: Array[OfferType] = [OfferType.same_Tier]
@@ -172,18 +260,24 @@ func _offer_for_item(shop_item: ItemData) -> ShopOffer:
 				shop_item.get_tier_name(),
 				shop_item.display_name,
 			]
-		OfferType.specific_Item: 
+		OfferType.specific_Item:
 			var wanted: ItemData = matching_owned.pick_random()
-			offer.required_item = wanted 
+			offer.required_item = wanted
 			offer.required_count = 1
-			offer.dialog = "\"Ooh, I see you have a %s! Give me that and this %s is yours.\"" % [
-				wanted.display_name,
-				shop_item.display_name,
-			]
+			if lower_tier != null and wanted.tier.id == lower_tier.id:
+				offer.dialog = "\"I've been looking for a %s! Hand it over and this %s is yours — lucky day!\"" % [
+					wanted.display_name,
+					shop_item.display_name,
+				]
+			else:
+				offer.dialog = "\"Ooh, I see you have a %s! Give me that and this %s is yours.\"" % [
+					wanted.display_name,
+					shop_item.display_name,
+				]
 	return offer
 
 func _does_item_match(inv_item: ItemData, offer: ShopOffer) -> bool: 
-	if inv_item == null or offer == null or offer.sold: 
+	if not _is_tradeable_item(inv_item) or offer == null or offer.sold: 
 		return false
 	match offer.offer_type: 
 		OfferType.tier_Bulk, OfferType.same_Tier: 
@@ -248,8 +342,12 @@ func _refresh_inventory_ui() -> void:
 	if selected_shelf_idx >= 0 and selected_shelf_idx < shelf_offers.size():
 		active_offer = shelf_offers[selected_shelf_idx]
 	
+	var ada_item := false
 	for i in range(inventory.size()):
 		var item := inventory[i]
+		if not _is_tradeable_item(item):
+			continue
+		ada_item = true
 		var is_selected := i in selected_inventory_indices
 		var can_offer := _does_item_match(item, active_offer)
 		# Disable extra items once player already picked enough (keep already-selected ones clickable to deselect)
@@ -280,6 +378,13 @@ func _refresh_inventory_ui() -> void:
 		slot.add_child(name_lbl)
 		slot.add_child(tier_lbl)
 		inventory_box.add_child(slot)
+
+	if not ada_item:
+		var kosong_lbl := Label.new()
+		kosong_lbl.text = "No tradeable items in your bag."
+		kosong_lbl.add_theme_font_size_override("font_size", 16)
+		kosong_lbl.add_theme_color_override("font_color", Color(0.75, 0.78, 0.85, 1))
+		inventory_box.add_child(kosong_lbl)
 
 func _refresh_trade_status() -> void:
 	if selected_shelf_idx < 0 or selected_shelf_idx >= shelf_offers.size():
@@ -337,15 +442,17 @@ func _on_trade_pressed() -> void:
 	if offer.sold or selected_inventory_indices.size() != offer.required_count: 
 		return 
 	
-	#Remove offered items back-to-front
+	# Remove offered items back-to-front from GameState inventory
+	_sedang_transaksi = true
 	selected_inventory_indices.sort()
 	selected_inventory_indices.reverse()
 	for idx in selected_inventory_indices: 
-		inventory.remove_at(idx)
+		GameState.hapus_item_di(idx)
 	selected_inventory_indices.clear()
 	
-	#Grant the shop item & mark shelf slot as sold 
-	inventory.append(offer.item)
+	# Grant the shop item & mark shelf slot as sold 
+	GameState.tambah_item(offer.item)
+	_sedang_transaksi = false
 	offer.sold = true 
 	selected_shelf_idx = -1
 	dialog_label.text = "\"Pleasure doing business!\"" 
@@ -354,20 +461,22 @@ func _on_trade_pressed() -> void:
 	
 	#-- Test helper (Remove later)
 func _reset_inventory() -> void:
-	inventory.clear()
+	_sedang_transaksi = true
+	for i in range(inventory.size() - 1, -1, -1):
+		if _is_tradeable_item(inventory[i]):
+			GameState.hapus_item_di(i)
 	selected_inventory_indices.clear()
-	if sorted_tiers.is_empty():
-		return
-	
-	# Give 4 Common items + 1 Rare item so you can immediately test all 3 dialog types
-	var commons := _get_items_by_tier(sorted_tiers[0])
-	for i in range(4):
-		if not commons.is_empty():
-			inventory.append(commons[i % commons.size()])
-	if sorted_tiers.size() > 1:
-		var rares := _get_items_by_tier(sorted_tiers[1])
-		if not rares.is_empty():
-			inventory.append(rares[0])
+	if not sorted_tiers.is_empty():
+		# Give 4 Common items + 1 Rare item so you can immediately test all 3 dialog types
+		var commons := _get_items_by_tier(sorted_tiers[0])
+		for i in range(4):
+			if not commons.is_empty():
+				GameState.tambah_item(commons[i % commons.size()])
+		if sorted_tiers.size() > 1:
+			var rares := _get_items_by_tier(sorted_tiers[1])
+			if not rares.is_empty():
+				GameState.tambah_item(rares[0])
+	_sedang_transaksi = false
 
 func _on_restock_pressed() -> void:
 	_restock_shelf()
@@ -377,15 +486,13 @@ func _on_add_common_pressed() -> void:
 	if not sorted_tiers.is_empty():
 		var pool := _get_items_by_tier(sorted_tiers[0])
 		if not pool.is_empty():
-			inventory.append(pool.pick_random())
-			_refresh_all()
+			GameState.tambah_item(pool.pick_random())
 
 func _on_add_rare_pressed() -> void:
 	if sorted_tiers.size() > 1:
 		var pool := _get_items_by_tier(sorted_tiers[1])
 		if not pool.is_empty():
-			inventory.append(pool.pick_random())
-			_refresh_all()
+			GameState.tambah_item(pool.pick_random())
 
 func _on_reset_pressed() -> void:
 	_reset_inventory()

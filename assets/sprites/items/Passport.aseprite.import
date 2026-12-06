@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://1revqv116ehp"
+path="res://.godot/imported/Passport.aseprite-9d26b7c9a4e2fa55f07c1f00cd0032ab.res"
+
+[deps]
+
+source_file="res://assets/sprites/items/Passport.aseprite"
+dest_files=["res://.godot/imported/Passport.aseprite-9d26b7c9a4e2fa55f07c1f00cd0032ab.res"]
+
+[params]
+
