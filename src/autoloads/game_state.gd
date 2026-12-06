@@ -50,7 +50,7 @@ const PORTRAIT_FIGHT_HADAP_KIRI: Array[String] = ["cataclysm", "valentine"]
 const DATA_KARAKTER: Dictionary = {
 	"hobo": {"nama": "Hobo", "sheet": "res://assets/sprites/characters/overworld/hobo_sheet.png", "syarat": ""},
 	"valentine": {"nama": "Valentine", "sheet": "res://assets/sprites/characters/overworld/valentine_sheet.png", "syarat": ""},
-	"iman": {"nama": "Iman", "sheet": "res://assets/sprites/characters/overworld/iman_sheet.png", "syarat": "FINISH A RUN WITHOUT LOSING ANY HP"},
+	"iman": {"nama": "Iman", "sheet": "res://assets/sprites/characters/overworld/iman_sheet.png", "syarat": "END A RUN WITHOUT DEALING ANY DAMAGE"},
 	"cataclysm": {"nama": "Cataclysm", "sheet": "res://assets/sprites/characters/overworld/cataclysm_sheet.png", "syarat": "DEFEAT DEUS"},
 	"malik": {"nama": "Malik W", "sheet": "res://assets/sprites/characters/overworld/malik_sheet.png", "syarat": "SOME THINGS ARE BETTER LEFT BROKEN..."},
 }
@@ -93,8 +93,10 @@ var miniboss_terkalahkan: int = 0
 # ---------- Status satu run ----------
 ## true setelah pemain memilih karakter di awal run. Selama run karakter tidak bisa diganti.
 var run_aktif: bool = false
-## false begitu HP pemain berkurang sekali saja di duel mana pun (syarat membuka Iman).
-var run_tanpa_luka: bool = true
+## true begitu pemain masuk minimal 1 pertarungan di run ini (syarat membuka Iman).
+var run_pernah_bertarung: bool = false
+## true begitu pemain memberi damage ke lawan di pertarungan mana pun (menggugurkan syarat Iman).
+var run_pernah_beri_damage: bool = false
 ## Pengurangan Max HP permanen selama 1 run (efek The Forbidden Indomie).
 var pengurangan_max_hp_run: int = 0
 ## HP pemain yang dibawa antar pertarungan dalam 1 run (-1 = penuh sesuai max HP).
@@ -165,6 +167,7 @@ func _ready() -> void:
 	set_process(false)
 	_inv.reset()
 	tambah_item(buat_item_placeholder_reveal())
+	tambah_item(load("res://data/items/mechanical_keyboard.tres") as ItemData);
 	lensa_awal_diberikan = true    # peta tidak perlu menambah lensa lagi
 	_karakter.muat()
 	get_tree().node_added.connect(_saat_node_ditambahkan)
@@ -195,7 +198,8 @@ func mulai_run(id_karakter: String) -> void:
 	_karakter.karakter_aktif = id_karakter
 	_karakter.simpan()
 	run_aktif = true
-	run_tanpa_luka = true
+	run_pernah_bertarung = false
+	run_pernah_beri_damage = false
 	hp_pemain_run = -1
 	miniboss_terkalahkan = 0
 	karakter_berganti.emit(id_karakter)
@@ -210,10 +214,19 @@ func ganti_karakter(id_karakter: String) -> void:
 		karakter_berganti.emit(id_karakter)
 
 
-# ---------- Catat HP pemain kena damage di duel (dipanggil langsung dari fighting.gd) ----------
-func catat_pemain_kena_damage() -> void:
-	if id_lawan_aktif != ID_DUEL_MALIK:
-		run_tanpa_luka = false
+# ---------- Catat pertarungan & damage pemain ke lawan (syarat membuka Iman) ----------
+func catat_pertarungan_dimulai() -> void:
+	if id_lawan_aktif != "" and id_lawan_aktif != ID_DUEL_MALIK:
+		run_pernah_bertarung = true
+
+
+func catat_pemain_beri_damage() -> void:
+	if id_lawan_aktif != "" and id_lawan_aktif != ID_DUEL_MALIK:
+		run_pernah_beri_damage = true
+
+
+func apakah_layak_buka_iman() -> bool:
+	return run_pernah_bertarung and not run_pernah_beri_damage
 
 
 func buka_karakter(id_karakter: String) -> bool:
@@ -292,10 +305,10 @@ func kembali_ke_dunia(menang: bool) -> void:
 	Transisi.pindah_ke_file(SCENE_PETA)
 
 
-## Deus kalah: buka Cataclysm (+ Iman kalau tidak pernah kena damage), lalu cutscene akhir.
+## Deus kalah: buka Cataclysm (+ Iman kalau tidak pernah memberi damage sepanjang run), lalu cutscene akhir.
 func tamatkan_run() -> void:
 	buka_karakter("cataclysm")
-	if run_tanpa_luka:
+	if apakah_layak_buka_iman():
 		buka_karakter("iman")
 	_ke_layar_akhir("deus")
 
@@ -337,7 +350,8 @@ func reset_semua_data() -> void:
 	item_terambil.clear()
 	lore_terbaca.clear()
 	run_aktif = false
-	run_tanpa_luka = true
+	run_pernah_bertarung = false
+	run_pernah_beri_damage = false
 	pengurangan_max_hp_run = 0
 	hp_pemain_run = -1
 	punya_kalung_malik = false
@@ -348,11 +362,14 @@ func reset_semua_data() -> void:
 
 
 ## Kalah duel = run selesai. Kembali ke menu utama (pilih karakter lagi saat main).
-## Kalau ada karakter baru yang belum diumumkan (mis. kalah melawan Malik setelah Deus), tampilkan dulu.
+## Kalau ada karakter baru yang belum diumumkan (mis. Iman saat kalah tanpa beri damage, atau Malik setelah Deus), tampilkan dulu.
 func kalah_total() -> void:
-	if id_lawan_aktif == ID_DUEL_MALIK or not notif_karakter_baru.is_empty():
+	var dari_malik: bool = id_lawan_aktif == ID_DUEL_MALIK
+	if not dari_malik and apakah_layak_buka_iman():
+		buka_karakter("iman")
+	if dari_malik or not notif_karakter_baru.is_empty():
 		id_lawan_aktif = ""
-		_ke_layar_akhir("hasil")
+		_ke_layar_akhir("hasil" if dari_malik else "hasil_kalah")
 		return
 	keluar_ke_menu()
 

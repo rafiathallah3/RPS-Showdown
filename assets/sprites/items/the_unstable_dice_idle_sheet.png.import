@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2rlj6ahwj8wy"
-path="res://.godot/imported/the_unstable_dice_idle_sheet.png-928888e0cca2d7e9988b1c9d1d3ebffb.ctex"
+path="res://.godot/imported/the_unstable_dice_idle_sheet.png-305f87291b612f41d4e2cef729087888.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/items/the_unstable_dice_idle_sheet.png"
-dest_files=["res://.godot/imported/the_unstable_dice_idle_sheet.png-928888e0cca2d7e9988b1c9d1d3ebffb.ctex"]
+source_file="res://assets/sprites/items/the_unstable_dice_idle_sheet.png"
+dest_files=["res://.godot/imported/the_unstable_dice_idle_sheet.png-305f87291b612f41d4e2cef729087888.ctex"]
 
 [params]
 

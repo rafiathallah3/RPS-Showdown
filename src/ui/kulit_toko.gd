@@ -131,6 +131,12 @@ func _pasang(toko: Control) -> void:
 	if dialog != null:
 		dialog.add_theme_stylebox_override("normal", _sb("gelembung_penjual_9", Vector4(39, 27, 18, 12), Vector4(18, 26, 16, 12)))
 		_font(dialog, 12, W_TULANG)
+	var desc_scroll := toko.get_node_or_null("ShopkeeperPanel/ItemDescScroll") as ScrollContainer
+	if desc_scroll != null:
+		_gaya_gulir(desc_scroll.get_v_scroll_bar())
+	var desc_label := toko.get_node_or_null("ShopkeeperPanel/ItemDescScroll/ItemDescLabel") as Label
+	if desc_label != null:
+		_font(desc_label, 12, W_TULANG)
 	var status := toko.get_node_or_null("ShopkeeperPanel/OfferStatusLabel") as Label
 	if status != null:
 		_font(status, 12, W_REDUP)
@@ -158,6 +164,25 @@ func _pasang(toko: Control) -> void:
 			wadah.child_entered_tree.connect(_saat_slot_masuk.bind(toko))
 			for anak in wadah.get_children():
 				_saat_slot_masuk(anak, toko)
+
+
+func _gaya_gulir(bar: ScrollBar) -> void:
+	if bar == null:
+		return
+	var jalur := StyleBoxFlat.new()
+	jalur.bg_color = Color(0.06, 0.05, 0.05)
+	jalur.content_margin_left = 4
+	jalur.content_margin_right = 4
+	var pegangan := StyleBoxFlat.new()
+	pegangan.bg_color = Color(0.38, 0.25, 0.21)
+	pegangan.border_color = Color(0.06, 0.05, 0.05)
+	pegangan.set_border_width_all(2)
+	var pegangan_hi := pegangan.duplicate() as StyleBoxFlat
+	pegangan_hi.bg_color = Color(0.54, 0.42, 0.16)
+	bar.add_theme_stylebox_override("scroll", jalur)
+	bar.add_theme_stylebox_override("grabber", pegangan)
+	bar.add_theme_stylebox_override("grabber_highlight", pegangan_hi)
+	bar.add_theme_stylebox_override("grabber_pressed", pegangan_hi)
 
 
 func _gaya_tombol_tutup(toko: Control) -> void:

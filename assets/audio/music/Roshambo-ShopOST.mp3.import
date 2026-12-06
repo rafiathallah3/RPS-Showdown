@@ -3,12 +3,12 @@
 importer="mp3"
 type="AudioStreamMP3"
 uid="uid://dc2k3ecm7d5b0"
-path="res://.godot/imported/Roshambo-ShopOST.mp3-e92c943f86b4efa1c0b9d2d040f8e9fd.mp3str"
+path="res://.godot/imported/Roshambo-ShopOST.mp3-a2a7b83193d6c8c99221cc53fa473e3c.mp3str"
 
 [deps]
 
-source_file="res://Assets/audio/music/Roshambo-ShopOST.mp3"
-dest_files=["res://.godot/imported/Roshambo-ShopOST.mp3-e92c943f86b4efa1c0b9d2d040f8e9fd.mp3str"]
+source_file="res://assets/audio/music/Roshambo-ShopOST.mp3"
+dest_files=["res://.godot/imported/Roshambo-ShopOST.mp3-a2a7b83193d6c8c99221cc53fa473e3c.mp3str"]
 
 [params]
 

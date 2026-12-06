@@ -109,7 +109,6 @@ var _baris_panduan: Array[Dictionary] = []
 var _panel_run_hud: PanelContainer = null
 var _portrait_run: TextureRect = null
 var _label_nama_run: Label = null
-var _badge_nohit: PanelContainer = null
 var _bar_hp_run: ProgressBar = null
 var _label_hp_run: Label = null
 var _label_progres_bos: Label = null
@@ -363,7 +362,6 @@ func _siapkan_run_hud() -> void:
 		return
 	_portrait_run = _panel_run_hud.get_node_or_null("RunHBox/PortraitFrame/PortraitRect") as TextureRect
 	_label_nama_run = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/NameRow/CharNameLabel") as Label
-	_badge_nohit = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/NameRow/NoHitBadge") as PanelContainer
 	_bar_hp_run = _panel_run_hud.get_node_or_null("RunHBox/StatsVBox/HpRow/RunHPBar") as ProgressBar
 	if _bar_hp_run != null:
 		_sb_hp_run = StyleBoxTexture.new()
@@ -447,12 +445,6 @@ func _perbarui_run_hud() -> void:
 	for n: MapNodeData in GameState.peta_node:
 		if n.type == MapNodeData.Type.MINIBOSS:
 			total_miniboss += 1
-
-	if _badge_nohit != null:
-		_badge_nohit.visible = GameState.run_tanpa_luka and not GameState.daftar_lawan_kalah.is_empty()
-		var lbl_nh := _badge_nohit.get_node_or_null("NoHitLabel") as Label
-		if lbl_nh != null:
-			lbl_nh.text = tr("NO-HIT")
 
 	if _label_progres_bos != null:
 		if total_miniboss > 0 and GameState.miniboss_terkalahkan < total_miniboss:

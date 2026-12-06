@@ -24,6 +24,8 @@ class ShopOffer:
 
 @onready var shelf_grid: GridContainer = $ShelfGrid
 @onready var dialog_label: Label = $ShopkeeperPanel/DialogLabel
+@onready var item_desc_scroll: ScrollContainer = get_node_or_null("ShopkeeperPanel/ItemDescScroll") as ScrollContainer
+@onready var item_desc_label: Label = get_node_or_null("ShopkeeperPanel/ItemDescScroll/ItemDescLabel") as Label
 @onready var offer_status_label: Label = $ShopkeeperPanel/OfferStatusLabel
 @onready var trade_button: Button = $ShopkeeperPanel/TradeButton
 @onready var inventory_box: HBoxContainer = $InventoryScroll/InventoryBox 
@@ -304,7 +306,6 @@ func _refresh_shelf_ui() -> void:
 		btn.icon = offer.item.icon
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		btn.expand_icon = true
-		btn.tooltip_text = "%s (%s)\n%s" % [offer.item.display_name, offer.item.get_tier_name(), offer.item.description]
 		if offer.sold:
 			btn.modulate = Color(0.4, 0.4, 0.4, 0.6)
 		
@@ -384,6 +385,10 @@ func _refresh_inventory_ui() -> void:
 
 func _refresh_trade_status() -> void:
 	if selected_shelf_idx < 0 or selected_shelf_idx >= shelf_offers.size():
+		if item_desc_label != null:
+			item_desc_label.text = ""
+		if item_desc_scroll != null:
+			item_desc_scroll.visible = false
 		offer_status_label.text = "Click an item on the shelf to start bartering."
 		trade_button.disabled = true
 		return
@@ -391,9 +396,21 @@ func _refresh_trade_status() -> void:
 	var offer := shelf_offers[selected_shelf_idx]
 	
 	if offer.sold:
+		if item_desc_label != null:
+			item_desc_label.text = ""
+		if item_desc_scroll != null:
+			item_desc_scroll.visible = false
 		offer_status_label.text = "This item is already sold."
 		trade_button.disabled = true
 		return
+	if item_desc_label != null and item_desc_scroll != null:
+		var desc_teks: String = offer.item.description.strip_edges()
+		if desc_teks.is_empty():
+			item_desc_label.text = "%s (%s)" % [offer.item.display_name, offer.item.get_tier_name()]
+		else:
+			item_desc_label.text = "%s (%s)\n%s" % [offer.item.display_name, offer.item.get_tier_name(), desc_teks]
+		item_desc_scroll.visible = true
+		item_desc_scroll.scroll_vertical = 0
 	var picked := selected_inventory_indices.size()
 	var needed := offer.required_count
 	offer_status_label.text = "Bartering for: %s\nItems offered: %d / %d" % [

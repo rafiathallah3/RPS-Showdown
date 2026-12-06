@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://caikuyv2d1bed"
-path="res://.godot/imported/pilih_terkunci.wav-7d45256354d3cee1bc624070ef3965ec.sample"
+path="res://.godot/imported/pilih_terkunci.wav-bb776f557ba019cb1f3e60ee5bcb729b.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/pilih_terkunci.wav"
-dest_files=["res://.godot/imported/pilih_terkunci.wav-7d45256354d3cee1bc624070ef3965ec.sample"]
+source_file="res://assets/audio/sfx/pilih_terkunci.wav"
+dest_files=["res://.godot/imported/pilih_terkunci.wav-bb776f557ba019cb1f3e60ee5bcb729b.sample"]
 
 [params]
 

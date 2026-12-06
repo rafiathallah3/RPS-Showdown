@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://birq6g654fyx8"
-path="res://.godot/imported/Tutorial Room-Recovered-Sheet.png-427e06d3c9230ef315cbade261f09868.ctex"
+path="res://.godot/imported/Tutorial Room-Recovered-Sheet.png-a8cd4464bbe32637ccbc63eb1b82b069.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/rooms/Tutorial Room-Recovered-Sheet.png"
-dest_files=["res://.godot/imported/Tutorial Room-Recovered-Sheet.png-427e06d3c9230ef315cbade261f09868.ctex"]
+source_file="res://assets/sprites/rooms/Tutorial Room-Recovered-Sheet.png"
+dest_files=["res://.godot/imported/Tutorial Room-Recovered-Sheet.png-a8cd4464bbe32637ccbc63eb1b82b069.ctex"]
 
 [params]
 

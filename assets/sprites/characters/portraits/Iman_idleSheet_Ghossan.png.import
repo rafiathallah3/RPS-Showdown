@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2bkts6odgdam"
-path="res://.godot/imported/Iman_idleSheet_Ghossan.png-975c2aceb1a17bd3af58f60cecb89903.ctex"
+uid="uid://cxci376ivggpk"
+path="res://.godot/imported/Iman_idleSheet_Ghossan.png-eddf46cd37fe4e817446331cde93bcbd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/Iman_idleSheet_Ghossan.png"
-dest_files=["res://.godot/imported/Iman_idleSheet_Ghossan.png-975c2aceb1a17bd3af58f60cecb89903.ctex"]
+source_file="res://assets/sprites/characters/portraits/Iman_idleSheet_Ghossan.png"
+dest_files=["res://.godot/imported/Iman_idleSheet_Ghossan.png-eddf46cd37fe4e817446331cde93bcbd.ctex"]
 
 [params]
 

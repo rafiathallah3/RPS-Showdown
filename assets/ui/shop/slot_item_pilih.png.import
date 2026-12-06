@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c2vkt5y723dl"
-path="res://.godot/imported/slot_item_pilih.png-389c947a6b08114f36256348620e058e.ctex"
+path="res://.godot/imported/slot_item_pilih.png-02b5719eb3ea182fcfd54fd77fc3c4d3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/shop/slot_item_pilih.png"
-dest_files=["res://.godot/imported/slot_item_pilih.png-389c947a6b08114f36256348620e058e.ctex"]
+source_file="res://assets/ui/shop/slot_item_pilih.png"
+dest_files=["res://.godot/imported/slot_item_pilih.png-02b5719eb3ea182fcfd54fd77fc3c4d3.ctex"]
 
 [params]
 

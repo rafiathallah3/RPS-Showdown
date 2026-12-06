@@ -66,7 +66,9 @@ func _ready() -> void:
 	_aturUkuran()
 	match GameState.tahap_akhir:
 		"hasil":
-			_mulaiHasil()
+			_mulaiHasil(false)
+		"hasil_kalah":
+			_mulaiHasil(true)
 		_:
 			_putar(DEUS.duplicate(), _setelahDeus)
 
@@ -345,7 +347,7 @@ func _pilihSimpan() -> void:
 	_mulaiHasil()
 
 
-func _mulaiHasil() -> void:
+func _mulaiHasil(kalah: bool = false) -> void:
 	_modeHasil = true
 	_panel = []
 	_hint.visible = false
@@ -356,7 +358,7 @@ func _mulaiHasil() -> void:
 	_subtitle.remove_theme_font_override("font")
 	_subtitle.remove_theme_font_size_override("font_size")
 	_subtitle.add_theme_color_override("font_color", Color(0.62, 0.56, 0.5))
-	_judul.text = "THE END"
+	_judul.text = tr("RUN ENDED") if kalah else tr("THE END")
 	_judul.visible = true
 	_judul.modulate.a = 0.0
 	create_tween().tween_property(_judul, "modulate:a", 1.0, 0.6)

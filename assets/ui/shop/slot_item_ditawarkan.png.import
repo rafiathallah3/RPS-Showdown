@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjr5vwy0e11n1"
-path="res://.godot/imported/slot_item_ditawarkan.png-32321d7b953e0ec10f3765360f89483a.ctex"
+path="res://.godot/imported/slot_item_ditawarkan.png-3ed526ee2347e287c209837fdd5b1d81.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/shop/slot_item_ditawarkan.png"
-dest_files=["res://.godot/imported/slot_item_ditawarkan.png-32321d7b953e0ec10f3765360f89483a.ctex"]
+source_file="res://assets/ui/shop/slot_item_ditawarkan.png"
+dest_files=["res://.godot/imported/slot_item_ditawarkan.png-3ed526ee2347e287c209837fdd5b1d81.ctex"]
 
 [params]
 

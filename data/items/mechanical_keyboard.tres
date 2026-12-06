@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dv0q1md12ujdd"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cjaj7armilvmx"]
 
 [ext_resource type="Script" uid="uid://dcgeyxqm7n14s" path="res://src/upgrader/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://147o4rao23u1" path="res://assets/sprites/items/mechanical_keyboard.png" id="2_icon"]
@@ -10,7 +10,7 @@
 script = ExtResource("5_effect")
 effect_type = 32
 short_label = "QTE KO!"
-value = 1.0
+value = 10.0
 
 [resource]
 script = ExtResource("1_item")

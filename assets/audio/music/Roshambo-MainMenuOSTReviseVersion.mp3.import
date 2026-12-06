@@ -3,12 +3,12 @@
 importer="mp3"
 type="AudioStreamMP3"
 uid="uid://dlmod08psv8vx"
-path="res://.godot/imported/Roshambo-MainMenuOSTReviseVersion.mp3-da4ea28f2df04dd1ebfb4c585e1bdb0b.mp3str"
+path="res://.godot/imported/Roshambo-MainMenuOSTReviseVersion.mp3-ce13724ce9325efd7ecedfafd223b925.mp3str"
 
 [deps]
 
-source_file="res://Assets/audio/music/Roshambo-MainMenuOSTReviseVersion.mp3"
-dest_files=["res://.godot/imported/Roshambo-MainMenuOSTReviseVersion.mp3-da4ea28f2df04dd1ebfb4c585e1bdb0b.mp3str"]
+source_file="res://assets/audio/music/Roshambo-MainMenuOSTReviseVersion.mp3"
+dest_files=["res://.godot/imported/Roshambo-MainMenuOSTReviseVersion.mp3-ce13724ce9325efd7ecedfafd223b925.mp3str"]
 
 [params]
 

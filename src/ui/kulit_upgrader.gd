@@ -134,25 +134,6 @@ func _pasang_upgrader(upg: Control) -> void:
 			_saat_slot_upgrader_masuk(anak)
 
 
-func _gaya_gulir(bar: ScrollBar) -> void:
-	if bar == null:
-		return
-	var jalur := StyleBoxFlat.new()
-	jalur.bg_color = Color(0.06, 0.05, 0.05)
-	jalur.content_margin_left = 4
-	jalur.content_margin_right = 4
-	var pegangan := StyleBoxFlat.new()
-	pegangan.bg_color = Color(0.38, 0.25, 0.21)
-	pegangan.border_color = Color(0.06, 0.05, 0.05)
-	pegangan.set_border_width_all(2)
-	var pegangan_hi := pegangan.duplicate() as StyleBoxFlat
-	pegangan_hi.bg_color = Color(0.54, 0.42, 0.16)
-	bar.add_theme_stylebox_override("scroll", jalur)
-	bar.add_theme_stylebox_override("grabber", pegangan)
-	bar.add_theme_stylebox_override("grabber_highlight", pegangan_hi)
-	bar.add_theme_stylebox_override("grabber_pressed", pegangan_hi)
-
-
 func _saat_slot_upgrader_masuk(slot: Node) -> void:
 	if slot is Label:
 		_font(slot, 14, W_REDUP)

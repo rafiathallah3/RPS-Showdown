@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://bhimxxd66xr47"
-path="res://.godot/imported/Goose.aseprite-1f2f6fed324459fb5f8cb8b7276de144.res"
+path="res://.godot/imported/Goose.aseprite-ed728941891cd24b4649874bb4685e56.res"
 
 [deps]
 
-source_file="res://Assets/sprites/items/Goose.aseprite"
-dest_files=["res://.godot/imported/Goose.aseprite-1f2f6fed324459fb5f8cb8b7276de144.res"]
+source_file="res://assets/sprites/items/Goose.aseprite"
+dest_files=["res://.godot/imported/Goose.aseprite-ed728941891cd24b4649874bb4685e56.res"]
 
 [params]
 

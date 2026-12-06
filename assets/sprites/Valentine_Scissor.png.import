@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dh7oqnta4quor"
-path="res://.godot/imported/Valentine_Scissor.png-260aa2c7ad1c6011e1f88ca67deabb99.ctex"
+path="res://.godot/imported/Valentine_Scissor.png-703f00f0fdcdbe5867ab2c10c9f50d8f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/Valentine_Scissor.png"
-dest_files=["res://.godot/imported/Valentine_Scissor.png-260aa2c7ad1c6011e1f88ca67deabb99.ctex"]
+source_file="res://assets/sprites/Valentine_Scissor.png"
+dest_files=["res://.godot/imported/Valentine_Scissor.png-703f00f0fdcdbe5867ab2c10c9f50d8f.ctex"]
 
 [params]
 

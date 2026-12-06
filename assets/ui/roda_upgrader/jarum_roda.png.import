@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brtqmt8unahyw"
-path="res://.godot/imported/jarum_roda.png-b11bcfd64d2c72008d35d58d0d1ed48d.ctex"
+path="res://.godot/imported/jarum_roda.png-4788df72da1b6b0094f5e03d8a51ecbe.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/roda_upgrader/jarum_roda.png"
-dest_files=["res://.godot/imported/jarum_roda.png-b11bcfd64d2c72008d35d58d0d1ed48d.ctex"]
+source_file="res://assets/ui/roda_upgrader/jarum_roda.png"
+dest_files=["res://.godot/imported/jarum_roda.png-4788df72da1b6b0094f5e03d8a51ecbe.ctex"]
 
 [params]
 

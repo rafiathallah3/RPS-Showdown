@@ -3,12 +3,12 @@
 importer="aseprite_wizard.plugin.noop"
 type="PackedDataContainer"
 uid="uid://cv7msbe72tr4x"
-path="res://.godot/imported/BloodStainedKnife.aseprite-fe7a7c3a69133ec9cdd1d4e650680e93.res"
+path="res://.godot/imported/BloodStainedKnife.aseprite-dcc2ee5db0820d86a01dfdfd95def7b0.res"
 
 [deps]
 
-source_file="res://Assets/sprites/items/BloodStainedKnife.aseprite"
-dest_files=["res://.godot/imported/BloodStainedKnife.aseprite-fe7a7c3a69133ec9cdd1d4e650680e93.res"]
+source_file="res://assets/sprites/items/BloodStainedKnife.aseprite"
+dest_files=["res://.godot/imported/BloodStainedKnife.aseprite-dcc2ee5db0820d86a01dfdfd95def7b0.res"]
 
 [params]
 

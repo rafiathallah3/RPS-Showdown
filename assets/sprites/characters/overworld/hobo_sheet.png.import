@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://if5yo2k61vh6"
-path="res://.godot/imported/hobo_sheet.png-b66a42ec713891a18030c59a1f000047.ctex"
+path="res://.godot/imported/hobo_sheet.png-c002efb212fb6d17fa43b8f2caa31cbb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/overworld/hobo_sheet.png"
-dest_files=["res://.godot/imported/hobo_sheet.png-b66a42ec713891a18030c59a1f000047.ctex"]
+source_file="res://assets/sprites/characters/overworld/hobo_sheet.png"
+dest_files=["res://.godot/imported/hobo_sheet.png-c002efb212fb6d17fa43b8f2caa31cbb.ctex"]
 
 [params]
 

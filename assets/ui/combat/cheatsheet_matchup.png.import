@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bqboe2o2linow"
-path="res://.godot/imported/cheatsheet_matchup.png-a32b66de357f8cf4f99ac9253067ab5f.ctex"
+path="res://.godot/imported/cheatsheet_matchup.png-8db3a131dfa230e7417e3b9aac31a109.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/cheatsheet_matchup.png"
-dest_files=["res://.godot/imported/cheatsheet_matchup.png-a32b66de357f8cf4f99ac9253067ab5f.ctex"]
+source_file="res://assets/ui/combat/cheatsheet_matchup.png"
+dest_files=["res://.godot/imported/cheatsheet_matchup.png-8db3a131dfa230e7417e3b9aac31a109.ctex"]
 
 [params]
 

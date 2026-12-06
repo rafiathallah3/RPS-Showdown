@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://byiefgeh6f13p"
-path="res://.godot/imported/bingkai_roda.png-735cb43d6a002dc0e1b34259e2fe4711.ctex"
+path="res://.godot/imported/bingkai_roda.png-22abb55cafb2b17d2ac4032a3b5ec3e8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/roda_upgrader/bingkai_roda.png"
-dest_files=["res://.godot/imported/bingkai_roda.png-735cb43d6a002dc0e1b34259e2fe4711.ctex"]
+source_file="res://assets/ui/roda_upgrader/bingkai_roda.png"
+dest_files=["res://.godot/imported/bingkai_roda.png-22abb55cafb2b17d2ac4032a3b5ec3e8.ctex"]
 
 [params]
 

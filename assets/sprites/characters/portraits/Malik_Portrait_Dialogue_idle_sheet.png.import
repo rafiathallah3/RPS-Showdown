@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bldpxn406pf22"
-path="res://.godot/imported/Malik_Portrait_Dialogue_idle_sheet.png-5082a910c4c02b96f66e278acb84c494.ctex"
+path="res://.godot/imported/Malik_Portrait_Dialogue_idle_sheet.png-06233101fda10938595c2fd5f19753da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/Malik_Portrait_Dialogue_idle_sheet.png"
-dest_files=["res://.godot/imported/Malik_Portrait_Dialogue_idle_sheet.png-5082a910c4c02b96f66e278acb84c494.ctex"]
+source_file="res://assets/sprites/characters/portraits/Malik_Portrait_Dialogue_idle_sheet.png"
+dest_files=["res://.godot/imported/Malik_Portrait_Dialogue_idle_sheet.png-06233101fda10938595c2fd5f19753da.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://m5l2q43jk7u2"
-path="res://.godot/imported/Deus_Portrait_Dialogue.png-55c2c4d926b97268f71290fd2b7cef95.ctex"
+path="res://.godot/imported/Deus_Portrait_Dialogue.png-e80ea75adbaa53c7e2baf033d86ac10a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/sprites/characters/portraits/Deus_Portrait_Dialogue.png"
-dest_files=["res://.godot/imported/Deus_Portrait_Dialogue.png-55c2c4d926b97268f71290fd2b7cef95.ctex"]
+source_file="res://assets/sprites/characters/portraits/Deus_Portrait_Dialogue.png"
+dest_files=["res://.godot/imported/Deus_Portrait_Dialogue.png-e80ea75adbaa53c7e2baf033d86ac10a.ctex"]
 
 [params]
 

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvxaqwqec4dk3"
-path="res://.godot/imported/tombol_trade_mati_9.png-50bc06dbacfb21657eb5d9f5baa33417.ctex"
+path="res://.godot/imported/tombol_trade_mati_9.png-a850d2dd04d4e40b8da5a8e82777af04.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/shop/tombol_trade_mati_9.png"
-dest_files=["res://.godot/imported/tombol_trade_mati_9.png-50bc06dbacfb21657eb5d9f5baa33417.ctex"]
+source_file="res://assets/ui/shop/tombol_trade_mati_9.png"
+dest_files=["res://.godot/imported/tombol_trade_mati_9.png-a850d2dd04d4e40b8da5a8e82777af04.ctex"]
 
 [params]
 

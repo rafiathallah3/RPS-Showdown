@@ -3,12 +3,12 @@
 importer="mp3"
 type="AudioStreamMP3"
 uid="uid://coauha0csi0qv"
-path="res://.godot/imported/MalikBattleOST.mp3-0999769b2a779be62dd48951915681f8.mp3str"
+path="res://.godot/imported/MalikBattleOST.mp3-cce795bbcaf955bc2c84f145b75a8895.mp3str"
 
 [deps]
 
-source_file="res://Assets/audio/music/MalikBattleOST.mp3"
-dest_files=["res://.godot/imported/MalikBattleOST.mp3-0999769b2a779be62dd48951915681f8.mp3str"]
+source_file="res://assets/audio/music/MalikBattleOST.mp3"
+dest_files=["res://.godot/imported/MalikBattleOST.mp3-cce795bbcaf955bc2c84f145b75a8895.mp3str"]
 
 [params]
 

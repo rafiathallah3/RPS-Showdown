@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://of2f1n4yt6y4"
-path="res://.godot/imported/tombol_kecil_hover_9.png-566de8fde62e34ab1473b1ca0f91dad6.ctex"
+path="res://.godot/imported/tombol_kecil_hover_9.png-a6f49c8bacde6c67b8ef736385b187a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/shop/tombol_kecil_hover_9.png"
-dest_files=["res://.godot/imported/tombol_kecil_hover_9.png-566de8fde62e34ab1473b1ca0f91dad6.ctex"]
+source_file="res://assets/ui/shop/tombol_kecil_hover_9.png"
+dest_files=["res://.godot/imported/tombol_kecil_hover_9.png-a6f49c8bacde6c67b8ef736385b187a1.ctex"]
 
 [params]
 

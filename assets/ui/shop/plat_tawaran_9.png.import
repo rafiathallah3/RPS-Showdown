@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c6r40q3ir2k6m"
-path="res://.godot/imported/plat_tawaran_9.png-c3e9b9017fc6a268614ba08f3a0c143e.ctex"
+path="res://.godot/imported/plat_tawaran_9.png-abf138d59d2be43de4775bb8a32c0960.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/shop/plat_tawaran_9.png"
-dest_files=["res://.godot/imported/plat_tawaran_9.png-c3e9b9017fc6a268614ba08f3a0c143e.ctex"]
+source_file="res://assets/ui/shop/plat_tawaran_9.png"
+dest_files=["res://.godot/imported/plat_tawaran_9.png-abf138d59d2be43de4775bb8a32c0960.ctex"]
 
 [params]
 

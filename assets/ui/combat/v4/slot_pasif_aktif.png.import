@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://0re28gygtbgp"
-path="res://.godot/imported/slot_pasif_aktif.png-561e9030f0f043696b65f0d8b54a7a96.ctex"
+path="res://.godot/imported/slot_pasif_aktif.png-5c453ac62db32459965e852345470154.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/combat/v4/slot_pasif_aktif.png"
-dest_files=["res://.godot/imported/slot_pasif_aktif.png-561e9030f0f043696b65f0d8b54a7a96.ctex"]
+source_file="res://assets/ui/combat/v4/slot_pasif_aktif.png"
+dest_files=["res://.godot/imported/slot_pasif_aktif.png-5c453ac62db32459965e852345470154.ctex"]
 
 [params]
 

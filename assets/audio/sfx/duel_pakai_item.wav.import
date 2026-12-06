@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bj6gbem38sm15"
-path="res://.godot/imported/duel_pakai_item.wav-fc0be5b7c7c4b5f8319ea8fad940d324.sample"
+path="res://.godot/imported/duel_pakai_item.wav-4c161ab62eeabc28a9a2d94f53b745ce.sample"
 
 [deps]
 
-source_file="res://Assets/audio/sfx/duel_pakai_item.wav"
-dest_files=["res://.godot/imported/duel_pakai_item.wav-fc0be5b7c7c4b5f8319ea8fad940d324.sample"]
+source_file="res://assets/audio/sfx/duel_pakai_item.wav"
+dest_files=["res://.godot/imported/duel_pakai_item.wav-4c161ab62eeabc28a9a2d94f53b745ce.sample"]
 
 [params]
 

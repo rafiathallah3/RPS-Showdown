@@ -302,7 +302,6 @@ var _cache_lengan: Dictionary = {}
 var _cache_sb_pill: Dictionary = {}
 var _sig_status_pemain: String = ""
 var _sig_status_lawan: String = ""
-var _hp_pemain_tercatat: int = -1
 var _tex_timer_isi: Texture2D
 var _tex_timer_genting: Texture2D
 var _tutup_angka: Array[TextureRect] = []
@@ -696,9 +695,6 @@ func _reset_tween_hp() -> void:
 
 
 func _perbarui_ui_hp(instan: bool = false) -> void:
-	if _hp_pemain_tercatat >= 0 and aturan.hp_pemain < _hp_pemain_tercatat:
-		GameState.catat_pemain_kena_damage()
-	_hp_pemain_tercatat = aturan.hp_pemain
 	label_nama_pemain.text = tr("YOU")
 	ikon_perisai_pemain.visible = aturan.shield_pemain > 0
 	if aturan.shield_pemain > 0:
@@ -2349,9 +2345,10 @@ func mulai_pertandingan() -> void:
 		if fx_lama != null:
 			fx_lama.queue_free()
 
-	_hp_pemain_tercatat = -1
 	_sig_status_pemain = ""
 	_sig_status_lawan = ""
+	if GameState.id_lawan_aktif != "":
+		GameState.catat_pertarungan_dimulai()
 	_tentukan_set_lengan()
 	var hp_maks_efektif: int = GameState.ambil_max_hp_pemain(max_hp)
 	var hp_awal_efektif: int = GameState.ambil_hp_pemain_run(max_hp) if GameState.id_lawan_aktif != "" else hp_maks_efektif
@@ -2397,6 +2394,8 @@ func mulai_ronde(putar_intro: bool = false) -> void:
 
 	var info_awal: Dictionary = aturan.proses_awal_ronde()
 	if bool(info_awal["bleed_terjadi"]):
+		if int(info_awal["bleed_dmg"]) > 0:
+			GameState.catat_pemain_beri_damage()
 		_perbarui_ui_hp()
 		label_status_item.text = tr("BLEED TICKS! ENEMY -%d HP") % int(info_awal["bleed_dmg"])
 		label_status_item.add_theme_color_override("font_color", WARNA_TEKS_DARAH)
@@ -2888,6 +2887,7 @@ func _selesaikan_qte_keyboard(berhasil: bool) -> void:
 		timer_ronde.paused = false
 
 	if berhasil:
+		GameState.catat_pemain_beri_damage()
 		aturan.hp_lawan = 0
 		_perbarui_ui_hp()
 		_spawn_teks_tempur(false, "KO!", WARNA_TEKS_AMBER, 28, true)
@@ -3100,6 +3100,8 @@ func _selesaikan_hasil_ronde() -> void:
 	else:
 		_atur_banner_hasil("kertas")
 		if dmg > 0:
+			if res["hasil"] == "menang":
+				GameState.catat_pemain_beri_damage()
 			var teks_l: String = ("CRIT! -%d" if kena_crit else "-%d") % dmg
 			_spawn_teks_tempur(false, teks_l, WARNA_TEKS_AMBER if kena_crit else WARNA_TEKS_TULANG, 22, kena_crit)
 		else:
@@ -3116,6 +3118,7 @@ func _selesaikan_hasil_ronde() -> void:
 	var catatan_ekstra: Array[String] = []
 	var dmg_pantul: int = int(res.get("reflected_dmg", 0))
 	if dmg_pantul > 0:
+		GameState.catat_pemain_beri_damage()
 		catatan_ekstra.append(tr("MIRROR OF THORNS! REFLECTED %d DMG") % dmg_pantul)
 		_spawn_teks_tempur(false, "-%d" % dmg_pantul, WARNA_TEKS_AMBER, 18)
 	var dmg_pantul_ai: int = int(res.get("enemy_reflected_dmg", 0))

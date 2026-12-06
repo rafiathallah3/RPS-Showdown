@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3vthfie6y6no"
-path="res://.godot/imported/panah_dropdown.png-644ef99171655bd2f439bcfbf15799dd.ctex"
+path="res://.godot/imported/panah_dropdown.png-e9153058125b1910211506d6b6e029e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/ui/roda_upgrader/panah_dropdown.png"
-dest_files=["res://.godot/imported/panah_dropdown.png-644ef99171655bd2f439bcfbf15799dd.ctex"]
+source_file="res://assets/ui/roda_upgrader/panah_dropdown.png"
+dest_files=["res://.godot/imported/panah_dropdown.png-e9153058125b1910211506d6b6e029e9.ctex"]
 
 [params]
 
