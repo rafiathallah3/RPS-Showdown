@@ -13,7 +13,12 @@ config_version=5
 config/name="Roshambo: Duels!"
 run/main_scene="res://src/ui/intro.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="res://assets/ui/ikon_game/ikon_game.png"
+config/windows_native_icon="res://assets/ui/ikon_game/ikon_game.ico"
+
+[audio]
+
+general/default_playback_type.web=0
 
 [autoload]
 
